@@ -1,0 +1,81 @@
+{
+  "source": "hellofresh",
+  "id": "hellofresh:5f44a9fc58af250044308b8f",
+  "source_id": "5f44a9fc58af250044308b8f",
+  "slug": "basilikumkylling-5f44a9fc58af250044308b8f",
+  "url": "https://www.hellofresh.dk/recipes/basilikumkylling-5f44a9fc58af250044308b8f",
+  "title": "Basilikumkylling med gulerodsmos & æblesalat",
+  "description": "Der er kun én konge i rodfrugtimperiet, og det er kartoflerne",
+  "intro": [],
+  "image": "https://img.hellofresh.com/f_auto,fl_lossy,h_640,q_auto,w_1200/hellofresh_s3/image/HF190726_R08_W40_SE_R0030_Main_low-8108113d.jpg",
+  "published_at": "2020-08-25T06:04:44.000Z",
+  "modified_at": "2020-08-25",
+  "categories": [],
+  "keywords": [
+    "Svensk"
+  ],
+  "cuisine": [
+    "Svensk"
+  ],
+  "yield": {
+    "text": "2 personer",
+    "amount": 2.0,
+    "unit": "personer"
+  },
+  "total_time": {
+    "text": "45 min.",
+    "minutes": 45
+  },
+  "work_time": {
+    "text": null,
+    "minutes": null
+  },
+  "shelf_life": null,
+  "ingredients": [
+    {
+      "group": null,
+      "text": "12.5 g Honning"
+    },
+    {
+      "group": null,
+      "text": "150 g Crème fraiche"
+    },
+    {
+      "group": null,
+      "text": "25 ml Sojasauce"
+    }
+  ],
+  "ingredients_flat": [
+    "12.5 g Honning",
+    "150 g Crème fraiche",
+    "25 ml Sojasauce"
+  ],
+  "instructions": [
+    "Skræl kartofler og gulerødder .",
+    "Opvarm en smule olivenolie* i en stegepande ved høj varme."
+  ],
+  "nutrition": {
+    "calories": "29.2 kcal",
+    "carbohydrateContent": "6.1 g",
+    "sugarContent": "4.9 g"
+  },
+  "rating": {
+    "value": "4.406336133342144",
+    "count": "1815"
+  },
+  "scraped_at": "2026-12-22T11:01:48+00:00",
+  "search_text": "basilikumkylling med gulerodsmos & æblesalat svensk 12.5 g honning 150 g crème fraiche 25 ml sojasauce skræl kartofler og gulerødder . opvarm en smule olivenolie* i en stegepande ved høj varme.",
+  "lang": "da",
+  "variants": [
+    {
+      "id": "622f6ff5bf59786901171112",
+      "title": "Basilikakyckling med morotsmos och äppelsallad",
+      "url": "https://www.hellofresh.dk/recipes/basilikakyckling-622f6ff5bf59786901171112",
+      "lang": "sv",
+      "reason": "near: ingredients >= 0.8"
+    }
+  ],
+  "kind": "dinner",
+  "kind_reason": "rule: hf dinner box with protein or starch",
+  "schema_times": null
+}

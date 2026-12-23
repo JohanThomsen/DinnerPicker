@@ -1,0 +1,90 @@
+{
+  "source": "valdemarsro",
+  "id": "valdemarsro:72708",
+  "source_id": 72708,
+  "slug": "roeget-boennesuppe",
+  "url": "https://www.valdemarsro.dk/roeget-boennesuppe/",
+  "title": "Røget bønnesuppe",
+  "description": "Opskrift på røget bønnesuppe med grøntsager og virkelig god smag - en nærende og varmende suppe som er nem at lave",
+  "intro": [
+    "Opskrift på lækker og krydret røget bønnesuppe med dejlig smag og varmt krydret til de kølige dage.",
+    "Jeg er mildest talt ret begejstret for røget paprika i min madlavning, det giver sådan en skøn og dyb smag, som man ellers får fra fx chorizo, røget bacon eller ja, mad over bål."
+  ],
+  "image": "https://www.valdemarsro.dk/wp-content/2024/09/roeget-boennesuppe.jpg",
+  "published_at": "2025-02-17T17:26:49+00:00",
+  "modified_at": "2026-02-14T12:39:36+00:00",
+  "categories": [
+    "Aftensmad"
+  ],
+  "keywords": [
+    "Mad på budget",
+    "Nem Hverdagsmad",
+    "One Pot retter",
+    "Spansk mad",
+    "Suppe",
+    "Vegetar"
+  ],
+  "cuisine": [],
+  "yield": {
+    "text": "4 pers.",
+    "amount": 4.0,
+    "unit": "pers."
+  },
+  "total_time": {
+    "text": "45 min.",
+    "minutes": 45
+  },
+  "work_time": {
+    "text": "30 min.",
+    "minutes": 30
+  },
+  "shelf_life": null,
+  "ingredients": [
+    {
+      "group": null,
+      "text": "1 løg, finthakket"
+    },
+    {
+      "group": null,
+      "text": "3 fed hvidløg, finthakket"
+    },
+    {
+      "group": "Til servering",
+      "text": "1 håndfuld persille, finthakket"
+    },
+    {
+      "group": "Til servering",
+      "text": "4 skiver brød"
+    }
+  ],
+  "ingredients_flat": [
+    "1 løg, finthakket",
+    "3 fed hvidløg, finthakket",
+    "1 håndfuld persille, finthakket",
+    "4 skiver brød"
+  ],
+  "instructions": [
+    "Sauter løg, hvidløg og soltørrede tomater i en stor gryde med olie til løgene er bløde.",
+    "Tilsæt de skyllede og drænede bønner og varm dem godt igennem og smag suppen godt til med salt og friskkværnet peber."
+  ],
+  "nutrition": null,
+  "rating": null,
+  "scraped_at": "2026-12-22T10:55:55+00:00",
+  "search_text": "røget bønnesuppe mad på budget nem hverdagsmad one pot retter spansk mad suppe vegetar 1 løg, finthakket 3 fed hvidløg, finthakket 1 håndfuld persille, finthakket 4 skiver brød sauter løg, hvidløg og soltørrede tomater i en stor gryde med olie til løgene er bløde. tilsæt de skyllede og drænede bønner og varm dem godt igennem og smag suppen godt til med salt og friskkværnet peber.",
+  "lang": "da",
+  "variants": [
+    {
+      "id": 72749,
+      "title": "Spansk bønnesuppe med chorizo",
+      "url": "https://www.valdemarsro.dk/spansk-boennesuppe-med-chorizo/",
+      "lang": "da",
+      "reason": "near: ingredients >= 0.8, instructions >= 0.75"
+    }
+  ],
+  "kind": "dinner",
+  "kind_reason": "rule: dinner category with meat, fish or pulses",
+  "schema_times": {
+    "cookTime": "PT45M",
+    "totalTime": "PT30M"
+  }
+}
