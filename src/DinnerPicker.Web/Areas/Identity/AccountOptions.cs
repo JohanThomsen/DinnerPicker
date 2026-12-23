@@ -21,8 +21,13 @@ public static class AccountOptions
 
     /// <summary>What the account pages need from Identity, Google sign-in and the anti-forgery cookie.</summary>
     public static IServiceCollection ConfigureAccounts(this IServiceCollection services) => services
-        // The user name is the email, so any character an email can have must do.
-        .Configure<IdentityOptions>(options => options.User.AllowedUserNameCharacters = "")
+        .Configure<IdentityOptions>(options =>
+        {
+            // The user name is the email, so any character an email can have must do.
+            options.User.AllowedUserNameCharacters = "";
+            // A symbol is a hurdle at sign-up that the site does not need. Identity's other password rules stay.
+            options.Password.RequireNonAlphanumeric = false;
+        })
         .Configure<RazorPagesOptions>(options =>
         {
             foreach (var page in PagesThatSendEmail)

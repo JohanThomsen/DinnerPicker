@@ -103,6 +103,23 @@ public sealed partial class AccountTests(DatabaseFixture database) : IDisposable
         AssertRedirect("/recipes", await SignUpAsync(Browser(_site), $"søren.o'{_email}"));
 
     [Fact]
+    public async Task Password_needs_no_symbol() =>
+        AssertRedirect("/recipes", await SignUpAsync(Browser(_site), _email, password: "Abcdef1"));
+
+    [Theory]
+    [InlineData("Abcdefg", "Passwords must have at least one digit")]
+    [InlineData("abcdef1", "Passwords must have at least one uppercase")]
+    [InlineData("ABCDEF1", "Passwords must have at least one lowercase")]
+    [InlineData("Abcd1", "Passwords must be at least 6 characters")]
+    public async Task Password_that_breaks_another_rule_is_refused(string password, string message)
+    {
+        var response = await SignUpAsync(Browser(_site), _email, password: password);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(message, await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Taken_email_is_reported_once()
     {
         await SignUpAsync(Browser(_site), _email);
@@ -255,9 +272,10 @@ public sealed partial class AccountTests(DatabaseFixture database) : IDisposable
     private static HttpClient Browser(WebApplicationFactory<Program> site) =>
         site.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-    private static Task<HttpResponseMessage> SignUpAsync(HttpClient browser, string email, string path = Register) =>
+    private static Task<HttpResponseMessage> SignUpAsync(
+        HttpClient browser, string email, string path = Register, string password = Password) =>
         PostAsync(browser, path, path,
-            ("Input.Email", email), ("Input.Password", Password), ("Input.ConfirmPassword", Password));
+            ("Input.Email", email), ("Input.Password", password), ("Input.ConfirmPassword", password));
 
     private Task<HttpResponseMessage> LogInAsync(HttpClient browser, string password) =>
         PostAsync(browser, Login, Login, ("Input.Email", _email), ("Input.Password", password));
