@@ -1,5 +1,6 @@
 using System.Net;
 using DinnerPicker.Data;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +25,21 @@ public sealed class SiteTests(DatabaseFixture database) : IDisposable
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains(expected, await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Error_page_in_production_is_written_for_visitors()
+    {
+        await using var site = _site.WithWebHostBuilder(host => host.UseEnvironment("Production"));
+
+        var response = await site.CreateClient().GetAsync("/Error");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Something went wrong", html);
+        Assert.Contains("Request id: ", html);
+        Assert.DoesNotContain("Development", html);
+        Assert.DoesNotContain("ASPNETCORE_ENVIRONMENT", html);
     }
 
     [Fact]
