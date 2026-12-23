@@ -8,7 +8,7 @@ using Npgsql;
 const string DryRunFlag = "--dry-run";
 
 var dryRun = args.Contains(DryRunFlag);
-if (args.Where(a => a != DryRunFlag).ToArray() is not [var path] || path.StartsWith('-'))
+if (args.Where(a => a != DryRunFlag).ToArray() is not [var path] || string.IsNullOrWhiteSpace(path) || path.StartsWith('-'))
 {
     Console.Error.WriteLine($"Usage: DinnerPicker.Importer <path to recipes-dinner.jsonl> [{DryRunFlag}]");
     return 2;

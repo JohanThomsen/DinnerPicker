@@ -39,6 +39,7 @@ public sealed class ImporterProgramTests(DatabaseFixture database) : IDisposable
     public async Task Exit_code_is_2_without_a_readable_file()
     {
         Assert.Equal(2, (await RunAsync(database.ConnectionString)).ExitCode);
+        Assert.Equal(2, (await RunAsync(database.ConnectionString, "")).ExitCode);
         Assert.Equal(2, (await RunAsync(database.ConnectionString, _file + ".missing")).ExitCode);
 
         // A folder gives the same UnauthorizedAccessException as a file without read permission.
