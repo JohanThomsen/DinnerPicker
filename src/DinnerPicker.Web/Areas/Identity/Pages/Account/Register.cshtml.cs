@@ -20,9 +20,8 @@ public class RegisterModel(
     [BindProperty(SupportsGet = true)]
     public string? ReturnUrl { get; set; }
 
-    public void OnGet()
-    {
-    }
+    public IActionResult OnGet() =>
+        signInManager.IsSignedIn(User) ? LocalRedirect(Url.LocalOrRecipes(ReturnUrl)) : Page();
 
     public async Task<IActionResult> OnPostAsync()
     {

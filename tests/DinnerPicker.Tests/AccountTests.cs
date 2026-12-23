@@ -58,6 +58,33 @@ public sealed partial class AccountTests(DatabaseFixture database) : IDisposable
         AssertRedirect(expected, await SignUpAsync(Browser(_site), _email, path));
     }
 
+    [Theory]
+    [InlineData(Register, "/recipes")]
+    [InlineData(Login, "/recipes")]
+    [InlineData($"{Login}?returnUrl=%2F", "/")]
+    public async Task Logged_in_visitor_is_sent_on_from_the_login_and_sign_up_pages(string path, string expected)
+    {
+        var browser = Browser(_site);
+        await SignUpAsync(browser, _email);
+
+        AssertRedirect(expected, await browser.GetAsync(path));
+    }
+
+    [Theory]
+    [InlineData("/Identity/Account/ForgotPassword")]
+    [InlineData("/Identity/Account/ResendEmailConfirmation")]
+    public async Task Pages_that_send_email_exist_only_with_email_confirmation_on(string path)
+    {
+        var browser = Browser(_site);
+        Assert.Equal(HttpStatusCode.NotFound, (await browser.GetAsync(path)).StatusCode);
+        var post = await PostAsync(browser, Login, path, ("Input.Email", _email));
+        Assert.Equal(HttpStatusCode.NotFound, post.StatusCode);
+
+        await using var withEmail = _site.WithWebHostBuilder(host => host.ConfigureServices(services => services
+            .Configure<IdentityOptions>(options => options.SignIn.RequireConfirmedAccount = true)));
+        Assert.Equal(HttpStatusCode.OK, (await Browser(withEmail).GetAsync(path)).StatusCode);
+    }
+
     [Fact]
     public async Task Email_with_unusual_characters_can_sign_up() =>
         AssertRedirect("/recipes", await SignUpAsync(Browser(_site), $"søren.o'{_email}"));

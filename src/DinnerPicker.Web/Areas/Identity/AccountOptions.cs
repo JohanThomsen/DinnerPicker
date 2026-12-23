@@ -3,6 +3,10 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Options;
 
 namespace DinnerPicker.Web.Areas.Identity;
 
@@ -11,10 +15,21 @@ public static class AccountOptions
     /// <summary>The claim that says whether Google has checked that the visitor owns the email.</summary>
     public const string EmailVerifiedClaim = "email_verified";
 
+    /// <summary>Pages of Identity's own that only make sense once the site sends email.</summary>
+    private static readonly string[] PagesThatSendEmail = ["/Account/ForgotPassword", "/Account/ResendEmailConfirmation"];
+
     /// <summary>What the account pages need from Identity, Google sign-in and the anti-forgery cookie.</summary>
     public static IServiceCollection ConfigureAccounts(this IServiceCollection services) => services
         // The user name is the email, so any character an email can have must do.
         .Configure<IdentityOptions>(options => options.User.AllowedUserNameCharacters = "")
+        .Configure<RazorPagesOptions>(options =>
+        {
+            foreach (var page in PagesThatSendEmail)
+            {
+                options.Conventions.AddAreaPageApplicationModelConvention(
+                    "Identity", page, model => model.Filters.Add(new NotFoundWithoutEmail()));
+            }
+        })
         // As the sign-in cookies already are: secure whenever the site is reached over https.
         .Configure<AntiforgeryOptions>(options => options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest)
         // Takes effect only when Program.cs registers Google.
@@ -29,4 +44,21 @@ public static class AccountOptions
                 return Task.CompletedTask;
             };
         });
+
+    /// <summary>Email confirmation is on exactly when the site sends email, see the README.</summary>
+    private sealed class NotFoundWithoutEmail : IResourceFilter
+    {
+        public void OnResourceExecuting(ResourceExecutingContext context)
+        {
+            var identity = context.HttpContext.RequestServices.GetRequiredService<IOptions<IdentityOptions>>().Value;
+            if (!identity.SignIn.RequireConfirmedAccount)
+            {
+                context.Result = new NotFoundResult();
+            }
+        }
+
+        public void OnResourceExecuted(ResourceExecutedContext context)
+        {
+        }
+    }
 }

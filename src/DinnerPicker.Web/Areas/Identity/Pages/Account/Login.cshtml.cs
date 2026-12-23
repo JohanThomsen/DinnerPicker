@@ -19,8 +19,13 @@ public class LoginModel(SignInManager<ApplicationUser> signInManager) : PageMode
     [TempData]
     public string? ErrorMessage { get; set; }
 
-    public async Task OnGetAsync()
+    public async Task<IActionResult> OnGetAsync()
     {
+        if (signInManager.IsSignedIn(User))
+        {
+            return LocalRedirect(Url.LocalOrRecipes(ReturnUrl));
+        }
+
         if (!string.IsNullOrEmpty(ErrorMessage))
         {
             ModelState.AddModelError(string.Empty, ErrorMessage);
@@ -28,6 +33,7 @@ public class LoginModel(SignInManager<ApplicationUser> signInManager) : PageMode
 
         // Drop a half-finished external sign-in, so that the next one starts clean.
         await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        return Page();
     }
 
     public async Task<IActionResult> OnPostAsync()
