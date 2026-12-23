@@ -1,17 +1,27 @@
 # DinnerPicker
 
-A website for picking dinner recipes: browse and search about 3800 of them, make an account, save favourites and rate.
+A website for picking dinner. It gathers about 3800 dinner recipes from HelloFresh and Valdemarsro, mostly Danish, in
+one place. Search them by dish or ingredient, and open the one you like on the site it comes from.
+
+- Search that knows Danish word endings and looks through the ingredients too
+- Accounts with email and password, two-factor login, and Google sign-in when you configure it
+- The database is ready for favourites and ratings; the pages for them are not built yet
+- Runs as two containers behind nginx
 
 **Stack:** C# on .NET 10 (LTS), ASP.NET Core Razor Pages with ASP.NET Core Identity, Entity Framework Core on
-PostgreSQL 17. Built with SDK 10.0.405.
+PostgreSQL 17.
+
+The recipes themselves are not in this repo. Without your own `recipes-dinner.jsonl` the site runs, but its list is
+empty.
 
 ## Set up
 
-You need Docker and the .NET 10 SDK. Without a system-wide SDK, install one in your home folder:
+You need Docker and the .NET SDK, 10.0.405 or a later 10.0.4xx (`global.json` pins it). Without a system-wide one,
+install it in your home folder, from the repo root:
 
 ```sh
 curl -fsSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
-bash dotnet-install.sh --channel 10.0 --install-dir ~/.dotnet
+bash dotnet-install.sh --jsonfile global.json --install-dir ~/.dotnet
 ```
 
 and put it on the path in every shell:
@@ -20,7 +30,7 @@ and put it on the path in every shell:
 export DOTNET_ROOT="$HOME/.dotnet" PATH="$HOME/.dotnet:$HOME/.dotnet/tools:$PATH"
 ```
 
-Then, from the repo root:
+Then:
 
 ```sh
 docker compose up -d --wait db    # PostgreSQL on localhost:5432
@@ -57,6 +67,11 @@ a text with a NUL character.
 
 `dotnet run` uses the development database. Anywhere else, set `ConnectionStrings__Default`.
 
+## Deploy
+
+[deploy/README.md](deploy/README.md) takes a fresh Debian or Ubuntu server to a running site with https, and covers
+updates, backups and what to do when it does not come up.
+
 ## Work on it
 
 ```sh
@@ -71,7 +86,7 @@ dotnet ef migrations add <Name> --project src/DinnerPicker.Data --startup-projec
 ```
 
 EF Core, Npgsql and ASP.NET Core packages stay on 10.x. A plain `dotnet add package` picks 11.x, which needs .NET 11, so
-pass `--version`.
+pass `--version`. A new SDK version goes in both `global.json` and `Dockerfile`.
 
 ## Configuration
 
@@ -107,8 +122,8 @@ neither: with only the client ID, pages fail with "ClientSecret is missing".
 Google sign-in never attaches itself to an existing password account with the same email. The owner logs in with the
 password and adds Google by clicking their email at the top.
 
-**Email confirmation** is off, since nothing sends email yet, and so there is no "Forgot your password?" either. To turn
-both on, in `Program.cs`:
+**Email confirmation** is off, since nothing sends email yet, and so there is no "Forgot your password?" either: its
+page and the one that resends the confirmation answer 404. To turn all of it on, in `Program.cs`:
 
 1. Register something that sends email: an implementation of
    `Microsoft.AspNetCore.Identity.UI.Services.IEmailSender`. Without it, Identity shows the confirmation link on the
@@ -126,16 +141,9 @@ both on, in `Program.cs`:
 | `tests/DinnerPicker.Tests` | xunit tests |
 | `deploy/` | Deployment notes and nginx configuration |
 | `docker-compose.yml` | PostgreSQL for development |
+| `Dockerfile`, `docker-compose.prod.yml` | The image with the site and the importer, and the production stack |
 
-## Coming next
+## Licence
 
-Three tasks run in parallel. Each stays in its own files:
-
-- **DP-2, importer:** `src/DinnerPicker.Importer`; new files only in `src/DinnerPicker.Data`.
-- **DP-3, accounts:** `src/DinnerPicker.Web/Areas/Identity`, other account pages (favourites, ratings) and
-  `Pages/Shared/_LoginPartial.cshtml`.
-- **DP-4, landing page, recipes and deployment:** `Pages/Index.cshtml`, `Pages/Recipes/*`,
-  `Pages/Shared/_Layout.cshtml` and `wwwroot/css` in `src/DinnerPicker.Web`; `deploy/`, `Dockerfile` and
-  `docker-compose.prod.yml`.
-
-`Program.cs` is meant to be complete. New tests go in new files.
+[MIT](LICENSE). That covers the code only: the recipes are not part of this repo and belong to the sites they come from.
+The libraries in `src/DinnerPicker.Web/wwwroot/lib` have their own licences beside them.
