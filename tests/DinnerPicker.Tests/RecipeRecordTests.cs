@@ -114,6 +114,20 @@ public class RecipeRecordTests
         AssertRefused(r => r["ingredients"]![0]!.AsObject().Remove("text"), "text");
     }
 
+    [Theory]
+    [InlineData("intro")]
+    [InlineData("categories")]
+    [InlineData("keywords")]
+    [InlineData("cuisine")]
+    [InlineData("ingredients")]
+    [InlineData("ingredients_flat")]
+    [InlineData("instructions")]
+    [InlineData("variants")]
+    public void Null_entry_in_a_list_is_refused(string list)
+    {
+        AssertRefused(r => r[list]!.AsArray().Add(null), $"\"{list}\"");
+    }
+
     private static void AssertRefused(Action<JsonObject> spoil, string reason)
     {
         var record = RecipeFixtures.HelloFresh();

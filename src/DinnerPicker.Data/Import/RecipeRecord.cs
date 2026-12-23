@@ -71,6 +71,16 @@ public class RecipeRecord
         var record = JsonSerializer.Deserialize<RecipeRecord>(line, JsonOptions)
             ?? throw new JsonException("The line is null, not a record.");
 
+        // The serializer checks properties for null, but not what is inside a list.
+        RefuseNullEntries(record.Intro, "intro");
+        RefuseNullEntries(record.Categories, "categories");
+        RefuseNullEntries(record.Keywords, "keywords");
+        RefuseNullEntries(record.Cuisine, "cuisine");
+        RefuseNullEntries(record.Ingredients, "ingredients");
+        RefuseNullEntries(record.IngredientsFlat, "ingredients_flat");
+        RefuseNullEntries(record.Instructions, "instructions");
+        RefuseNullEntries(record.Variants, "variants");
+
         // The id is not stored, so the two fields that replace it have to add up to it.
         return record.Id == $"{record.Source}:{record.SourceId}"
             ? record
@@ -131,6 +141,14 @@ public class RecipeRecord
             Reason = variant.Reason,
         }));
         return recipe;
+    }
+
+    private static void RefuseNullEntries(object?[] list, string name)
+    {
+        if (list.Contains(null))
+        {
+            throw new JsonException($"The list \"{name}\" has an entry that is null.");
+        }
     }
 
     private static JsonDocument? ToDocument(JsonElement? element) =>

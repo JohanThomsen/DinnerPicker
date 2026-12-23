@@ -39,15 +39,22 @@ DinnerPickerDbContext CreateContext() => new(options.Options);
 
 try
 {
-    await using (var db = CreateContext())
+    await using var db = CreateContext();
+    if ((await db.Database.GetPendingMigrationsAsync()).Any())
     {
-        if ((await db.Database.GetPendingMigrationsAsync()).Any())
-        {
-            Console.Error.WriteLine("The database is missing migrations. Apply them first, see README.md.");
-            return 2;
-        }
+        Console.Error.WriteLine("The database is missing migrations. Apply them first, see README.md.");
+        return 2;
     }
+}
+catch (Exception error) when (error is ArgumentException || IsDatabaseError(error))
+{
+    // ArgumentException: the connection string itself is malformed.
+    Console.Error.WriteLine($"Cannot use the database: {error.GetBaseException().Message}");
+    return 2;
+}
 
+try
+{
     var summary = await new RecipeImporter(CreateContext, dryRun).ImportAsync(
         File.ReadLinesAsync(path),
         progress => Console.Error.WriteLine($"  {progress}"));
@@ -65,9 +72,13 @@ try
 
     return summary.Failed == 0 ? 0 : 1;
 }
-catch (Exception error) when (error is IOException or NpgsqlException or InvalidOperationException { InnerException: NpgsqlException })
+catch (Exception error) when (error is IOException || IsDatabaseError(error))
 {
-    Console.Error.WriteLine($"Stopped: {(error.InnerException ?? error).Message}");
+    Console.Error.WriteLine($"Stopped: {error.GetBaseException().Message}");
     Console.Error.WriteLine("Batches saved before this stay saved; run the import again to finish.");
     return 1;
 }
+
+// EF Core wraps the database's exceptions, sometimes twice.
+static bool IsDatabaseError(Exception? error) =>
+    error is not null && (error is NpgsqlException || IsDatabaseError(error.InnerException));

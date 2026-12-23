@@ -52,6 +52,9 @@ It saves 250 recipes per transaction, shows progress on stderr and ends with the
 bad record does not stop the others. The exit code is 0 when everything was imported, 1 when something failed and 2 when
 it could not start.
 
+A dry run checks every record but saves none, so it cannot see the rare one that only PostgreSQL would refuse, such as
+a text with a NUL character.
+
 `dotnet run` uses the development database. Anywhere else, set `ConnectionStrings__Default`.
 
 ## Work on it
