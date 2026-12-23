@@ -1,5 +1,6 @@
 using DinnerPicker.Data;
 using DinnerPicker.Data.Entities;
+using DinnerPicker.Web.Areas.Identity;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
@@ -19,9 +20,9 @@ builder.Services.AddRazorPages();
 // Identity with its default UI (/Identity/Account/Login, Register, Manage) and cookie sign-in.
 // Accounts need no confirmation, since nothing sends email yet.
 builder.Services
-    .AddDefaultIdentity<ApplicationUser>(options =>
-        options.User = new() { RequireUniqueEmail = true, AllowedUserNameCharacters = "" }) // The user name is the email.
+    .AddDefaultIdentity<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
     .AddEntityFrameworkStores<DinnerPickerDbContext>();
+builder.Services.ConfigureAccounts();
 
 // Google sign-in turns on by configuration alone: Authentication:Google:ClientId and ClientSecret.
 if (configuration["Authentication:Google:ClientId"] is { Length: > 0 } googleClientId)

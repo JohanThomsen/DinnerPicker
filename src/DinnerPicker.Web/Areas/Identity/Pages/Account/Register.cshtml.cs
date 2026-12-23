@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text;
+using System.Text.Encodings.Web;
 using DinnerPicker.Data.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -61,12 +62,12 @@ public class RegisterModel(
             pageHandler: null,
             values: new { userId = user.Id, code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token)) },
             protocol: Request.Scheme)!;
-        await emailSender.SendConfirmationLinkAsync(user, Input.Email, link);
+        await emailSender.SendConfirmationLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(link));
     }
 
     public class InputModel
     {
-        [Required, EmailAddress]
+        [Required, EmailAddress, StringLength(256)]
         public string Email { get; set; } = "";
 
         [Required, DataType(DataType.Password)]

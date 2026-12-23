@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using DinnerPicker.Data.Entities;
+using DinnerPicker.Web.Areas.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -141,6 +142,45 @@ public sealed partial class AccountTests(DatabaseFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task Cancelling_at_google_leads_back_to_the_login_page()
+    {
+        await using var site = WithGoogle();
+        var browser = Browser(site);
+
+        AssertRedirect("/Identity/Account/ExternalLogin", await browser.GetAsync("/signin-google?error=access_denied"));
+        AssertRedirect(Login, await browser.GetAsync(GoogleCallback));
+        Assert.Contains("Please try again.", await browser.GetStringAsync(Login));
+    }
+
+    [Fact]
+    public async Task Google_email_that_is_not_verified_makes_no_account()
+    {
+        await using var site = WithGoogle();
+        var browser = Browser(site);
+        await browser.GetAsync(ReturnFromGoogle(_email, verified: false));
+
+        AssertRedirect(Login, await browser.GetAsync(GoogleCallback));
+        AssertRedirect(Login, await browser.GetAsync(NeedsAccount));
+    }
+
+    [Fact]
+    public async Task Logging_out_twice_just_leads_to_the_front_page()
+    {
+        var browser = Browser(_site);
+
+        AssertRedirect("/", await PostAsync(browser, Logout, Logout));
+    }
+
+    [Fact]
+    public async Task Too_long_email_is_a_form_error()
+    {
+        var response = await SignUpAsync(Browser(_site), $"{new string('a', 250)}@example.com");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("maximum length of 256", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Google_does_not_take_over_an_account_with_the_same_email()
     {
         await using var site = WithGoogle();
@@ -204,7 +244,8 @@ public sealed partial class AccountTests(DatabaseFixture database) : IDisposable
         .UseSetting("Authentication:Google:ClientSecret", "not-a-secret")
         .ConfigureServices(services => services.AddSingleton<IStartupFilter, FakeGoogle>()));
 
-    private static string ReturnFromGoogle(string email) => $"/fake-google?email={email}";
+    private static string ReturnFromGoogle(string email, bool verified = true) =>
+        $"/fake-google?email={email}&verified={verified}";
 
     /// <summary>Leaves the visitor with the cookie that the Google handler sets once Google has approved.</summary>
     private sealed class FakeGoogle : IStartupFilter
@@ -216,7 +257,8 @@ public sealed partial class AccountTests(DatabaseFixture database) : IDisposable
             {
                 var email = context.Request.Query["email"].ToString();
                 var identity = new ClaimsIdentity(
-                    [new Claim(ClaimTypes.NameIdentifier, $"google-{email}"), new Claim(ClaimTypes.Email, email)], "Google");
+                    [new Claim(ClaimTypes.NameIdentifier, $"google-{email}"), new Claim(ClaimTypes.Email, email),
+                        new Claim(AccountOptions.EmailVerifiedClaim, context.Request.Query["verified"].ToString())], "Google");
                 var properties = new AuthenticationProperties { Items = { ["LoginProvider"] = "Google" } };
                 return context.SignInAsync(IdentityConstants.ExternalScheme, new ClaimsPrincipal(identity), properties);
             }));
@@ -230,7 +272,7 @@ public sealed partial class AccountTests(DatabaseFixture database) : IDisposable
 
         public Task SendConfirmationLinkAsync(ApplicationUser user, string email, string confirmationLink)
         {
-            Links.Add(confirmationLink);
+            Links.Add(WebUtility.HtmlDecode(confirmationLink));
             return Task.CompletedTask;
         }
 

@@ -90,7 +90,8 @@ People sign up with email and password. The pages are in `src/DinnerPicker.Web/A
 (change password, two-factor login, your data) come from ASP.NET Core Identity's own UI package. Five wrong passwords
 lock an account for five minutes.
 
-**Google sign-in.** The "Continue with Google" button shows once both settings are there:
+**Google sign-in.** The "Continue with Google" button shows once it is configured. Set both settings or
+neither: with only the client ID, pages fail with "ClientSecret is missing".
 
 1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), set up the consent screen, then
    create an OAuth client ID of type "Web application".

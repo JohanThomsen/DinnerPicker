@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using DinnerPicker.Data.Entities;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -66,6 +67,11 @@ public class ExternalLoginModel(
             return BackToLogin($"{info.ProviderDisplayName} didn't share your email, and an account needs one.", returnUrl);
         }
 
+        if (!bool.TryParse(info.Principal.FindFirstValue(AccountOptions.EmailVerifiedClaim), out var verified) || !verified)
+        {
+            return BackToLogin($"{info.ProviderDisplayName} hasn't confirmed that {email} is yours.", returnUrl);
+        }
+
         // Never attach to an existing account by email alone: whoever made it may not own the address.
         if (await userManager.FindByEmailAsync(email) is not null)
         {
@@ -74,7 +80,6 @@ public class ExternalLoginModel(
                 returnUrl);
         }
 
-        // Google has verified the address. A provider that doesn't would have to go through email confirmation.
         var user = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true };
         var result = await userManager.CreateAsync(user);
         if (result.Succeeded)
@@ -87,6 +92,7 @@ public class ExternalLoginModel(
             return BackToLogin(string.Join(" ", result.Errors.Select(e => e.Description)), returnUrl);
         }
 
+        await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
         await signInManager.SignInAsync(user, isPersistent: false, info.LoginProvider);
         return LocalRedirect(Url.LocalOrRecipes(returnUrl));
     }
