@@ -14,9 +14,13 @@ if (args.Where(a => a != DryRunFlag).ToArray() is not [var path] || path.StartsW
     return 2;
 }
 
-if (!File.Exists(path))
+try
 {
-    Console.Error.WriteLine($"No such file: {path}");
+    File.OpenRead(path).Dispose();
+}
+catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+{
+    Console.Error.WriteLine($"Cannot read the file: {error.Message}");
     return 2;
 }
 
@@ -27,7 +31,7 @@ if (Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Development")
 }
 
 var connectionString = configuration.AddEnvironmentVariables().Build().GetConnectionString("Default");
-if (string.IsNullOrEmpty(connectionString))
+if (string.IsNullOrWhiteSpace(connectionString))
 {
     Console.Error.WriteLine("No database configured. Set the environment variable ConnectionStrings__Default.");
     return 2;
@@ -46,20 +50,46 @@ try
         return 2;
     }
 }
-catch (Exception error) when (error is ArgumentException || IsDatabaseError(error))
+catch (ArgumentException error)
 {
-    // ArgumentException: the connection string itself is malformed.
+    Console.Error.WriteLine($"The connection string is wrong: {error.Message}");
+    return 2;
+}
+catch (Exception error) when (IsDatabaseError(error))
+{
     Console.Error.WriteLine($"Cannot use the database: {error.GetBaseException().Message}");
     return 2;
 }
 
+var summary = new ImportSummary();
 try
 {
-    var summary = await new RecipeImporter(CreateContext, dryRun).ImportAsync(
+    summary = await new RecipeImporter(CreateContext, dryRun).ImportAsync(
         File.ReadLinesAsync(path),
-        progress => Console.Error.WriteLine($"  {progress}"));
+        progress =>
+        {
+            summary = progress;
+            Console.Error.WriteLine($"  {progress}");
+        });
 
     Console.WriteLine(dryRun ? $"Dry run, nothing written. An import would give: {summary}" : $"Done: {summary}");
+    WriteFailures(summary);
+    return summary.Failed == 0 ? 0 : 1;
+}
+catch (Exception error) when (error is IOException || IsDatabaseError(error))
+{
+    Console.Error.WriteLine($"Stopped: {error.GetBaseException().Message}");
+    if (!dryRun)
+    {
+        Console.Error.WriteLine("Batches saved before this stay saved; run the import again to finish.");
+    }
+
+    WriteFailures(summary);
+    return 1;
+}
+
+static void WriteFailures(ImportSummary summary)
+{
     foreach (var reason in summary.FailureReasons)
     {
         Console.WriteLine($"  {reason}");
@@ -69,14 +99,6 @@ try
     {
         Console.WriteLine($"  and {summary.Failed - summary.FailureReasons.Count} more");
     }
-
-    return summary.Failed == 0 ? 0 : 1;
-}
-catch (Exception error) when (error is IOException || IsDatabaseError(error))
-{
-    Console.Error.WriteLine($"Stopped: {error.GetBaseException().Message}");
-    Console.Error.WriteLine("Batches saved before this stay saved; run the import again to finish.");
-    return 1;
 }
 
 // EF Core wraps the database's exceptions, sometimes twice.

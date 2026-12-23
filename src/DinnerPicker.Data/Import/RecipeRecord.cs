@@ -81,6 +81,9 @@ public class RecipeRecord
         RefuseNullEntries(record.Instructions, "instructions");
         RefuseNullEntries(record.Variants, "variants");
 
+        // The JSON columns are only read when they are mapped. Map once here, so a broken one is refused with its line.
+        _ = record.ToRecipe();
+
         // The id is not stored, so the two fields that replace it have to add up to it.
         return record.Id == $"{record.Source}:{record.SourceId}"
             ? record

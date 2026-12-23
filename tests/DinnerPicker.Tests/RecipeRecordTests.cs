@@ -128,6 +128,15 @@ public class RecipeRecordTests
         AssertRefused(r => r[list]!.AsArray().Add(null), $"\"{list}\"");
     }
 
+    [Fact]
+    public void Broken_text_in_a_json_column_is_refused()
+    {
+        // Half of a surrogate pair, which no string can hold.
+        var line = RecipeFixtures.HelloFresh().ToJsonString().Replace("29.2 kcal", @"\ud800");
+
+        Assert.Throws<JsonException>(() => RecipeRecord.Parse(line));
+    }
+
     private static void AssertRefused(Action<JsonObject> spoil, string reason)
     {
         var record = RecipeFixtures.HelloFresh();

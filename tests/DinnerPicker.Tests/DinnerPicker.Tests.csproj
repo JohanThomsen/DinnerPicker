@@ -20,6 +20,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\DinnerPicker.Data\DinnerPicker.Data.csproj" />
     <ProjectReference Include="..\..\src\DinnerPicker.Web\DinnerPicker.Web.csproj" />
+    <!-- Built first, but only run as a program: its Program class would clash with the site's. -->
+    <ProjectReference Include="..\..\src\DinnerPicker.Importer\DinnerPicker.Importer.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>
