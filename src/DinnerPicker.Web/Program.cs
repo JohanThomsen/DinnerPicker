@@ -68,8 +68,8 @@ app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
+    // nginx redirects http to https. The site itself only ever sees plain http from nginx.
     app.UseHsts();
-    app.UseHttpsRedirection();
 }
 
 app.UseRouting();
