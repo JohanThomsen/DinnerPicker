@@ -1,3 +1,73 @@
-Console.Error.WriteLine("Usage: DinnerPicker.Importer <path to recipes-dinner.jsonl>");
-Console.Error.WriteLine("The import itself is not written yet.");
-return 2;
+using DinnerPicker.Data;
+using DinnerPicker.Data.Import;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Npgsql;
+
+// Exit codes: 0 all imported, 1 something failed, 2 could not start.
+const string DryRunFlag = "--dry-run";
+
+var dryRun = args.Contains(DryRunFlag);
+if (args.Where(a => a != DryRunFlag).ToArray() is not [var path] || path.StartsWith('-'))
+{
+    Console.Error.WriteLine($"Usage: DinnerPicker.Importer <path to recipes-dinner.jsonl> [{DryRunFlag}]");
+    return 2;
+}
+
+if (!File.Exists(path))
+{
+    Console.Error.WriteLine($"No such file: {path}");
+    return 2;
+}
+
+var configuration = new ConfigurationBuilder();
+if (Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Development")
+{
+    configuration.AddJsonFile(Path.Combine(AppContext.BaseDirectory, "appsettings.Development.json"));
+}
+
+var connectionString = configuration.AddEnvironmentVariables().Build().GetConnectionString("Default");
+if (string.IsNullOrEmpty(connectionString))
+{
+    Console.Error.WriteLine("No database configured. Set the environment variable ConnectionStrings__Default.");
+    return 2;
+}
+
+var options = new DbContextOptionsBuilder<DinnerPickerDbContext>();
+options.UseDinnerPickerDatabase(connectionString);
+DinnerPickerDbContext CreateContext() => new(options.Options);
+
+try
+{
+    await using (var db = CreateContext())
+    {
+        if ((await db.Database.GetPendingMigrationsAsync()).Any())
+        {
+            Console.Error.WriteLine("The database is missing migrations. Apply them first, see README.md.");
+            return 2;
+        }
+    }
+
+    var summary = await new RecipeImporter(CreateContext, dryRun).ImportAsync(
+        File.ReadLinesAsync(path),
+        progress => Console.Error.WriteLine($"  {progress}"));
+
+    Console.WriteLine(dryRun ? $"Dry run, nothing written. An import would give: {summary}" : $"Done: {summary}");
+    foreach (var reason in summary.FailureReasons)
+    {
+        Console.WriteLine($"  {reason}");
+    }
+
+    if (summary.Failed > summary.FailureReasons.Count)
+    {
+        Console.WriteLine($"  and {summary.Failed - summary.FailureReasons.Count} more");
+    }
+
+    return summary.Failed == 0 ? 0 : 1;
+}
+catch (Exception error) when (error is IOException or NpgsqlException or InvalidOperationException { InnerException: NpgsqlException })
+{
+    Console.Error.WriteLine($"Stopped: {(error.InnerException ?? error).Message}");
+    Console.Error.WriteLine("Batches saved before this stay saved; run the import again to finish.");
+    return 1;
+}
