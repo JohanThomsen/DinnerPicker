@@ -1,0 +1,66 @@
+@page "/recipes"
+@model DinnerPicker.Web.Pages.Recipes.IndexModel
+@{
+    ViewData["Title"] = "Recipes";
+}
+
+<h1>Recipes</h1>
+
+<form class="search" method="get" asp-page="/Recipes/Index" role="search">
+    <input type="search" name="q" value="@Model.Search" aria-label="Search recipes" placeholder="Search, for example kylling" />
+    <button class="button" type="submit">Search</button>
+</form>
+
+@if (Model.NothingImported)
+{
+    <p class="empty">No recipes imported yet, see README.</p>
+}
+else if (Model.Total == 0)
+{
+    <p class="empty">No recipes match “@Model.Search”. <a asp-page="/Recipes/Index" asp-route-q="">Show all recipes</a></p>
+}
+else
+{
+    <p class="muted">@Model.Total @(Model.Total == 1 ? "recipe" : "recipes")</p>
+
+    <ul class="recipes">
+        @foreach (var recipe in Model.Recipes)
+        {
+            <li>
+                @if (recipe.Image is null)
+                {
+                    <span class="thumbnail"></span>
+                }
+                else
+                {
+                    <img class="thumbnail" src="@recipe.Image" alt="" width="120" height="80" loading="lazy" />
+                }
+                <div>
+                    <a href="@recipe.Url" lang="@recipe.Lang">@recipe.Title</a>
+                    <p class="muted">
+                        @recipe.SourceName
+                        @if (recipe.TotalTimeMinutes is { } minutes)
+                        {
+                            <text>· @minutes min</text>
+                        }
+                    </p>
+                </div>
+            </li>
+        }
+    </ul>
+
+    @if (Model.PageCount > 1)
+    {
+        <nav class="pager" aria-label="Pages">
+            @if (Model.PageNumber > 1)
+            {
+                <a rel="prev" asp-page="/Recipes/Index" asp-route-q="@Model.Search" asp-route-p="@(Model.PageNumber - 1)">← Previous</a>
+            }
+            <span>Page @Model.PageNumber of @Model.PageCount</span>
+            @if (Model.PageNumber < Model.PageCount)
+            {
+                <a rel="next" asp-page="/Recipes/Index" asp-route-q="@Model.Search" asp-route-p="@(Model.PageNumber + 1)">Next →</a>
+            }
+        </nav>
+    }
+}

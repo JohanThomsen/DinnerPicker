@@ -1,7 +1,20 @@
 @page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Find something for dinner";
 }
 
-<h1>DinnerPicker</h1>
+<section class="hero">
+    <h1>What’s for dinner?</h1>
+    <p>
+        DinnerPicker gathers dinner recipes from HelloFresh and Valdemarsro in one place.
+        Search them all at once, and open the one you like on the site it comes from.
+    </p>
+    <p><a class="button" asp-page="/Recipes/Index">Browse recipes</a></p>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <p class="muted">
+            <a href="/Identity/Account/Register">Sign up</a> or <a href="/Identity/Account/Login">Log in</a>
+        </p>
+    }
+</section>

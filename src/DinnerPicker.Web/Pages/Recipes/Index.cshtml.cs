@@ -1,0 +1,74 @@
+using DinnerPicker.Data;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+
+namespace DinnerPicker.Web.Pages.Recipes;
+
+public record RecipeListItem(string Title, string Source, string Url, string? Image, int? TotalTimeMinutes, string Lang)
+{
+    public string SourceName => Source switch
+    {
+        "hellofresh" => "HelloFresh",
+        "valdemarsro" => "Valdemarsro",
+        _ => Source,
+    };
+}
+
+public class IndexModel(DinnerPickerDbContext db) : PageModel
+{
+    public const int PageSize = 30;
+
+    [BindProperty(Name = "q", SupportsGet = true)]
+    public string? Search { get; set; }
+
+    /// <summary>1-based. Bound to "p", because "page" is Razor Pages' own route value.</summary>
+    [BindProperty(Name = "p", SupportsGet = true)]
+    public int PageNumber { get; set; } = 1;
+
+    public IReadOnlyList<RecipeListItem> Recipes { get; private set; } = [];
+    public int Total { get; private set; }
+    public int PageCount => Math.Max(1, (Total + PageSize - 1) / PageSize);
+
+    /// <summary>Nothing has been imported, as opposed to a search that found nothing.</summary>
+    public bool NothingImported { get; private set; }
+
+    public async Task OnGetAsync(CancellationToken cancellationToken)
+    {
+        // PostgreSQL refuses text with a NUL character in it.
+        Search = Search?.Replace("\0", "").Trim();
+        var recipes = db.Recipes.AsNoTracking();
+
+        if (string.IsNullOrEmpty(Search))
+        {
+            recipes = recipes.OrderBy(r => r.Title).ThenBy(r => r.Id);
+        }
+        else
+        {
+            // The search column knows word endings and ingredients, but only whole words. The title match adds parts
+            // of words, which Danish compounds need: "kylling" should find "Kyllingesuppe".
+            var titlePattern = $"%{EscapeLike(Search)}%";
+            recipes = recipes
+                .Where(r => r.SearchVector.Matches(EF.Functions.WebSearchToTsQuery(DinnerPickerDbContext.SearchConfig, Search))
+                    || EF.Functions.ILike(r.Title, titlePattern, @"\"))
+                .OrderByDescending(r => EF.Functions.ILike(r.Title, titlePattern, @"\"))
+                .ThenByDescending(r => r.SearchVector.Rank(
+                    EF.Functions.WebSearchToTsQuery(DinnerPickerDbContext.SearchConfig, Search)))
+                .ThenBy(r => r.Title)
+                .ThenBy(r => r.Id);
+        }
+
+        Total = await recipes.CountAsync(cancellationToken);
+        NothingImported = Total == 0 && !await db.Recipes.AnyAsync(cancellationToken);
+        PageNumber = Math.Clamp(PageNumber, 1, PageCount);
+
+        Recipes = await recipes
+            .Skip((PageNumber - 1) * PageSize)
+            .Take(PageSize)
+            .Select(r => new RecipeListItem(r.Title, r.Source, r.Url, r.Image, r.TotalTimeMinutes, r.Lang))
+            .ToListAsync(cancellationToken);
+    }
+
+    private static string EscapeLike(string text) =>
+        text.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
+}
