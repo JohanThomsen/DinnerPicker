@@ -1,0 +1,7 @@
+# Only what the image is built from.
+*
+!Directory.Build.props
+!src/
+**/bin/
+**/obj/
+**/appsettings.Development.json

@@ -1,0 +1,58 @@
+# Production: the site and its database. nginx runs on the host in front of it. See deploy/README.md.
+
+# Its own project name, or it would share containers and data with the development docker-compose.yml.
+name: dinnerpicker-prod
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dinnerpicker
+      POSTGRES_USER: dinnerpicker
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy deploy/env.example to .env and set POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U dinnerpicker -d dinnerpicker"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  web:
+    build: .
+    image: dinnerpicker
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      ForwardedHeaders__TrustedNetwork: &subnet 10.87.53.0/24
+      DataProtection__KeysPath: /keys
+      DOTNET_hostBuilder__reloadConfigOnChange: "false"
+      # Otherwise every health check writes its SQL to the log.
+      Logging__LogLevel__Microsoft.EntityFrameworkCore: Warning
+    ports:
+      - "127.0.0.1:5000:8080"
+    volumes:
+      - keys:/keys
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+
+# nginx reaches the site through this network's gateway. The subnet is fixed so that the site can be told to trust it,
+# and lies outside the ranges Docker hands out by itself.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: *subnet
+
+volumes:
+  db-data:
+  keys:
