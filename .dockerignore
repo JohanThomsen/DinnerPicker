@@ -1,6 +1,7 @@
 # Only what the image is built from.
 *
 !Directory.Build.props
+!global.json
 !src/
 **/bin/
 **/obj/

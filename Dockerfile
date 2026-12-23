@@ -1,9 +1,9 @@
-# The 10.0 tags follow the SDK line in README.md and pick up security patches on a rebuild with --pull.
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# The same SDK as global.json: change both together, or the build stops with "compatible SDK not found".
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS build
 WORKDIR /repo
 
 # Restore on its own layer, so a code change does not download the packages again.
-COPY Directory.Build.props ./
+COPY global.json Directory.Build.props ./
 COPY src/DinnerPicker.Data/DinnerPicker.Data.csproj src/DinnerPicker.Data/
 COPY src/DinnerPicker.Importer/DinnerPicker.Importer.csproj src/DinnerPicker.Importer/
 COPY src/DinnerPicker.Web/DinnerPicker.Web.csproj src/DinnerPicker.Web/
@@ -16,6 +16,7 @@ RUN dotnet publish src/DinnerPicker.Importer --no-restore -c Release -o /app \
     && dotnet publish src/DinnerPicker.Web --no-restore -c Release -o /app \
     && rm /app/appsettings.Development.json
 
+# What the site runs on. The 10.0 tag picks up security patches on a rebuild with --pull.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 
 # curl is for the health check in docker-compose.prod.yml. /keys holds the sign-in cookie keys: a new volume mounted
