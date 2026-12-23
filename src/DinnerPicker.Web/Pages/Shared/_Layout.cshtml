@@ -1,6 +1,6 @@
 @{
-    // The site has its own small stylesheet. Only the account pages (Identity's default UI) are written for
-    // Bootstrap and jQuery validation, so only they load those.
+    // The site has its own small stylesheet. Only the account pages that come from Identity's own package (change
+    // password, two-factor login, your data) are written for Bootstrap, so only that area loads it.
     var isAccountPage = (string?)ViewContext.RouteData.Values["area"] == "Identity";
 }
 <!DOCTYPE html>

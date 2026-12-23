@@ -1,0 +1,14 @@
+@* Around Identity's own account pages, in place of the package's layout and its headings. *@
+@{
+    Layout = "/Pages/Shared/_Layout.cshtml";
+}
+
+<h1>Your account</h1>
+<div class="account-page">
+    <partial name="_ManageNav" />
+    <div>@RenderBody()</div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

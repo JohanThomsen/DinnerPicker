@@ -10,11 +10,9 @@
     pages.Add(("PersonalData", "Your data"));
 }
 
-<ul class="nav nav-pills flex-column">
+<nav class="account-menu" aria-label="Your account">
     @foreach (var (page, text) in pages)
     {
-        <li class="nav-item">
-            <a class="nav-link @(ViewData["ActivePage"] as string == page ? "active" : null)" asp-page="@($"/Account/Manage/{page}")">@text</a>
-        </li>
+        <a asp-page="@($"/Account/Manage/{page}")" aria-current="@(ViewData["ActivePage"] as string == page ? "page" : null)">@text</a>
     }
-</ul>
+</nav>

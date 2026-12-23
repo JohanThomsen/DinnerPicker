@@ -1,5 +1,5 @@
-/* The site's only stylesheet. No framework: there are two simple pages, and this is all they need.
-   The account pages load Bootstrap before this file, so plain element rules here lose to its classes. */
+/* The site's own stylesheet. The account pages also load Bootstrap, before this file, for the ones that come from
+   Identity's package. The last section here gives those the site's look. */
 
 :root {
   --text: #2b2622;
@@ -7,6 +7,8 @@
   --line: #e8e0d6;
   --background: #fffdf9;
   --surface: #f5efe6;
+  --field-line: #94897d;
+  --error: #a3161b;
   --accent: #b23c17;
   --accent-dark: #8f2f11;
 }
@@ -38,6 +40,7 @@ a:hover {
 h1 {
   margin: 0 0 1rem;
   font-size: 2rem;
+  font-weight: 700;
   line-height: 1.2;
 }
 
@@ -71,6 +74,16 @@ main.wrap {
 .button:hover {
   color: #fff;
   background: var(--accent-dark);
+}
+
+.button.secondary {
+  border: 1px solid var(--field-line);
+  color: var(--text);
+  background: #fff;
+}
+
+.button.secondary:hover {
+  background: var(--surface);
 }
 
 /* Header and footer. The account links come from _LoginPartial, so they are styled by element. */
@@ -117,10 +130,18 @@ main.wrap {
 .site-header ul {
   display: flex;
   flex-flow: row wrap;
+  align-items: center;
   gap: 0.25rem 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* On a phone the account links wrap to a line of their own, where the dot only takes room. */
+@media (max-width: 40rem) {
+  .site-header .separator {
+    display: none;
+  }
 }
 
 .site-footer {
@@ -159,8 +180,12 @@ main.wrap {
 .search input {
   flex: 1;
   min-width: 0;
+}
+
+.search input,
+.field input {
   padding: 0.6rem 0.75rem;
-  border: 1px solid #94897d;
+  border: 1px solid var(--field-line);
   border-radius: 0.5rem;
   color: inherit;
   background: #fff;
@@ -213,4 +238,152 @@ main.wrap {
   justify-content: center;
   padding-top: 1.5rem;
   border-top: 1px solid var(--line);
+}
+
+/* Sign up and log in */
+
+.form-page {
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+.form-page form {
+  margin-bottom: 1.5rem;
+}
+
+.form-page .button {
+  width: 100%;
+}
+
+.form-page .button + .button {
+  margin-top: 0.5rem;
+}
+
+.field {
+  margin-bottom: 1rem;
+}
+
+.field label,
+.field input,
+.field small,
+.field .error {
+  display: block;
+  width: 100%;
+}
+
+.field label {
+  margin-bottom: 0.25rem;
+}
+
+.field small {
+  margin-top: 0.25rem;
+}
+
+.checkbox-field {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.checkbox-field input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent);
+}
+
+.error {
+  color: var(--error);
+}
+
+.error ul {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.or {
+  text-align: center;
+}
+
+/* Your account. The menu is ours; the page beside it comes from Identity's package and uses Bootstrap's classes. */
+
+.account-page {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+}
+
+@media (min-width: 48rem) {
+  .account-page {
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+}
+
+.account-menu a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.account-menu a:hover {
+  text-decoration: underline;
+}
+
+.account-menu [aria-current] {
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.account-page h3 {
+  margin: 0 0 1rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.account-page h4 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.account-page form {
+  margin-bottom: 1rem;
+}
+
+.btn {
+  --bs-btn-padding-x: 1.2rem;
+  --bs-btn-padding-y: 0.6rem;
+  --bs-btn-font-size: 1rem;
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-radius: 0.5rem;
+  --bs-btn-border-width: 0;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--accent);
+  --bs-btn-hover-bg: var(--accent-dark);
+  --bs-btn-active-bg: var(--accent-dark);
+}
+
+.btn-danger {
+  --bs-btn-bg: var(--error);
+  --bs-btn-hover-bg: #7d1014;
+  --bs-btn-active-bg: #7d1014;
+}
+
+.form-control {
+  border-color: var(--field-line);
+  border-radius: 0.5rem;
+}
+
+.form-control:focus {
+  border-color: var(--accent);
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.text-danger {
+  color: var(--error) !important;
 }

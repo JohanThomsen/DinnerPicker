@@ -7,11 +7,11 @@
 
 @if (providers.Count > 0)
 {
-    <p class="text-center text-muted my-3">or</p>
+    <p class="or muted">or</p>
     <form method="post" asp-page="./ExternalLogin" asp-route-returnUrl="@Model">
         @foreach (var provider in providers)
         {
-            <button type="submit" name="provider" value="@provider.Name" class="btn btn-outline-secondary w-100 mb-2">Continue with @provider.DisplayName</button>
+            <button type="submit" name="provider" value="@provider.Name" class="button secondary">Continue with @provider.DisplayName</button>
         }
     </form>
 }
