@@ -86,6 +86,19 @@ public sealed partial class AccountTests(DatabaseFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task Email_address_cannot_be_changed_while_nothing_sends_the_link()
+    {
+        const string page = "/Identity/Account/Manage/Email";
+        var browser = Browser(_site);
+        await SignUpAsync(browser, _email);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await browser.GetAsync(page)).StatusCode);
+        var post = await PostAsync(
+            browser, NeedsAccount, $"{page}?handler=ChangeEmail", ("Input.NewEmail", $"new-{_email}"));
+        Assert.Equal(HttpStatusCode.NotFound, post.StatusCode);
+    }
+
+    [Fact]
     public async Task Email_with_unusual_characters_can_sign_up() =>
         AssertRedirect("/recipes", await SignUpAsync(Browser(_site), $"søren.o'{_email}"));
 

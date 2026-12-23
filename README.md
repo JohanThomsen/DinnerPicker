@@ -123,7 +123,7 @@ Google sign-in never attaches itself to an existing password account with the sa
 password and adds Google by clicking their email at the top.
 
 **Email confirmation** is off, since nothing sends email yet, and so there is no "Forgot your password?" either: its
-page and the one that resends the confirmation answer 404. To turn all of it on, in `Program.cs`:
+page and the ones that resend the confirmation or change the email answer 404. To turn all of it on, in `Program.cs`:
 
 1. Register something that sends email: an implementation of
    `Microsoft.AspNetCore.Identity.UI.Services.IEmailSender`. Without it, Identity shows the confirmation link on the

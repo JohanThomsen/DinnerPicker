@@ -16,7 +16,8 @@ public static class AccountOptions
     public const string EmailVerifiedClaim = "email_verified";
 
     /// <summary>Pages of Identity's own that only make sense once the site sends email.</summary>
-    private static readonly string[] PagesThatSendEmail = ["/Account/ForgotPassword", "/Account/ResendEmailConfirmation"];
+    private static readonly string[] PagesThatSendEmail =
+        ["/Account/ForgotPassword", "/Account/ResendEmailConfirmation", "/Account/Manage/Email"];
 
     /// <summary>What the account pages need from Identity, Google sign-in and the anti-forgery cookie.</summary>
     public static IServiceCollection ConfigureAccounts(this IServiceCollection services) => services
