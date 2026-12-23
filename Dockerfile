@@ -10,9 +10,11 @@ COPY src/DinnerPicker.Web/DinnerPicker.Web.csproj src/DinnerPicker.Web/
 RUN dotnet restore src/DinnerPicker.Importer && dotnet restore src/DinnerPicker.Web
 
 # Both programs go in one folder. The site is published last, so its files win where the two overlap.
+# The development settings stay out of the image; the importer's project needs the file to build.
 COPY src/ src/
 RUN dotnet publish src/DinnerPicker.Importer --no-restore -c Release -o /app \
-    && dotnet publish src/DinnerPicker.Web --no-restore -c Release -o /app
+    && dotnet publish src/DinnerPicker.Web --no-restore -c Release -o /app \
+    && rm /app/appsettings.Development.json
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 
