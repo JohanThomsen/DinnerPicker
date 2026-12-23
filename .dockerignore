@@ -5,3 +5,5 @@
 !src/
 **/bin/
 **/obj/
+# The development settings never enter any stage of the build.
+**/appsettings.Development.json

@@ -13,10 +13,11 @@
     <ProjectReference Include="..\DinnerPicker.Data\DinnerPicker.Data.csproj" />
   </ItemGroup>
 
-  <!-- The development connection string has one home. It is never published. -->
+  <!-- The development connection string has one home. It is never published, and the image is built without it. -->
   <ItemGroup>
     <None Include="..\DinnerPicker.Web\appsettings.Development.json" Link="appsettings.Development.json"
-          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never"
+          Condition="Exists('..\DinnerPicker.Web\appsettings.Development.json')" />
   </ItemGroup>
 
 </Project>
