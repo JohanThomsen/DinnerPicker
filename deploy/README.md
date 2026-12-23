@@ -79,6 +79,7 @@ Containers come back by themselves after a reboot.
 ```sh
 git pull
 docker compose -f docker-compose.prod.yml build --pull
+docker compose -f docker-compose.prod.yml pull db    # PostgreSQL's own patches
 docker compose -f docker-compose.prod.yml up -d --wait
 ```
 
@@ -90,6 +91,7 @@ by going back to an older version, so make a backup first.
 Dump the database instead of copying its volume, which is only safe while the database is stopped:
 
 ```sh
+umask 077    # the dump holds emails and password hashes, so only you may read it
 docker compose -f docker-compose.prod.yml exec -T db \
   pg_dump -U dinnerpicker -Fc dinnerpicker > dinnerpicker-$(date +%F).dump
 ```

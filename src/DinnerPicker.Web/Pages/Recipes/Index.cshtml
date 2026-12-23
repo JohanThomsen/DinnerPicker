@@ -7,7 +7,7 @@
 <h1>Recipes</h1>
 
 <form class="search" method="get" asp-page="/Recipes/Index" role="search">
-    <input type="search" name="q" value="@Model.Search" aria-label="Search recipes" placeholder="Search, for example kylling" />
+    <input type="search" name="q" value="@Model.Search" aria-label="Search recipes" placeholder="Dish or ingredient" />
     <button class="button" type="submit">Search</button>
 </form>
 
@@ -27,13 +27,13 @@ else
         @foreach (var recipe in Model.Recipes)
         {
             <li>
-                @if (recipe.Image is null)
+                @if (recipe.Thumbnail is null)
                 {
                     <span class="thumbnail"></span>
                 }
                 else
                 {
-                    <img class="thumbnail" src="@recipe.Image" alt="" width="120" height="80" loading="lazy" />
+                    <img class="thumbnail" src="@recipe.Thumbnail" alt="" width="120" height="80" loading="lazy" />
                 }
                 <div>
                     <a href="@recipe.Url" lang="@recipe.Lang">@recipe.Title</a>

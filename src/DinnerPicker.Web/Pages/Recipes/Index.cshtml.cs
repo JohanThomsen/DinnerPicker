@@ -13,11 +13,17 @@ public record RecipeListItem(string Title, string Source, string Url, string? Im
         "valdemarsro" => "Valdemarsro",
         _ => Source,
     };
+
+    /// <summary>HelloFresh resizes by URL: this asks for 40 kB instead of 170 kB. Other images stay as they are.</summary>
+    public string? Thumbnail => Image?.Replace("/f_auto,fl_lossy,h_640,q_auto,w_1200/", "/f_auto,fl_lossy,h_320,q_auto,w_480/");
 }
 
 public class IndexModel(DinnerPickerDbContext db) : PageModel
 {
     public const int PageSize = 30;
+
+    /// <summary>Danish alphabetical order, with æ, ø and å last. PostgreSQL's official images are built with it.</summary>
+    private const string TitleOrder = "da-x-icu";
 
     [BindProperty(Name = "q", SupportsGet = true)]
     public string? Search { get; set; }
@@ -41,7 +47,7 @@ public class IndexModel(DinnerPickerDbContext db) : PageModel
 
         if (string.IsNullOrEmpty(Search))
         {
-            recipes = recipes.OrderBy(r => r.Title).ThenBy(r => r.Id);
+            recipes = recipes.OrderBy(r => EF.Functions.Collate(r.Title, TitleOrder)).ThenBy(r => r.Id);
         }
         else
         {
@@ -54,7 +60,7 @@ public class IndexModel(DinnerPickerDbContext db) : PageModel
                 .OrderByDescending(r => EF.Functions.ILike(r.Title, titlePattern, @"\"))
                 .ThenByDescending(r => r.SearchVector.Rank(
                     EF.Functions.WebSearchToTsQuery(DinnerPickerDbContext.SearchConfig, Search)))
-                .ThenBy(r => r.Title)
+                .ThenBy(r => EF.Functions.Collate(r.Title, TitleOrder))
                 .ThenBy(r => r.Id);
         }
 

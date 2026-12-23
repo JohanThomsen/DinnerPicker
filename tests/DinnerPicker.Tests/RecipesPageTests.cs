@@ -61,6 +61,29 @@ public sealed class RecipesPageTests(DatabaseFixture database) : IDisposable
         Assert.Equal([expected], titles.Where(title => page.Contains(title)));
     }
 
+    [Fact]
+    public async Task List_asks_hellofresh_for_a_small_image()
+    {
+        var recipe = NewRecipe("Græsk gryde");
+        recipe.Image = "https://img.hellofresh.com/f_auto,fl_lossy,h_640,q_auto,w_1200/hellofresh_s3/image/gryde.jpg";
+        await SeedAsync(recipe);
+
+        Assert.Contains(
+            "src=\"https://img.hellofresh.com/f_auto,fl_lossy,h_320,q_auto,w_480/hellofresh_s3/image/gryde.jpg\"",
+            await GetAsync("/recipes"));
+    }
+
+    [Fact]
+    public async Task List_is_in_danish_alphabetical_order()
+    {
+        string[] titles = ["Bøf", "Zucchinisuppe", "Æbleflæsk", "Ørred", "Åben sandwich"];
+        await SeedAsync([.. titles.Reverse().Select(NewRecipe)]);
+
+        var page = await GetAsync("/recipes");
+
+        Assert.Equal(titles, titles.OrderBy(title => page.IndexOf(title, StringComparison.Ordinal)));
+    }
+
     [Theory]
     [InlineData("lasagne")]
     [InlineData("\0lasagne")]
