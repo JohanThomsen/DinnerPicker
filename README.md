@@ -35,6 +35,25 @@ and `appsettings.Development.json` is for development only. The first `database 
 
 `docker compose down` stops the database, and `docker compose down -v` also deletes its data.
 
+## Importing the recipes
+
+The recipes come from a file outside this repo, `recipes-dinner.jsonl` (one JSON record per line). With the database up
+and migrated:
+
+```sh
+dotnet run --project src/DinnerPicker.Importer -- <path to recipes-dinner.jsonl> --dry-run    # only says what it would do
+dotnet run --project src/DinnerPicker.Importer -- <path to recipes-dinner.jsonl>
+```
+
+Run it again whenever the file changes. It finds each recipe by `(source, source_id)`, updates the ones that differ and
+keeps their ids, so favourites and ratings stay. Recipes that are no longer in the file are left in the database.
+
+It saves 250 recipes per transaction, shows progress on stderr and ends with the counts and the first ten failures. A
+bad record does not stop the others. The exit code is 0 when everything was imported, 1 when something failed and 2 when
+it could not start.
+
+`dotnet run` uses the development database. Anywhere else, set `ConnectionStrings__Default`.
+
 ## Work on it
 
 ```sh
