@@ -41,3 +41,19 @@ internal class UtcDateConverter : JsonConverter<DateTimeOffset>
     public override void Write(Utf8JsonWriter writer, DateTimeOffset value, JsonSerializerOptions options) =>
         writer.WriteStringValue(value);
 }
+
+/// <summary>
+/// Reads what goes in a JSON column. Writing it out once reads every string in it, so a broken one is refused with its
+/// line. The built-in converter would leave that to the moment it is saved.
+/// </summary>
+internal class JsonColumnConverter : JsonConverter<JsonDocument>
+{
+    public override JsonDocument Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        using var raw = JsonDocument.ParseValue(ref reader);
+        return JsonSerializer.SerializeToDocument(raw.RootElement);
+    }
+
+    public override void Write(Utf8JsonWriter writer, JsonDocument value, JsonSerializerOptions options) =>
+        value.WriteTo(writer);
+}

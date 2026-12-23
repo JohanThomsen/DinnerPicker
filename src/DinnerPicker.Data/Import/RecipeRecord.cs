@@ -15,7 +15,7 @@ public class RecipeRecord
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
         RespectNullableAnnotations = true,
         RespectRequiredConstructorParameters = true,
-        Converters = { new UtcDateConverter() },
+        Converters = { new UtcDateConverter(), new JsonColumnConverter() },
     };
 
     public required string Id { get; init; }
@@ -43,9 +43,9 @@ public class RecipeRecord
     public required IngredientRecord[] Ingredients { get; init; }
     public required string[] IngredientsFlat { get; init; }
     public required string[] Instructions { get; init; }
-    public required JsonElement? Nutrition { get; init; }
-    public required JsonElement? Rating { get; init; }
-    public required JsonElement? SchemaTimes { get; init; }
+    public required JsonDocument? Nutrition { get; init; }
+    public required JsonDocument? Rating { get; init; }
+    public required JsonDocument? SchemaTimes { get; init; }
     public required string Lang { get; init; }
     public required VariantRecord[] Variants { get; init; }
     public required string Kind { get; init; }
@@ -81,9 +81,6 @@ public class RecipeRecord
         RefuseNullEntries(record.Instructions, "instructions");
         RefuseNullEntries(record.Variants, "variants");
 
-        // The JSON columns are only read when they are mapped. Map once here, so a broken one is refused with its line.
-        _ = record.ToRecipe();
-
         // The id is not stored, so the two fields that replace it have to add up to it.
         return record.Id == $"{record.Source}:{record.SourceId}"
             ? record
@@ -118,9 +115,9 @@ public class RecipeRecord
             WorkTimeText = WorkTime?.Text,
             WorkTimeMinutes = WorkTime?.Minutes,
             ShelfLife = ShelfLife,
-            Nutrition = ToDocument(Nutrition),
-            SourceRating = ToDocument(Rating),
-            SchemaTimes = ToDocument(SchemaTimes),
+            Nutrition = Nutrition,
+            SourceRating = Rating,
+            SchemaTimes = SchemaTimes,
             Lang = Lang,
             Kind = Kind,
             KindReason = KindReason,
@@ -153,7 +150,4 @@ public class RecipeRecord
             throw new JsonException($"The list \"{name}\" has an entry that is null.");
         }
     }
-
-    private static JsonDocument? ToDocument(JsonElement? element) =>
-        element is { } value ? JsonSerializer.SerializeToDocument(value) : null;
 }
