@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DinnerPicker.Data/DinnerPicker.Data.csproj" />
+    <Project Path="src/DinnerPicker.Importer/DinnerPicker.Importer.csproj" />
+    <Project Path="src/DinnerPicker.Web/DinnerPicker.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DinnerPicker.Tests/DinnerPicker.Tests.csproj" />
+  </Folder>
+</Solution>
