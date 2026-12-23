@@ -19,7 +19,8 @@ builder.Services.AddRazorPages();
 // Identity with its default UI (/Identity/Account/Login, Register, Manage) and cookie sign-in.
 // Accounts need no confirmation, since nothing sends email yet.
 builder.Services
-    .AddDefaultIdentity<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
+    .AddDefaultIdentity<ApplicationUser>(options =>
+        options.User = new() { RequireUniqueEmail = true, AllowedUserNameCharacters = "" }) // The user name is the email.
     .AddEntityFrameworkStores<DinnerPickerDbContext>();
 
 // Google sign-in turns on by configuration alone: Authentication:Google:ClientId and ClientSecret.

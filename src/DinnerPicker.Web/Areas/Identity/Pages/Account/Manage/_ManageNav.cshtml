@@ -1,0 +1,20 @@
+@* The menu on Identity's own account pages. Leaves out Profile (a phone number, unused) and Email (sends email). *@
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    var pages = new List<(string Page, string Text)> { ("ChangePassword", "Password") };
+    if ((await SignInManager.GetExternalAuthenticationSchemesAsync()).Any())
+    {
+        pages.Add(("ExternalLogins", "Google and other logins"));
+    }
+    pages.Add(("TwoFactorAuthentication", "Two-factor login"));
+    pages.Add(("PersonalData", "Your data"));
+}
+
+<ul class="nav nav-pills flex-column">
+    @foreach (var (page, text) in pages)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(ViewData["ActivePage"] as string == page ? "active" : null)" asp-page="@($"/Account/Manage/{page}")">@text</a>
+        </li>
+    }
+</ul>

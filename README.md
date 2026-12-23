@@ -79,10 +79,41 @@ pass `--version`.
 | --- | --- |
 | `ConnectionStrings:Default` | The database. Required |
 | `Database:MigrateOnStartup` | Apply pending migrations when the site starts. Off by default, on in production |
-| `Authentication:Google:ClientId`, `:ClientSecret` | Google sign-in, off until set |
+| `Authentication:Google:ClientId`, `:ClientSecret` | Google sign-in, off until set, see [Accounts](#accounts) |
 | `DataProtection:KeysPath`, `ForwardedHeaders:TrustedNetwork` | Production only, see [deploy/README.md](deploy/README.md) |
 
 As environment variables, write `:` as `__`.
+
+## Accounts
+
+People sign up with email and password. The pages are in `src/DinnerPicker.Web/Areas/Identity/Pages`; the ones not there
+(change password, two-factor login, your data) come from ASP.NET Core Identity's own UI package. Five wrong passwords
+lock an account for five minutes.
+
+**Google sign-in.** The "Continue with Google" button shows once both settings are there:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), set up the consent screen, then
+   create an OAuth client ID of type "Web application".
+2. Add the authorized redirect URI: the site's address plus `/signin-google`, such as
+   `https://<your domain>/signin-google`, and `http://localhost:5020/signin-google` for development.
+3. Set `Authentication:Google:ClientId` and `Authentication:Google:ClientSecret` to what Google gives you, and restart
+   the site. In production use environment variables. In development keep them out of the repo:
+
+   ```sh
+   export Authentication__Google__ClientId=... Authentication__Google__ClientSecret=...
+   ```
+
+Google sign-in never attaches itself to an existing password account with the same email. The owner logs in with the
+password and adds Google by clicking their email at the top.
+
+**Email confirmation** is off, since nothing sends email yet, and so there is no "Forgot your password?" either. To turn
+both on, in `Program.cs`:
+
+1. Register something that sends email: an implementation of
+   `Microsoft.AspNetCore.Identity.UI.Services.IEmailSender`. Without it, Identity shows the confirmation link on the
+   page to anyone.
+2. Set `options.SignIn.RequireConfirmedAccount = true` in `AddDefaultIdentity`. Accounts made before that are
+   unconfirmed, and must confirm before they can log in again.
 
 ## Layout
 

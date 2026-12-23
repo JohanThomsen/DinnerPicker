@@ -1,0 +1,44 @@
+@page
+@model LoginModel
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<div class="row justify-content-center">
+    <div class="col-sm-10 col-md-7 col-lg-5">
+        <h1>Log in</h1>
+        <p>Good to see you again. What's for dinner?</p>
+
+        <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label"></label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" required />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label"></label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" required />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="Input.RememberMe" class="form-check-input" />
+                <label asp-for="Input.RememberMe" class="form-check-label"></label>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Log in</button>
+        </form>
+
+        <partial name="_ExternalLogins" model="Model.ReturnUrl" />
+
+        <p class="mt-4">New here? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Sign up</a></p>
+        @* Both need email, which comes with email confirmation: see the README. *@
+        @if (UserManager.Options.SignIn.RequireConfirmedAccount)
+        {
+            <p>
+                <a asp-page="./ForgotPassword">Forgot your password?</a><br />
+                <a asp-page="./ResendEmailConfirmation">Send the confirmation email again</a>
+            </p>
+        }
+    </div>
+</div>
