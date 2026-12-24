@@ -8,6 +8,7 @@ namespace DinnerPicker.Web.Pages.Pick;
 
 /// <summary>A card as the page shows it. pick-swipe.js fills the next ones in, so the wording is made here, once.</summary>
 /// <param name="Position">Its place in the session, from 1.</param>
+/// <param name="Image">Null without a picture, which HelloFresh also says with an address that has no file name.</param>
 /// <param name="Facts">Such as "35 min · ~650 kcal · HelloFresh", without what is not known.</param>
 public record SwipeCard(long RecipeId, int Position, string Title, string? Image, string Ingredients, string Facts)
 {
@@ -15,7 +16,7 @@ public record SwipeCard(long RecipeId, int Position, string Title, string? Image
         card.RecipeId,
         position,
         card.Title,
-        card.Image,
+        card.Image is { } image && !image.EndsWith('/') ? image : null,
         string.Join(", ", card.MainIngredients),
         string.Join(" · ", new[]
         {

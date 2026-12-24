@@ -19,10 +19,8 @@
       // Browsers only offer the clipboard over https.
       copied = document.execCommand('copy');
     }
-    if (!copied) {
-      copy.textContent = 'Press Ctrl+C';
-      return;
-    }
+    copy.textContent = copied ? 'Copy' : 'Press Ctrl+C';
+    if (!copied) return;
     byId('toast').textContent = 'Copied';
     clearTimeout(toastGone);
     toastGone = setTimeout(() => { byId('toast').textContent = ''; }, 2500);

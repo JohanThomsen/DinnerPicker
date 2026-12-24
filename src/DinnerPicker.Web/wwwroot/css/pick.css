@@ -199,6 +199,11 @@
 
 /* ==================== swipe: Pages/Pick/Session (DP-24) ==================== */
 
+/* The buttons are always in view. With room asked for below them, the page would scroll when one gets the focus. */
+html:has(.swipe-play) {
+  scroll-padding-bottom: 0;
+}
+
 .swipe-page {
   position: relative;
   isolation: isolate; /* keeps the glow in front of the page's background */
@@ -386,7 +391,11 @@
   align-items: center;
   justify-content: center;
   grid-column: 1 / -1;
+  justify-self: center;
   margin: 0;
+  padding: 6px 6px 6px var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--layer-2); /* over the glow the red would be too faint */
   font-weight: 650;
 }
 
@@ -498,6 +507,7 @@
   }
 
   .swipe-buttons {
+    position: relative; /* without a background it must not lie on the card */
     background: none; /* the glow is behind it */
   }
 

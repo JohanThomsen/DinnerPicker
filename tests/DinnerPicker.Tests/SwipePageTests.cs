@@ -84,11 +84,13 @@ public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposab
         Assert.Contains("--at: 1; --of: 4", page);
     }
 
-    [Fact]
-    public async Task Card_without_a_picture_shows_a_plate()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("https://img.hellofresh.com/f_auto,fl_lossy,h_640,q_auto,w_1200/")]
+    public async Task Card_without_a_picture_shows_a_plate(string? image)
     {
         var recipe = PickRecipes.New("Ret", "1 porre");
-        recipe.Image = null;
+        recipe.Image = image;
         var code = await StartAsync([recipe]);
 
         var page = await JoinAsync(_site.CreateClient(), code, "Bo");
@@ -96,6 +98,7 @@ public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposab
         var card = CardMarkup().Match(page).Value;
         Assert.Contains("class=\"swipe-picture no-picture\"", card);
         Assert.DoesNotContain("<img", card);
+        Assert.Null(Assert.Single(Cards(page)).Image);
     }
 
     [Fact]
