@@ -20,6 +20,33 @@ public class SchemaTests(DatabaseFixture database)
     }
 
     [Fact]
+    public async Task Swipes_from_before_the_history_are_copied_into_it()
+    {
+        var options = new DbContextOptionsBuilder<DinnerPickerDbContext>();
+        options.UseDinnerPickerDatabase(new NpgsqlConnectionStringBuilder(database.ConnectionString)
+        {
+            Database = $"schema_{Guid.NewGuid():N}",
+        }.ConnectionString);
+        await using var db = new DinnerPickerDbContext(options.Options);
+        await db.Database.MigrateAsync("AddPickSessions");
+        var recipe = NewRecipe();
+        var session = new PickSession { Code = "abcdefgh" };
+        var person = new PickParticipant { DisplayName = "Anna", GuestToken = "anna" };
+        person.Swipes.Add(new PickSwipe { Recipe = recipe, Liked = true, SwipedAt = DateTimeOffset.UnixEpoch });
+        session.Participants.Add(person);
+        db.Add(session);
+        await db.SaveChangesAsync();
+
+        await db.Database.MigrateAsync();
+
+        var copied = await db.SwipeEvents.AsNoTracking().SingleAsync();
+        Assert.Equal(
+            (recipe.Id, session.Id, person.Id, true, DateTimeOffset.UnixEpoch),
+            (copied.RecipeId, copied.SessionId, copied.ParticipantId, copied.Liked, copied.SwipedAt));
+        Assert.Equal(1, (await db.RecipeSwipeStats.SingleAsync()).TimesSwiped);
+    }
+
+    [Fact]
     public async Task Recipe_round_trips_and_is_found_by_an_inflected_word()
     {
         var recipe = NewRecipe();

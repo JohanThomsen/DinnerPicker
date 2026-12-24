@@ -168,6 +168,69 @@ public sealed class PickSessionServiceTests : IDisposable
         Assert.Equal((recipe, false), (swipe.Key, swipe.Value));
     }
 
+    /// <summary>Undo on the swipe page brings the card back, and the server hears of it as another swipe.</summary>
+    [Fact]
+    public async Task Every_swipe_is_kept_also_after_undo_and_swiping_again()
+    {
+        var code = await StartAsync();
+        var anna = (await _sessions.FindPersonAsync(code, Anna))!.Id;
+        var bo = (await _sessions.JoinAsync(code, Bo, "Bo"))!.Id;
+        var ids = (await _sessions.GetAsync(code))!.Cards.Select(card => card.RecipeId).ToArray();
+
+        await _sessions.SwipeAsync(code, Anna, ids[0], liked: true);
+        await _sessions.SwipeAsync(code, Anna, ids[0], liked: false);
+        await _sessions.SwipeAsync(code, Anna, ids[0], liked: false);
+        await _sessions.SwipeAsync(code, Bo, ids[0], liked: true);
+        await _sessions.SwipeAsync(code, Bo, ids[1], liked: false);
+
+        var events = await _db.SwipeEvents.AsNoTracking().OrderBy(e => e.Id).ToListAsync();
+        Assert.Equal(
+            [(ids[0], anna, true), (ids[0], anna, false), (ids[0], anna, false), (ids[0], bo, true), (ids[1], bo, false)],
+            events.Select(e => (e.RecipeId, e.ParticipantId!.Value, e.Liked)));
+        var session = await _db.PickSessions.SingleAsync();
+        Assert.All(events, e => Assert.Equal(session.Id, e.SessionId));
+
+        var stats = await _sessions.SwipeStatsAsync(ids);
+        Assert.Equal(new HashSet<long> { ids[0], ids[1] }, stats.Keys.ToHashSet());
+        Assert.Equal((4, 2, 2, events[3].SwipedAt), Summary(stats[ids[0]]));
+        Assert.Equal((1, 0, 1, events[4].SwipedAt), Summary(stats[ids[1]]));
+        Assert.Equal([ids[1]], (await _sessions.SwipeStatsAsync([ids[1], ids[2]])).Keys);
+
+        static (int, int, int, DateTimeOffset) Summary(RecipeSwipeStats s) =>
+            (s.TimesSwiped, s.Likes, s.Passes, s.LastSwipedAt);
+    }
+
+    [Fact]
+    public async Task Refused_swipe_leaves_no_event()
+    {
+        var code = await StartAsync();
+        var recipe = (await _sessions.GetAsync(code))!.Cards[0].RecipeId;
+
+        await _sessions.SwipeAsync(code, Bo, recipe, true);
+        await _sessions.SwipeAsync(code, Anna, long.MaxValue, true);
+
+        Assert.Empty(_db.SwipeEvents);
+    }
+
+    [Fact]
+    public async Task Swipe_events_outlive_the_account_and_the_session()
+    {
+        var code = await StartAsync();
+        var user = new ApplicationUser { UserName = "bo@example.com" };
+        _db.Users.Add(user);
+        await _db.SaveChangesAsync();
+        await _sessions.JoinAsync(code, PickerKey.User(user.Id), "Bo");
+        var recipe = (await _sessions.GetAsync(code))!.Cards[0].RecipeId;
+        await _sessions.SwipeAsync(code, PickerKey.User(user.Id), recipe, true);
+
+        await _db.Users.Where(u => u.Id == user.Id).ExecuteDeleteAsync();
+        await _db.PickSessions.ExecuteDeleteAsync();
+
+        var kept = await _db.SwipeEvents.AsNoTracking().SingleAsync();
+        Assert.Equal((recipe, null, null, true), (kept.RecipeId, kept.SessionId, kept.ParticipantId, kept.Liked));
+        Assert.Equal(1, (await _sessions.SwipeStatsAsync([recipe]))[recipe].Likes);
+    }
+
     [Fact]
     public async Task Swipe_is_refused_outside_the_session()
     {

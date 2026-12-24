@@ -1,11 +1,14 @@
 using DinnerPicker.Data;
+using DinnerPicker.Data.Entities;
+using DinnerPicker.Data.Picking;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
 namespace DinnerPicker.Web.Pages.Recipes;
 
-public record RecipeListItem(string Title, string Source, string Url, string? Image, int? TotalTimeMinutes, string Lang)
+public record RecipeListItem(
+    long Id, string Title, string Source, string Url, string? Image, int? TotalTimeMinutes, string Lang)
 {
     public string SourceName => Source switch
     {
@@ -21,7 +24,7 @@ public record RecipeListItem(string Title, string Source, string Url, string? Im
         image?.Replace("/f_auto,fl_lossy,h_640,q_auto,w_1200/", "/f_auto,fl_lossy,h_320,q_auto,w_480/");
 }
 
-public class IndexModel(DinnerPickerDbContext db) : PageModel
+public class IndexModel(DinnerPickerDbContext db, PickSessionService sessions) : PageModel
 {
     public const int PageSize = 30;
 
@@ -36,6 +39,11 @@ public class IndexModel(DinnerPickerDbContext db) : PageModel
     public int PageNumber { get; set; } = 1;
 
     public IReadOnlyList<RecipeListItem> Recipes { get; private set; } = [];
+
+    /// <summary>By recipe id, for the recipes on this page that were ever swiped.</summary>
+    public IReadOnlyDictionary<long, RecipeSwipeStats> SwipeStats { get; private set; } =
+        new Dictionary<long, RecipeSwipeStats>();
+
     public int Total { get; private set; }
     public int PageCount => Math.Max(1, (Total + PageSize - 1) / PageSize);
 
@@ -74,8 +82,9 @@ public class IndexModel(DinnerPickerDbContext db) : PageModel
         Recipes = await recipes
             .Skip((PageNumber - 1) * PageSize)
             .Take(PageSize)
-            .Select(r => new RecipeListItem(r.Title, r.Source, r.Url, r.Image, r.TotalTimeMinutes, r.Lang))
+            .Select(r => new RecipeListItem(r.Id, r.Title, r.Source, r.Url, r.Image, r.TotalTimeMinutes, r.Lang))
             .ToListAsync(cancellationToken);
+        SwipeStats = await sessions.SwipeStatsAsync(Recipes.Select(r => r.Id), cancellationToken);
     }
 
     private static string EscapeLike(string text) =>

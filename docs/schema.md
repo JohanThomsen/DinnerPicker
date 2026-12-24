@@ -16,7 +16,11 @@ PostgreSQL, defined by the entities in `src/DinnerPicker.Data` and the EF Core m
 | `pick_session_recipes` | `(session_id, position)`; unique `(session_id, recipe_id)` | The recipes drawn for it, in order |
 | `pick_participants` | `id`; unique `(session_id, user_id)` and `(session_id, guest_token)` | `display_name`, `user_id` or `guest_token` (checked: exactly one), `is_creator`, `joined_at` |
 | `pick_swipes` | `(participant_id, recipe_id)` | `liked`, `swiped_at` (of the latest answer) |
+| `swipe_events` | `id`; index on `recipe_id` | Every swipe a recipe ever got: `recipe_id`, `session_id`, `participant_id`, `liked`, `swiped_at`. Rows are only added |
 | `users`, `roles`, `user_roles`, `user_claims`, `user_logins`, `user_tokens`, `role_claims` | Identity's own | ASP.NET Core Identity; `user_logins` is where Google sign-ins land |
+
+One view, `recipe_swipe_stats`, sums up `swipe_events` per recipe: `recipe_id`, `times_swiped`, `likes`, `passes`,
+`last_swiped_at`. A recipe that was never swiped has no row.
 
 Positions are 0-based. Those of a recipe's parts follow the record's list order. Ingredient positions run across groups.
 
@@ -49,6 +53,15 @@ file, becomes midnight UTC. Npgsql only accepts UTC values, so convert before sa
 - **A pick session outlives the account that started it.** Deleting a user removes them as a participant, with their
   swipes, and empties `created_by_user_id`. The others keep the session, but nobody can choose any more: the creator is
   the participant with `is_creator`, which guests can be too.
+- **`pick_swipes` is the answer, `swipe_events` the history.** The first has one row per participant and recipe, which a
+  new swipe replaces. The second gets a row for every swipe the server receives, in the same statement. "Undo" on the
+  swipe page only brings the card back, so it adds nothing itself: the swipe that follows does, and the undone one
+  stays. The migration copied in the answers that were there before it, one per participant and recipe.
+- **Swipe events outlive the session and its people.** Deleting those empties `session_id` or `participant_id` and
+  leaves the row.
+- **`recipe_swipe_stats` is a view, not counters on `recipes`.** It cannot drift from the events, a swipe does not
+  rewrite a wide recipe row, and the importer, which overwrites every column of a recipe, cannot reset it. Ask for the
+  recipes you show by id (`WHERE recipe_id = ANY (...)`), so that only their events are counted through the index.
 - **`guest_token` is a secret.** It is the guest's cookie, and whoever has it is that guest.
 - **Food types are ids in `text[]`, not a table.** The list and its word lists are code, `FoodTypes` in
   `src/DinnerPicker.Data/Picking`. An id that is stored must keep its meaning.
