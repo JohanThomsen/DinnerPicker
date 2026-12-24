@@ -639,11 +639,29 @@ span.thumbnail::before {
 }
 
 .site-header .brand {
+  gap: var(--space-2);
   margin-right: auto;
   padding-left: 0;
   font-size: 1.1875rem;
   font-weight: 850;
   letter-spacing: -0.02em;
+}
+
+/* The mark of favicon.svg. */
+.logo {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.logo .plate {
+  fill: var(--accent);
+  stroke: #08692d; /* the same rim in both modes */
+  stroke-width: 2;
+}
+
+.logo .heart {
+  fill: var(--on-accent);
 }
 
 .site-header .page-link {
@@ -682,7 +700,7 @@ span.thumbnail::before {
   text-overflow: ellipsis;
 }
 
-@media (max-width: 22.5rem) {
+@media (max-width: 24rem) {
   .site-header .brand {
     font-size: 1rem;
   }
@@ -690,6 +708,13 @@ span.thumbnail::before {
   .site-header a,
   .site-header form button {
     padding-inline: 6px;
+  }
+}
+
+/* The narrowest phones have no room for both the mark and Sign up. */
+@media (max-width: 22rem) {
+  .logo {
+    display: none;
   }
 }
 
