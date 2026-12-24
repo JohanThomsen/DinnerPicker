@@ -907,6 +907,7 @@ html:has(.swipe-play) {
 .likes li {
   position: relative;
   grid-template-columns: 104px minmax(0, 1fr) auto; /* the heart is last */
+  column-gap: 10px;
 }
 
 .likes li .favourite {

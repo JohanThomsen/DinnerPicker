@@ -10,7 +10,7 @@
 @if (User.Identity?.IsAuthenticated == true)
 {
     <form class="favourite-form" method="post" action="/favourites/@Model.RecipeId" asp-antiforgery="true">
-        <input type="hidden" name="favourite" value="@(Model.IsFavourite ? "false" : "true")" />
+        <input type="hidden" name="favourite" value="@(Model.IsFavourite ? "false" : "true")" autocomplete="off" />
         <input type="hidden" name="returnUrl" value="@returnUrl" />
         <button id="@Model.ElementId" class="favourite" type="submit" data-recipe="@Model.RecipeId" data-title="@Model.Title"
                 title="@label" aria-label="@label: @Model.Title" aria-pressed="@(Model.IsFavourite ? "true" : "false")">

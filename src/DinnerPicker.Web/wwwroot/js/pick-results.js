@@ -59,7 +59,7 @@
     for (const id of ['dinner', 'likes']) {
       const current = document.getElementById(id);
       const next = fresh.getElementById(id);
-      if (current.innerHTML !== next.innerHTML) {
+      if (markup(current) !== markup(next)) {
         current.replaceChildren(...next.childNodes);
       }
     }
@@ -67,6 +67,12 @@
     if (focused && document.activeElement?.id !== focused) {
       document.getElementById(focused)?.focus({ preventScroll: true });
     }
+  }
+
+  // Every answer has new anti-forgery tokens, which are no news. Redrawing for them would have the chosen dinner read
+  // out again.
+  function markup(part) {
+    return part.innerHTML.replace(/(name="__RequestVerificationToken"[^>]*value=")[^"]*/g, '$1');
   }
 
   async function loop() {

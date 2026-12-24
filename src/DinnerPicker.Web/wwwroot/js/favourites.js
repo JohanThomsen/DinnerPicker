@@ -2,6 +2,7 @@
 (() => {
   const toast = document.getElementById('toast');
   const TOAST_MS = 2_500;
+  let toastTimer;
 
   // On the document, because the results page replaces its hearts when there is news.
   document.addEventListener('submit', async (event) => {
@@ -77,7 +78,8 @@
 
   function say(words) {
     toast.textContent = words;
-    setTimeout(() => {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
       if (toast.textContent === words) {
         toast.textContent = '';
       }
