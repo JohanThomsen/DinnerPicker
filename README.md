@@ -156,7 +156,7 @@ makes the final selection.
 - Ask people for a display name. A user name is their email, which the others in the session should not see.
   `PickSessionService.LastNameAsync` has the one they used last, to fill it in for them.
 
-`/pick` and the results are built, the swipe page is a stub. Who builds what, at the same time:
+All three pages are built. Who built what:
 
 | Task | Owns |
 | --- | --- |

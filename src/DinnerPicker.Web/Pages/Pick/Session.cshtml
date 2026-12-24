@@ -2,12 +2,88 @@
 @model DinnerPicker.Web.Pages.Pick.SessionModel
 @{
     ViewData["Title"] = "Swipe";
+    var total = Model.Session.Cards.Count;
 }
 
 @section Styles {
     <link rel="stylesheet" href="~/css/pick.css" asp-append-version="true" />
 }
 
-<h1>Swipe</h1>
+@if (Model.Me is null)
+{
+    <div class="form-page">
+        <h1>Swipe</h1>
+        <p>@total dinners are waiting. Swipe right on the ones you would like to eat, and left on the rest.</p>
+        <form method="post">
+            <div class="field">
+                <label asp-for="DisplayName">Your name</label>
+                <input asp-for="DisplayName" type="text" maxlength="40" autocomplete="given-name" required autofocus
+                       aria-describedby="name-help name-error" />
+                <small id="name-help" class="muted">The others in this session see it.</small>
+                <span id="name-error" class="error" asp-validation-for="DisplayName"></span>
+            </div>
+            <button class="button" type="submit">Start swiping</button>
+        </form>
+    </div>
+}
+else
+{
+    var card = Model.Remaining.FirstOrDefault();
+    <div class="swipe" id="swipe" data-url="@Url.Content($"~/pick/{Model.Session.Code}/swipes")" data-total="@total">
+        <h1>Swipe</h1>
 
-<p class="muted">TODO (DP-10): swipe through the @Model.Session.Cards.Count recipes of this session.</p>
+        @if (card is not null)
+        {
+            <div id="swipe-deck">
+                <p class="swipe-progress muted" id="swipe-progress">@card.Position of @total</p>
+                <article class="swipe-card" id="swipe-card">
+                    <div class="swipe-picture">
+                        <span class="swipe-no-picture" aria-hidden="true">🍽️</span>
+                        @if (card.Image is not null)
+                        {
+                            <img src="@card.Image" alt="" draggable="false" />
+                        }
+                        <span class="swipe-hint like" aria-hidden="true">Like</span>
+                        <span class="swipe-hint pass" aria-hidden="true">Pass</span>
+                    </div>
+                    <div class="swipe-text" aria-live="polite">
+                        <h2 data-field="title">@card.Title</h2>
+                        <p class="muted" data-field="facts">@card.Facts</p>
+                        <p data-field="ingredients">@card.Ingredients</p>
+                    </div>
+                    <div class="swipe-buttons">
+                        <button class="pass" type="button" id="swipe-pass" aria-label="Pass" title="Pass (←)">✕</button>
+                        <button class="like" type="button" id="swipe-like" aria-label="Like" title="Like (→)">♥</button>
+                    </div>
+                </article>
+            </div>
+            <noscript><p class="error">Swiping needs JavaScript.</p></noscript>
+        }
+
+        <div class="swipe-done" id="swipe-done" hidden="@(card is not null)">
+            <h2 id="swipe-done-title" tabindex="-1">Done</h2>
+            <p>You have been through all @total dinners.</p>
+            <p><a class="button" id="swipe-results" href="@Url.Page("/Pick/Results", new { code = Model.Session.Code })">See the results</a></p>
+            <label for="swipe-link">Send this link to anyone who should swipe too</label>
+            <div class="swipe-share">
+                <input id="swipe-link" type="text" readonly value="@Url.PageLink("/Pick/Session", values: new { code = Model.Session.Code })" />
+                <button class="button secondary" type="button" id="swipe-copy" aria-live="polite">Copy</button>
+            </div>
+        </div>
+
+        @if (card is not null)
+        {
+            <p class="swipe-failed" id="swipe-failed" role="alert" hidden>
+                <span class="error">That was not saved.</span>
+                <button class="button secondary" type="button" id="swipe-retry">Try again</button>
+            </p>
+            <p class="swipe-undo"><button type="button" id="swipe-undo" hidden>Undo last swipe</button></p>
+            @Html.AntiForgeryToken()
+            <script type="application/json" id="swipe-cards">@Json.Serialize(Model.Remaining)</script>
+        }
+    </div>
+
+    @section Scripts {
+        <script src="~/js/pick-swipe.js" asp-append-version="true"></script>
+    }
+}
