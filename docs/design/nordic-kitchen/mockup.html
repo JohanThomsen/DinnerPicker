@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nordic kitchen</title>
+<meta name="claude:search" content="Design mockup of DinnerPicker, a site for picking dinner by swiping. Shows the landing page, the pick start with food-type chips, the swipe card and the results in a quiet Scandinavian style, in light and dark mode. All recipes and people are samples.">
+<script>
+  // Before the first paint, so that a remembered choice never flashes the other theme.
+  try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap">
+<style>
+/* Tokens. The same names and values as in README.md. */
+:root {
+  color-scheme: light;
+  --ground: #f6f7f7;
+  --surface: #ffffff;
+  --ink: #1e262c;
+  --muted: #56626b;
+  --line: #d9dee1;
+  --field-line: #7c878f;
+  --slate: #2a353d;
+  --on-slate: #f3f5f6;
+  --on-slate-muted: #b9c4cb;
+  --accent: #a44a2b;
+  --accent-hover: #873b21;
+  --on-accent: #ffffff;
+  --yes: #2c5f4c;
+  --on-yes: #ffffff;
+  --no: #8f2d3f;
+  --on-no: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: #1f2326;
+    --surface: #272c30;
+    --ink: #e9ecee;
+    --muted: #a7b0b6;
+    --line: #3b4247;
+    --field-line: #7d878e;
+    --slate: #35424c;
+    --on-slate: #f3f5f6;
+    --on-slate-muted: #c3ccd2;
+    --accent: #e2946f;
+    --accent-hover: #edab8b;
+    --on-accent: #24150d;
+    --yes: #8fc2a9;
+    --on-yes: #12231b;
+    --no: #e39aa6;
+    --on-no: #2e1016;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #1f2326;
+  --surface: #272c30;
+  --ink: #e9ecee;
+  --muted: #a7b0b6;
+  --line: #3b4247;
+  --field-line: #7d878e;
+  --slate: #35424c;
+  --on-slate: #f3f5f6;
+  --on-slate-muted: #c3ccd2;
+  --accent: #e2946f;
+  --accent-hover: #edab8b;
+  --on-accent: #24150d;
+  --yes: #8fc2a9;
+  --on-yes: #12231b;
+  --no: #e39aa6;
+  --on-no: #2e1016;
+}
+/* A slate panel is dark in both modes, so it brings the dark mode's accent with it. */
+.slate {
+  --accent: #e2946f;
+  --accent-hover: #edab8b;
+  --on-accent: #24150d;
+  --ink: var(--on-slate);
+  --muted: var(--on-slate-muted);
+  color: var(--on-slate);
+  background: var(--slate);
+}
+
+/* Base */
+*, ::before, ::after { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 3rem; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--ground);
+  font: 400 1rem/1.5 "Schibsted Grotesk", system-ui, sans-serif;
+}
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1 { font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+h2 { font-size: 1.375rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+a { color: var(--accent); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent-hover); text-decoration-thickness: 2px; }
+img { display: block; max-width: 100%; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg { display: block; width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentcolor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+svg.solid { fill: currentcolor; stroke: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.muted { color: var(--muted); }
+.small { font-size: 0.875rem; }
+.wrap { max-width: 76rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 3rem); }
+[hidden] { display: none !important; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 3rem; padding: 0.5rem 1.5rem;
+  border: 1px solid var(--accent); border-radius: 6px;
+  color: var(--on-accent); background: var(--accent);
+  font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: background-color 120ms, border-color 120ms;
+}
+.button:hover { color: var(--on-accent); background: var(--accent-hover); border-color: var(--accent-hover); }
+.button.secondary { color: var(--ink); background: transparent; border-color: var(--field-line); }
+.button.secondary:hover { border-color: var(--ink); background: var(--ground); }
+.button.compact { min-height: 2.75rem; padding: 0.25rem 1rem; }
+
+.input {
+  width: 100%; min-height: 3rem; padding: 0.5rem 0.875rem;
+  border: 1px solid var(--field-line); border-radius: 6px;
+  background: var(--surface);
+}
+.input::placeholder { color: var(--muted); opacity: 1; }
+.label { display: block; margin-bottom: 0.375rem; font-weight: 500; }
+.copy-row { display: flex; gap: 0.5rem; }
+
+/* The mockup's own bar. Not part of the site. */
+.mock { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--line); background: var(--surface); font-size: 0.875rem; }
+.mock .wrap { display: flex; align-items: center; gap: 1rem; min-height: 3rem; }
+.mock strong { font-weight: 600; margin-right: auto; }
+.mock nav { display: flex; }
+.mock nav a { padding: 0.75rem 0.5rem; color: var(--muted); text-decoration: none; }
+.mock nav a:hover { color: var(--ink); text-decoration: underline; }
+.mode { display: flex; border: 1px solid var(--field-line); border-radius: 6px; overflow: hidden; }
+.mode button { min-height: 2rem; padding: 0 0.625rem; border: 0; background: none; }
+.mode button[aria-pressed="true"] { color: var(--ground); background: var(--ink); }
+.mode button:focus-visible { outline-offset: -4px; }
+.mode button[aria-pressed="true"]:focus-visible { outline-color: var(--ground); }
+.screen + .screen { margin-top: 5rem; border-top: 1px solid var(--line); }
+
+/* Header */
+.site-header { border-bottom: 1px solid var(--line); background: var(--ground); }
+.site-header .wrap { display: flex; align-items: center; gap: 0 2rem; min-height: 4.5rem; }
+.site-header a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); text-decoration: none; }
+.site-header a:hover { text-decoration: underline; }
+.site-header .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+.site-header .brand:hover { text-decoration: none; }
+.pages { display: flex; gap: 2rem; align-self: stretch; }
+.pages a { height: 100%; border-block: 2px solid transparent; }
+.pages [aria-current] { border-bottom-color: var(--ink); font-weight: 600; }
+.account { display: flex; gap: 1.5rem; margin-left: auto; }
+.theme { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -0.75rem; border: 0; border-radius: 6px; background: none; }
+.theme:hover { background: var(--line); }
+.theme .sun { display: none; }
+:root[data-shown="dark"] .theme .sun { display: block; }
+:root[data-shown="dark"] .theme .moon { display: none; }
+@media (max-width: 44rem) {
+  .site-header .wrap { flex-wrap: wrap; min-height: 0; }
+  .account { gap: 1rem; font-size: 0.875rem; }
+  .theme { margin-left: -1.5rem; }
+  .pages { order: 1; flex: 1 0 100%; margin-inline: -1.25rem; border-top: 1px solid var(--line); gap: 0; }
+  .pages a { flex: 1; justify-content: center; }
+  .pages a + a { border-left: 1px solid var(--line); }
+}
+
+.site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; }
+.site-footer .wrap { padding-block: 1.5rem; }
+
+/* Landing */
+.hero { display: grid; }
+.hero-text { padding: 2.5rem 1.25rem; }
+.hero h1 { font-size: clamp(2.75rem, 1.6rem + 4.4vw, 4.75rem); line-height: 1; letter-spacing: -0.035em; }
+.hero p { max-width: 30rem; margin-top: 1.25rem; }
+.hero .lead { font-size: 1.125rem; }
+.hero .button { margin-top: 0.75rem; }
+.hero img { width: 100%; height: 100%; min-height: 20rem; object-fit: cover; background: var(--line); }
+@media (min-width: 60rem) {
+  .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 40rem; }
+  .hero-text { align-self: center; padding: 3rem 4rem 3rem max(3rem, calc((100vw - 76rem) / 2 + 3rem)); }
+  .hero-picture { position: relative; border-left: 1px solid var(--line); }
+  .hero img { position: absolute; inset: 0; }
+}
+
+/* Pick start */
+.pick { display: grid; gap: 2rem; padding-block: 2rem 2.5rem; }
+.pick-intro p { max-width: 34rem; margin-top: 0.75rem; }
+.pick h2 + p { max-width: 38rem; margin-top: 0.375rem; }
+.food-types { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1.25rem 2rem; }
+.field { max-width: 26rem; }
+.field small { display: block; margin-top: 0.375rem; }
+@media (min-width: 60rem) {
+  .pick { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0; padding-block: 0; min-height: 34rem; }
+  .pick-intro { padding: 3.5rem 3rem 3.5rem 0; }
+  .pick-form { padding: 3.5rem 0 3.5rem 3rem; border-left: 1px solid var(--line); }
+}
+
+.food-type { position: relative; }
+.food-type input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.food-type label {
+  display: none; align-items: center; gap: 0.75rem;
+  min-height: 2.75rem; padding: 0 0.75rem 0 0.875rem;
+  border: 1px solid var(--field-line); border-radius: 6px;
+  background: var(--surface); font-weight: 500;
+  cursor: pointer; user-select: none; touch-action: manipulation;
+}
+.food-type label:hover { border-color: var(--ink); }
+.food-type .any:checked ~ label.any,
+.food-type .yes:checked ~ label.yes,
+.food-type .no:checked ~ label.no { display: flex; }
+/* As wide in every state, so that the chips do not move under the finger. */
+.food-type span { display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.125rem; width: 2.5rem; font-size: 0.875rem; font-weight: 400; }
+.food-type span svg { width: 1rem; height: 1rem; stroke-width: 2.25; }
+.food-type label.any span { color: var(--muted); }
+.food-type label.yes { color: var(--on-yes); background: var(--yes); border-color: var(--yes); }
+.food-type label.no { color: var(--no); background: transparent; border-color: var(--no); }
+.food-type label.no b { text-decoration: line-through; }
+.food-type b { font-weight: inherit; }
+.food-type input:focus-visible ~ label { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.start-bar { z-index: 2; }
+.in-view .start-bar { position: sticky; bottom: 0; }
+.start-bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 5rem; padding-block: 0.75rem; }
+.start-bar :focus-visible { outline-color: var(--on-slate); }
+.count b { display: block; font-size: 1.75rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.count span { color: var(--on-slate-muted); font-size: 0.875rem; }
+.count .too-few { display: block; max-width: 26rem; color: var(--on-slate); }
+
+/* Swipe */
+.swipes { display: grid; gap: 3rem; justify-content: center; grid-template-columns: minmax(0, 24rem); padding-block: 1.25rem 3rem; overflow-x: clip; }
+.state { margin-bottom: 0.75rem; color: var(--muted); font-size: 0.875rem; }
+@media (min-width: 72rem) {
+  .swipes { grid-template-columns: minmax(0, 19rem) minmax(0, 24rem) minmax(0, 19rem); gap: 4rem; align-items: start; padding-block: 3rem; }
+  .swipes .live { order: 0; }
+  .swipes .aside-drag { order: -1; }
+  .swipes .side { margin-top: 3.75rem; }
+}
+.swipe { position: relative; }
+.swipe-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.625rem; }
+.swipe-top h1 { font-size: 1.375rem; }
+.swipe-top p { font-variant-numeric: tabular-nums; }
+.track { height: 2px; margin-bottom: 1rem; background: var(--line); }
+.track i { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform 240ms ease-out; }
+.card {
+  --like: 0; --pass: 0;
+  overflow: hidden; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface); user-select: none; -webkit-user-select: none; touch-action: pan-y;
+}
+.live .card { cursor: grab; }
+.live .card.dragging { cursor: grabbing; }
+.card.leaving { position: absolute; z-index: 1; }
+.card-picture { position: relative; aspect-ratio: 4 / 3; background: var(--line); }
+@media (min-height: 50rem) { .live .card-picture { aspect-ratio: 1; } }
+.card-picture img { width: 100%; height: 100%; object-fit: cover; }
+.hint {
+  position: absolute; top: 1rem; display: flex; align-items: center; gap: 0.375rem;
+  min-height: 2.25rem; padding: 0 0.75rem; border-radius: 6px; font-weight: 600;
+}
+.hint svg { width: 1.125rem; height: 1.125rem; }
+.hint.like { left: 1rem; color: var(--on-yes); background: var(--yes); opacity: var(--like); }
+.hint.pass { right: 1rem; color: var(--on-no); background: var(--no); opacity: var(--pass); }
+.card-text { min-height: 8.5rem; padding: 1rem; }
+.card-text h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
+.card-text p { margin-top: 0.25rem; }
+.card-buttons { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+.card-buttons button {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 4rem; border: 0; background: none; font-weight: 600;
+}
+.card-buttons button + button { border-left: 1px solid var(--line); }
+.card-buttons .pass { color: var(--no); }
+.card-buttons .like { color: var(--yes); }
+.card-buttons button:hover { background: var(--ground); }
+.card-buttons button:focus-visible { outline-offset: -4px; }
+/* The line that fills while dragging. Full means: let go now and it counts. */
+.card-buttons button::before { content: ""; position: absolute; inset: -1px 0 auto; height: 3px; background: currentcolor; transform: scaleX(var(--amount)); }
+.card-buttons .like { --amount: var(--like); }
+.card-buttons .pass { --amount: var(--pass); }
+.undo { display: block; min-height: 2.75rem; margin: 0.5rem auto 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
+.held { --like: 1; transform: translateX(1.5rem) rotate(3deg); }
+.done { padding: 2rem 1.5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.done p { margin-block: 0.5rem 1.5rem; }
+.done .button { width: 100%; }
+.done .label { margin-top: 2rem; }
+.done .copy-row .button { width: auto; }
+.done h2 { outline: none; }
+
+/* Results */
+.results { padding-block: 2rem 4rem; }
+.results-top { display: grid; gap: 1.5rem; margin-bottom: 2rem; }
+.share { width: 100%; max-width: 32rem; }
+.chosen { display: grid; border-radius: 6px; overflow: hidden; }
+.chosen img { width: 100%; height: 100%; max-height: 18rem; object-fit: cover; background: var(--line); }
+.chosen div { padding: 1.5rem 1.25rem; }
+.chosen h2 { color: var(--on-slate-muted); font-size: 1rem; font-weight: 500; letter-spacing: 0; }
+.chosen .title { margin-top: 0.5rem; font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+.chosen .button { margin-top: 1.5rem; }
+.chosen :focus-visible { outline-color: var(--on-slate); }
+.only-one { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; margin-block: 1.5rem 0.5rem; cursor: pointer; }
+.only-one input { appearance: none; position: relative; width: 2.75rem; height: 1.5rem; margin: 0; border: 1px solid var(--field-line); border-radius: 6px; background: var(--surface); cursor: pointer; }
+.only-one input::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 1.125rem; border-radius: 3px; background: var(--field-line); transition: transform 160ms ease-out; }
+.only-one input:checked { background: var(--ink); border-color: var(--ink); }
+.only-one input:checked::before { background: var(--ground); transform: translateX(1.125rem); }
+.people { display: grid; border-top: 1px solid var(--line); }
+.people section { padding-block: 1.5rem; }
+.people section + section { border-top: 1px solid var(--line); }
+.people h2 + p { margin-top: 0.125rem; }
+.recipes { margin-top: 1rem; }
+.recipes li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--line); }
+.recipes img { width: 100%; aspect-ratio: 4 / 3; border-radius: 6px; object-fit: cover; background: var(--line); }
+.recipes a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.recipes a:hover { text-decoration: underline; }
+.recipes .tag { display: flex; align-items: center; gap: 0.375rem; margin-top: 0.375rem; font-size: 0.875rem; font-weight: 600; }
+.tag svg { width: 1rem; height: 1rem; }
+.tag.everyone { color: var(--yes); }
+.recipes .button { margin-top: 0.75rem; }
+body:has(#only-one:checked) .people li:not(.one-liker) { display: none; }
+@media (min-width: 60rem) {
+  .results { padding-block: 3.5rem 5rem; }
+  .results-top { grid-template-columns: 1fr 1fr; align-items: end; }
+  .share { justify-self: end; }
+  .chosen { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); min-height: 22rem; }
+  .chosen div { align-self: center; padding: 2.5rem; }
+  .chosen img { max-height: 24rem; }
+  .people { grid-template-columns: 1fr 1fr; }
+  .people section { padding: 2rem 3rem 0 0; }
+  .people section + section { padding: 2rem 0 0 3rem; border-top: 0; border-left: 1px solid var(--line); }
+}
+
+.toast {
+  position: fixed; z-index: 20; left: 50%; bottom: 6.5rem; max-width: calc(100vw - 2.5rem);
+  padding: 0.75rem 1.25rem; border: 1px solid var(--field-line); border-radius: 6px;
+  color: var(--ground); background: var(--ink); font-weight: 500;
+  opacity: 0; transform: translate(-50%, 0.5rem); pointer-events: none;
+  transition: opacity 160ms, transform 160ms;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .live .card:not(.dragging, .leaving) { transition: transform 200ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; }
+}
+@media (max-width: 30rem) {
+  .mock .wrap { gap: 0.5rem; justify-content: space-between; }
+  .mock strong { display: none; }
+  .mock nav { margin-left: -0.5rem; }
+}
+</style>
+</head>
+<body>
+
+<svg hidden aria-hidden="true">
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.5 4.2 12.8a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1Z"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m5.5 5.5 13 13m0-13-13 13"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2m0 15v2M2.500 12h2m15 0h2M5.300 5.300l1.400 1.400m10.600 10.600 1.400 1.400m0-13.400-1.400 1.400M6.700 17.300l-1.400 1.400"/></symbol>
+</svg>
+
+<div class="mock">
+  <div class="wrap">
+    <strong>Nordic kitchen, mockup with sample recipes</strong>
+    <nav aria-label="Screens in this mockup">
+      <a href="#landing">Landing</a><a href="#pick">Pick</a><a href="#swipe">Swipe</a><a href="#results">Results</a>
+    </nav>
+    <div class="mode" role="group" aria-label="Theme">
+      <button type="button" data-set="light">Light</button><button type="button" data-set="dark">Dark</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="landing">
+  <header class="site-header" data-page=""></header>
+  <main class="hero">
+    <div class="hero-text">
+      <h1>What’s for dinner?</h1>
+      <p class="lead">DinnerPicker gathers dinner recipes from HelloFresh and Valdemarsro in one place. Search them all at once, and open the one you like on the site it comes from.</p>
+      <p><a class="button" href="#pick">Browse recipes</a></p>
+      <p class="muted"><a href="#landing">Sign up</a> or <a href="#landing">Log in</a></p>
+    </div>
+    <div class="hero-picture"><img alt="" src="https://images.unsplash.com/photo-1547592180-85f173990554?w=1400&h=1200&fit=crop&q=75"></div>
+  </main>
+  <footer class="site-footer"><div class="wrap">Recipes belong to the sites they come from. Each one links to its original.</div></footer>
+</div>
+
+<div class="screen" id="pick">
+  <header class="site-header" data-page="pick"></header>
+  <form id="pick-form">
+    <div class="wrap pick">
+      <div class="pick-intro">
+        <h1>Pick dinner</h1>
+        <p>Swipe through 20 to 25 random dinners and keep the ones you like. Share the link, and others swipe through the same ones.</p>
+      </div>
+      <div class="pick-form">
+        <h2 id="food-title">What do you feel like?</h2>
+        <p class="muted" id="food-help">Tap once for yes, twice for no, and once more to clear it. With more than one yes, a dinner needs just one of them.</p>
+        <div class="food-types" id="food-types" role="group" aria-labelledby="food-title" aria-describedby="food-help"></div>
+        <div class="field">
+          <label class="label" for="name">Your name</label>
+          <input class="input" id="name" autocomplete="nickname" value="Mette" aria-describedby="name-help">
+          <small class="muted" id="name-help">Everyone with the link sees it.</small>
+        </div>
+      </div>
+    </div>
+    <div class="start-bar slate">
+      <div class="wrap">
+        <p class="count" role="status"><b id="count"></b><span id="count-word">recipes match</span><span class="too-few" id="too-few" hidden>You need at least 20 to start. Clear a no, or add another yes.</span></p>
+        <button class="button" type="submit">Start picking</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="screen" id="swipe">
+  <header class="site-header" data-page="pick"></header>
+  <main class="wrap swipes">
+    <div class="live">
+      <div class="swipe" id="deck">
+        <div class="swipe-top"><h1>Swipe</h1><p class="muted" id="progress"></p></div>
+        <div class="track" aria-hidden="true"><i id="track"></i></div>
+        <article class="card" id="card"></article>
+        <button class="undo" id="undo" type="button" hidden>Undo last swipe</button>
+      </div>
+      <div class="done" id="done" hidden></div>
+    </div>
+    <div class="side aside-drag">
+      <p class="state">While dragging right: the line above Like is full, so letting go counts</p>
+      <article class="card held" id="held" inert></article>
+    </div>
+    <div class="side">
+      <p class="state">After the last card</p>
+      <div class="done" id="done-sample"></div>
+    </div>
+  </main>
+</div>
+
+<div class="screen" id="results">
+  <header class="site-header" data-page="pick"></header>
+  <main class="wrap results">
+    <div class="results-top">
+      <h1>Results</h1>
+      <div class="share">
+        <label class="label" for="share-link">Send this to the other person</label>
+        <div class="copy-row">
+          <input class="input" id="share-link" readonly value="https://dinnerpicker.example/pick/k7m2qx/results">
+          <button class="button secondary" type="button" data-copy="share-link">Copy link</button>
+        </div>
+      </div>
+    </div>
+    <section class="chosen slate" id="chosen" aria-live="polite"></section>
+    <label class="only-one"><input id="only-one" type="checkbox" autocomplete="off"> Only one person liked</label>
+    <div class="people" id="people"></div>
+  </main>
+  <footer class="site-footer"><div class="wrap">Recipes belong to the sites they come from. Each one links to its original.</div></footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+  const byId = id => document.getElementById(id);
+  const icon = (name, solid) => `<svg class="${solid ? 'solid' : ''}" aria-hidden="true"><use href="#${name}"/></svg>`;
+  const picture = (id, w, h) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&q=75`;
+
+  // Sample recipes, written to fit the pictures.
+  const R = {
+    salmon: { title: 'Cremet laks med spinat', from: 'HelloFresh', min: 30, food: 'Laks, babyspinat, fløde, hvidløg, citron, parmesan', img: '1485921325833-c519f76c4927' },
+    soup: { title: 'Tomatsuppe med mandler og persille', from: 'Valdemarsro', min: 25, food: 'Flåede tomater, løg, hvidløg, creme fraiche, mandler, persille', img: '1547592166-23ac45744acd' },
+    risotto: { title: 'Risotto med svampe og parmesan', from: 'Valdemarsro', min: 40, food: 'Risottoris, champignon, skalotteløg, hvidvin, parmesan', img: '1476124369491-e7addf5db371' },
+    chicken: { title: 'Helstegt kylling i støbejernspande', from: 'Valdemarsro', min: 75, food: 'Hel kylling, smør, citron, hvidløg, bredbladet persille', img: '1598103442097-8b74394b95c6' },
+    pasta: { title: 'Tagliatelle med oksekød og tomat', from: 'HelloFresh', min: 35, food: 'Tagliatelle, oksekød, cherrytomater, løg, basilikum', img: '1551183053-bf91a1d81141' },
+    tacos: { title: 'Tacos med kikærter og avocado', from: 'HelloFresh', min: 25, food: 'Små tortillas, kikærter, avocado, tomat, koriander, lime', img: '1565299585323-38d6b0865b47' },
+    bowl: { title: 'Laksebowl med majs, æg og rødkål', from: 'HelloFresh', min: 25, food: 'Laks, salat, majs, æg, rødkål, forårsløg', img: '1546069901-ba9599a7e63c' },
+  };
+
+  // Theme: the system's until someone chooses, then theirs.
+  const root = document.documentElement;
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const shown = () => root.dataset.theme ?? (system.matches ? 'dark' : 'light');
+
+  for (const header of document.querySelectorAll('.site-header')) {
+    const here = header.dataset.page === 'pick' ? 'aria-current="page"' : '';
+    header.innerHTML = `<div class="wrap">
+      <a class="brand" href="#landing">DinnerPicker</a>
+      <nav class="pages" aria-label="Main"><a href="#landing">Recipes</a><a href="#pick" ${here}>Pick dinner</a></nav>
+      <div class="account"><a href="#landing">Log in</a><a href="#landing">Sign up</a></div>
+      <button class="theme" type="button" aria-label="Dark mode">${icon('moon').replace('class=""', 'class="moon"')}${icon('sun').replace('class=""', 'class="sun"')}</button>
+    </div>`;
+  }
+  function paintToggle() {
+    const now = shown();
+    root.dataset.shown = now;
+    document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', now === 'dark'));
+    document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === now));
+  }
+  function setTheme(theme) {
+    root.dataset.theme = theme;
+    try { localStorage.setItem('theme', theme); } catch {}
+    paintToggle();
+  }
+  document.querySelectorAll('.theme').forEach(b => b.addEventListener('click', () => setTheme(shown() === 'dark' ? 'light' : 'dark')));
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.set)));
+  system.addEventListener('change', paintToggle);
+  paintToggle();
+
+  // Chips: the site's own markup, three radio buttons each. The count is made up, but it follows the choices.
+  const foods = { Rice: 520, Pasta: 610, Potatoes: 840, Chicken: 890, Beef: 540, Pork: 480, Lamb: 90, Fish: 430, Shellfish: 160, Vegetarian: 700, Cheese: 980, Eggs: 390, 'Beans and lentils': 310, Mushrooms: 270, Nuts: 340 };
+  const preset = { Fish: 'yes', Vegetarian: 'yes', Nuts: 'no' };
+  byId('food-types').innerHTML = Object.keys(foods).map((name, i) => {
+    const radio = state => `<input type="radio" class="${state}" id="f${i}-${state}" name="f${i}" value="${state}" aria-label="${name}: ${state}" ${(preset[name] ?? 'any') === state ? 'checked' : ''}>`;
+    const label = (state, next, mark) => `<label class="${state}" for="f${i}-${next}" aria-hidden="true"><b>${name}</b><span>${mark}${state}</span></label>`;
+    return `<div class="food-type" role="radiogroup" aria-label="${name}">${radio('any')}${radio('yes')}${radio('no')}
+      ${label('any', 'yes', '')}${label('yes', 'no', icon('check'))}${label('no', 'any', icon('cross'))}</div>`;
+  }).join('');
+  function count() {
+    const picked = state => Object.keys(foods).filter((_, i) => byId(`f${i}-${state}`).checked);
+    const yes = picked('yes'), all = 3794;
+    let n = yes.length ? Math.min(all, yes.reduce((sum, f) => sum + foods[f], 0) * 0.95) : all;
+    for (const f of picked('no')) n *= 1 - foods[f] / all * 2.6;
+    n = yes.length + picked('no').length ? Math.round(n) : all;
+    byId('count').textContent = n;
+    byId('too-few').hidden = n >= 20;
+  }
+  byId('food-types').addEventListener('change', count);
+  count();
+  byId('pick-form').addEventListener('submit', event => { event.preventDefault(); location.hash = 'swipe'; });
+
+  // Several screens share this page, so the bar only sticks while its own screen is the one in view.
+  const pickView = new IntersectionObserver(([entry]) => byId('pick').classList.toggle('in-view', entry.isIntersecting), { rootMargin: '0px 0px -30% 0px' });
+  pickView.observe(byId('pick'));
+
+  // Swipe cards
+  const face = r => `
+    <div class="card-picture"><img alt="" draggable="false" src="${picture(r.img, 800, 800)}">
+      <span class="hint like" aria-hidden="true">${icon('heart', true)}Like</span><span class="hint pass" aria-hidden="true">${icon('cross')}Pass</span></div>
+    <div class="card-text" aria-live="polite"><h2 lang="da">${r.title}</h2><p class="muted small">${r.from} · ${r.min} min</p><p class="small" lang="da">${r.food}</p></div>
+    <div class="card-buttons"><button class="pass" type="button" title="Pass (←)">${icon('cross')}Pass</button><button class="like" type="button" title="Like (→)">${icon('heart', true)}Like</button></div>`;
+  const doneFace = id => `<h2>Done</h2><p>You have been through all 20 dinners.</p>
+    <a class="button" href="#results">See the results</a>
+    <label class="label" for="${id}">Send this link to anyone who should swipe too</label>
+    <div class="copy-row"><input class="input" id="${id}" readonly value="https://dinnerpicker.example/pick/k7m2qx"><button class="button secondary" type="button" data-copy="${id}">Copy</button></div>`;
+  byId('held').innerHTML = face(R.risotto);
+  byId('done').innerHTML = doneFace('link-live');
+  byId('done-sample').innerHTML = doneFace('link-sample');
+
+  const deck = [R.salmon, R.tacos, R.chicken, R.soup, R.pasta, R.bowl, R.risotto], total = 20, first = total - deck.length;
+  const card = byId('card'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let at = 0;
+  function show() {
+    const over = at >= deck.length;
+    byId('deck').hidden = over;
+    byId('done').hidden = !over;
+    byId('undo').hidden = at === 0;
+    if (over) return;
+    card.innerHTML = face(deck[at]);
+    move(0);
+    byId('progress').textContent = `${first + at + 1} of ${total}`;
+    byId('track').style.transform = `scaleX(${(first + at + 1) / total})`;
+  }
+  function move(x) {
+    const strength = Math.min(Math.abs(x) / Math.min(card.offsetWidth * 0.3, 120), 1);
+    card.style.transform = x ? `translateX(${x}px) rotate(${x / 24}deg)` : '';
+    card.style.setProperty('--like', x > 0 ? strength : 0);
+    card.style.setProperty('--pass', x < 0 ? strength : 0);
+    return strength;
+  }
+  function swipe(liked) {
+    if (at >= deck.length) return;
+    if (!calm.matches) {
+      const copy = card.cloneNode(true);
+      copy.removeAttribute('id'); copy.inert = true; copy.classList.add('leaving');
+      copy.style.cssText += `;top:${card.offsetTop}px;left:${card.offsetLeft}px;width:${card.offsetWidth}px`;
+      copy.style.setProperty(liked ? '--like' : '--pass', 1);
+      card.after(copy);
+      copy.animate({ transform: `translateX(${liked ? 130 : -130}%) rotate(${liked ? 12 : -12}deg)`, opacity: 0 }, { duration: 260, easing: 'ease-in' }).finished.finally(() => copy.remove());
+    }
+    at++;
+    show();
+  }
+  card.addEventListener('click', event => {
+    const button = event.target.closest('.card-buttons button');
+    if (button) swipe(button.classList.contains('like'));
+  });
+  let from = null;
+  card.addEventListener('pointerdown', event => {
+    if (event.target.closest('button')) return;
+    from = event.clientX; card.setPointerCapture(event.pointerId); card.classList.add('dragging');
+  });
+  card.addEventListener('pointermove', event => { if (from !== null) move(event.clientX - from); });
+  const drop = event => {
+    if (from === null) return;
+    const x = event.clientX - from;
+    from = null; card.classList.remove('dragging');
+    if (event.type === 'pointerup' && move(x) === 1) swipe(x > 0); else move(0);
+  };
+  card.addEventListener('pointerup', drop);
+  card.addEventListener('pointercancel', drop);
+  byId('undo').addEventListener('click', () => { at--; show(); });
+  show();
+
+  // Results
+  const both = ['salmon', 'soup'];
+  const people = [['Mette (you)', ['salmon', 'soup', 'risotto', 'tacos']], ['Jonas', ['salmon', 'soup', 'chicken', 'pasta']]];
+  let chosen = 'salmon';
+  function results() {
+    const c = R[chosen];
+    byId('chosen').innerHTML = `<img alt="" src="${picture(c.img, 1200, 800)}"><div><h2>Dinner is chosen</h2><p class="title" lang="da">${c.title}</p><p class="muted">${c.min} min</p><a class="button" href="#results">Open the recipe</a></div>`;
+    byId('people').innerHTML = people.map(([name, liked]) => `<section><h2>${name}</h2><p class="muted">Done, liked ${liked.length} of 20</p><ul class="recipes">${liked.map(key => {
+      const r = R[key];
+      return `<li class="${both.includes(key) ? '' : 'one-liker'}"><img alt="" src="${picture(r.img, 320, 240)}"><div><a href="#results" lang="da">${r.title}</a><p class="muted small">${r.min} min</p>
+        ${both.includes(key) ? `<p class="tag everyone">${icon('heart', true)}Everyone liked this</p>` : ''}
+        ${key === chosen ? `<p class="tag">${icon('check')}Chosen for dinner</p>` : `<button class="button secondary compact" type="button" data-choose="${key}" aria-label="Choose this: ${r.title}">Choose this</button>`}</div></li>`;
+    }).join('')}</ul></section>`).join('');
+  }
+  byId('people').addEventListener('click', event => {
+    const key = event.target.closest('[data-choose]')?.dataset.choose;
+    if (key) { chosen = key; results(); toast('Dinner is chosen'); }
+  });
+  results();
+
+  // Copy buttons and the toast
+  let timer;
+  function toast(text) {
+    byId('toast').textContent = text;
+    byId('toast').classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => byId('toast').classList.remove('show'), 4000);
+  }
+  document.addEventListener('click', async event => {
+    const id = event.target.closest('[data-copy]')?.dataset.copy;
+    if (!id) return;
+    byId(id).select();
+    try { await navigator.clipboard.writeText(byId(id).value); toast('Copied'); }
+    catch { toast('Could not copy. The link is selected, so copy it from there.'); }
+  });
+}
+</script>
+</body>
+</html>
