@@ -11,3 +11,5 @@ Read README.md first: SDK path, development database, migrations, import, tests.
 - Run `dotnet test` in the normal output folder: with `--artifacts-path` the five ImporterProgramTests fail, because they find the importer by its bin path.
 - To check touch-only styles (`pointer: coarse`), herdr-browser's `set device` is not enough: turn on touch and focus emulation over its CDP address (`get cdp-url`), e.g. from a bun script.
 - With `--no-launch-profile` also set `ASPNETCORE_ENVIRONMENT=Development`, or the environment is Production, static web assets are off, and every stylesheet and script comes back empty (Content-Length 0).
+- HelloFresh's stored image address (`h_640,w_1200`) squeezes a 3:2 photo: go through `RecipeListItem.ThumbnailOf`, which asks by width only.
+- There is no ffmpeg or ImageMagick on this machine, so herdr-browser's record fails; Python has Pillow for stills.
