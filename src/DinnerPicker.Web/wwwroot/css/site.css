@@ -1018,7 +1018,7 @@ body:has(
 }
 
 /* The second link of a tile, above the one that covers it all. */
-.picked-tiles .results-link {
+.picked-tiles .tile-text .results-link {
   position: relative;
   z-index: 1;
   display: inline-flex;
@@ -1030,11 +1030,11 @@ body:has(
   text-decoration: underline;
 }
 
-.picked-tiles .results-link::before {
+.picked-tiles .tile-text .results-link::before {
   content: none;
 }
 
-.picked-tiles .results-link:focus-visible {
+.picked-tiles .tile-text .results-link:focus-visible {
   outline: 3px solid var(--accent-text);
   outline-offset: 0;
 }

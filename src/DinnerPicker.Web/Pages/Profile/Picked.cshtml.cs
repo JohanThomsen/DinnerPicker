@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace DinnerPicker.Web.Pages.Profile;
 
 /// <param name="Others">Names of the others in the session, in the order they joined.</param>
-/// <param name="ChangedTo">The dinner that was chosen instead. Null for the one that stands.</param>
+/// <param name="ChangedTo">The dinner that stands now, when this one was changed. Null for that dinner itself.</param>
 public record PickedItem(
     RecipeListItem Recipe,
     string SessionCode,
