@@ -12,6 +12,7 @@ Everything here is in `src/DinnerPicker.Web/wwwroot/css/site.css` unless it says
 | DP-23 | `Pages/Pick/Index.*`, `js/pick-start.js` and the "start" section of `pick.css` |
 | DP-24 | `Pages/Pick/Session.*`, `js/pick-swipe.js` and the "swipe" section of `pick.css` |
 | DP-25 | `Pages/Pick/Results.*`, `js/pick-results.js`, `_SwipeStats.cshtml` and the "results" section of `pick.css` |
+| DP-29 | `Pages/Profile/Picked.*`, `_ProfileNav.cshtml` and the "Profile" section of `site.css` |
 
 Stay inside your own section. `pick.css` also has a small "shared" section, for the field with a link to copy.
 
@@ -115,6 +116,16 @@ with words beside it. `.picture` is the photo in either, and `.no-picture` the p
 </ul>
 ```
 
+### Profile
+
+`<partial name="_ProfileNav" />` above the `h1` gives a profile page its tabs, `.profile-menu`. It marks the current one, and
+leaves out Favourites as long as that page does not exist.
+
+Picked recipes are the recipe list's tiles (`.tiles.recipe-tiles`) with `.picked-tiles` on top, in one `.picked-month` per
+month. `.tile.replaced` is a choice that was changed: the photo fades and loses its colour, and the title is muted, never the
+opacity of the words, which would then be too hard to read. `.results-link` is a second link in a tile, above the one that
+covers it.
+
 ### Badge
 
 Good news about a recipe, in green, always with words.
@@ -170,5 +181,7 @@ what it does to ours before using one there.
 - The light/dark button is named "Dark mode" and is pressed or not, for screen readers. "Use light mode" or "Use dark mode"
   is its tooltip: a name that changes together with a pressed state would say it twice, the second time wrong.
 - `--no-press`, the hover of a danger button, is new.
+- Changed choices on Picked recipes are shown dimmed with "Changed to …", not behind a toggle: there are few of them, and the
+  words explain themselves where a hidden list would have to be found.
 - The recipe list has two columns on a phone, not one, and three to four when wide: `.recipe-tiles` on top of `.tiles`. The
   task asked for that.
