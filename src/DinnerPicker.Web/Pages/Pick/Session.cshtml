@@ -63,7 +63,7 @@ else
         <div class="swipe-done" id="swipe-done" hidden="@(card is not null)">
             <h2 id="swipe-done-title" tabindex="-1">Done</h2>
             <p>You have been through all @total dinners.</p>
-            <p><a class="button" href="@Url.Page("/Pick/Results", new { code = Model.Session.Code })">See the results</a></p>
+            <p><a class="button" id="swipe-results" href="@Url.Page("/Pick/Results", new { code = Model.Session.Code })">See the results</a></p>
             <label for="swipe-link">Send this link to anyone who should swipe too</label>
             <div class="swipe-share">
                 <input id="swipe-link" type="text" readonly value="@Url.PageLink("/Pick/Session", values: new { code = Model.Session.Code })" />

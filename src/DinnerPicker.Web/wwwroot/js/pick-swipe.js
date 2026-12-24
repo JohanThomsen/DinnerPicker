@@ -29,6 +29,7 @@
 
   // The cards left to swipe, in order. A card leaves when it is swiped, and comes back when that could not be saved.
   const left = JSON.parse(byId('swipe-cards').textContent);
+  let swipes = 0;
   let saving = 0;
   let lastSaved = null;
   let pausedUntil = 0;
@@ -69,13 +70,15 @@
     }
     shown = current;
 
-    byId('swipe-progress').textContent = `${total - left.length + 1} of ${total}`;
+    if (current) byId('swipe-progress').textContent = `${current.position} of ${total}`;
     byId('swipe-failed').hidden = current?.failed === undefined;
     byId('swipe-undo').hidden = !lastSaved || saving > 0 || current?.failed !== undefined;
 
     const wasDone = byId('swipe-deck').hidden;
     byId('swipe-deck').hidden = !current;
     byId('swipe-done').hidden = Boolean(current);
+    // The results should have the last swipe in them, and its card comes back when it could not be saved.
+    byId('swipe-results').style.visibility = saving > 0 ? 'hidden' : '';
     if (!current && !wasDone) byId('swipe-done-title').focus();
   }
 
@@ -99,11 +102,13 @@
     flyOut(liked);
     left.shift();
     delete entry.failed;
+    entry.order = ++swipes;
     saving++;
     render();
     try {
       await save(entry.recipeId, liked);
-      lastSaved = entry;
+      // Answers can arrive in another order than the swipes were made.
+      if (entry.order > (lastSaved?.order ?? 0)) lastSaved = entry;
     } catch (error) {
       console.warn(error);
       entry.failed = liked;
@@ -127,6 +132,8 @@
   });
 
   document.addEventListener('keydown', event => {
+    // Holding Enter on a button would press it again and again.
+    if (event.repeat && event.key === 'Enter') event.preventDefault();
     const typing = event.target.closest?.('input, textarea, select');
     if (typing || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
