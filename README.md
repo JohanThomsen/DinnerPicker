@@ -7,7 +7,8 @@ one place. Search them by dish or ingredient, and open the one you like on the s
 - Pick dinner by swiping, alone or with others through a link (the groundwork is in, the pages are being built)
 - A profile with your picked recipes: every dinner chosen in a pick you took part in while logged in
 - Accounts with email and password, two-factor login, and Google sign-in when you configure it
-- The database is ready for favourites and ratings; the pages for them are not built yet
+- A heart on each recipe keeps it under Favourites in your profile
+- The database is ready for ratings; the pages for them are not built yet
 - Runs as two containers behind nginx
 
 **Stack:** C# on .NET 10 (LTS), ASP.NET Core Razor Pages with ASP.NET Core Identity, Entity Framework Core on
@@ -177,6 +178,17 @@ All three pages are built. Who built what:
 `wwwroot/css/pick.css` has a section for each page. How the site looks, and the shared classes for it, is in
 [docs/design/night-mode-app](docs/design/night-mode-app/IMPLEMENTATION.md). None changes the signatures in
 `PickSessionService` without saying so.
+
+## Favourites
+
+Logged-in people press the heart on a recipe, in the recipe list or in the results of a pick, and find it again at
+`/profile/favourites`. Guests see no heart. It is `Pages/Shared/_Favourite.cshtml`, a plain form
+that `wwwroot/js/favourites.js` sends without loading the page again.
+
+`POST /favourites/{recipeId}` takes that form, with its anti-forgery token. `favourite=true` or `false` says what it
+should become; without it the favourite toggles. Asked for JSON (`Accept: application/json`) it answers
+`{ "favourite": true }`, or 401 for a guest; otherwise it redirects to `returnUrl`. 400 without a valid token, 404 for an
+unknown recipe.
 
 ## Layout
 

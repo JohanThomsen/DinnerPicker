@@ -26,27 +26,8 @@ else
     <ul class="tiles recipe-tiles">
         @foreach (var recipe in Model.Recipes)
         {
-            <li class="tile">
-                @if (recipe.Thumbnail is null)
-                {
-                    <span class="picture no-picture"></span>
-                }
-                else
-                {
-                    <img class="picture" src="@recipe.Thumbnail" alt="" width="600" height="400" loading="lazy" />
-                }
-                <div class="tile-text">
-                    <a href="@recipe.Url" lang="@recipe.Lang">@recipe.Title</a>
-                    <p class="muted small">
-                        @recipe.SourceName
-                        @if (recipe.TotalTimeMinutes is { } minutes)
-                        {
-                            <text>· @minutes min</text>
-                        }
-                    </p>
-                    <partial name="_SwipeStats" model="Model.SwipeStats.GetValueOrDefault(recipe.Id)" />
-                </div>
-            </li>
+            <partial name="_RecipeTile"
+                     model="new RecipeTile(recipe, Model.Favourites.Contains(recipe.Id), Model.SwipeStats.GetValueOrDefault(recipe.Id))" />
         }
     </ul>
 
@@ -64,4 +45,10 @@ else
             }
         </nav>
     }
+}
+
+<div class="toast" id="toast" role="status"></div>
+
+@section Scripts {
+    <script src="~/js/favourites.js" asp-append-version="true"></script>
 }

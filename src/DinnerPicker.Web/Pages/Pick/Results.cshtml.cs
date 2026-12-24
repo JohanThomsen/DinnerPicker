@@ -1,12 +1,14 @@
+using DinnerPicker.Data;
 using DinnerPicker.Data.Entities;
 using DinnerPicker.Data.Picking;
+using DinnerPicker.Web.Favourites;
 using DinnerPicker.Web.Picking;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace DinnerPicker.Web.Pages.Pick;
 
-public class ResultsModel(PickSessionService sessions) : PageModel
+public class ResultsModel(PickSessionService sessions, DinnerPickerDbContext db) : PageModel
 {
     public int NameMaxLength => PickParticipant.DisplayNameMaxLength;
 
@@ -17,6 +19,9 @@ public class ResultsModel(PickSessionService sessions) : PageModel
     /// <summary>By recipe id, how the liked recipes did in all sessions together.</summary>
     public IReadOnlyDictionary<long, RecipeSwipeStats> SwipeStats { get; private set; } =
         new Dictionary<long, RecipeSwipeStats>();
+
+    /// <summary>Ids of the recipes on this page that are the visitor's favourites.</summary>
+    public IReadOnlySet<long> Favourites { get; private set; } = new HashSet<long>();
 
     /// <summary>The final selection, null until it is made.</summary>
     public PickCard? Chosen { get; private set; }
@@ -50,6 +55,10 @@ public class ResultsModel(PickSessionService sessions) : PageModel
                 ?? (await sessions.GetAsync(code, cancellationToken))!.Cards.First(card => card.RecipeId == chosenId);
         }
 
+        Favourites = await db.FavouritesAmongAsync(
+            User,
+            results.People.SelectMany(person => person.Liked).Append(Chosen).OfType<PickCard>().Select(card => card.RecipeId),
+            cancellationToken);
         return Page();
     }
 

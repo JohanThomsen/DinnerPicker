@@ -1,0 +1,29 @@
+@* One recipe in a .tiles list. *@
+@using DinnerPicker.Web.Favourites
+@using DinnerPicker.Web.Pages.Recipes
+@model RecipeTile
+@{
+    var recipe = Model.Recipe;
+}
+<li class="tile">
+    @if (recipe.Thumbnail is null)
+    {
+        <span class="picture no-picture"></span>
+    }
+    else
+    {
+        <img class="picture" src="@recipe.Thumbnail" alt="" width="600" height="400" loading="lazy" />
+    }
+    <div class="tile-text">
+        <a href="@recipe.Url" lang="@recipe.Lang">@recipe.Title</a>
+        <p class="muted small">
+            @recipe.SourceName
+            @if (recipe.TotalTimeMinutes is { } minutes)
+            {
+                <text>· @minutes min</text>
+            }
+        </p>
+        <partial name="_SwipeStats" model="Model.SwipeStats" />
+    </div>
+    <partial name="_Favourite" model='new FavouriteButton(recipe.Id, recipe.Title, Model.IsFavourite, $"favourite-{recipe.Id}")' />
+</li>

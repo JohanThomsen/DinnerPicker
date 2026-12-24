@@ -1,0 +1,20 @@
+@* The heart on a recipe. A form, so that it works without favourites.js too. Guests see none. *@
+@using DinnerPicker.Web.Favourites
+@model FavouriteButton
+@{
+    // Back to this heart, not to the top of the page.
+    var request = Context.Request;
+    var returnUrl = $"{request.PathBase}{request.Path}{request.QueryString}#{Model.ElementId}";
+    var label = Model.IsFavourite ? "Remove from favourites" : "Add to favourites";
+}
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form class="favourite-form" method="post" action="/favourites/@Model.RecipeId" asp-antiforgery="true">
+        <input type="hidden" name="favourite" value="@(Model.IsFavourite ? "false" : "true")" autocomplete="off" />
+        <input type="hidden" name="returnUrl" value="@returnUrl" />
+        <button id="@Model.ElementId" class="favourite" type="submit" data-recipe="@Model.RecipeId" data-title="@Model.Title"
+                title="@label" aria-label="@label: @Model.Title" aria-pressed="@(Model.IsFavourite ? "true" : "false")">
+            <svg class="icon" aria-hidden="true"><use href="#icon-heart" /></svg>
+        </button>
+    </form>
+}

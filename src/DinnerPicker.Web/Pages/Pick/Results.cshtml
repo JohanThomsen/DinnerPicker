@@ -1,8 +1,13 @@
 @page "/pick/{code}/results"
+@using DinnerPicker.Data.Picking
+@using DinnerPicker.Web.Favourites
 @using DinnerPicker.Web.Pages.Recipes
 @model DinnerPicker.Web.Pages.Pick.ResultsModel
 @{
     ViewData["Title"] = "Results";
+
+    FavouriteButton Heart(PickCard card, string place) =>
+        new(card.RecipeId, card.Title, Model.Favourites.Contains(card.RecipeId), $"favourite-{place}");
 }
 
 @section Styles {
@@ -31,7 +36,10 @@
                 {
                     <p>@minutes min</p>
                 }
-                <a id="open-chosen" class="button" href="@chosen.SourceUrl">Open the recipe</a>
+                <div class="chosen-actions">
+                    <a id="open-chosen" class="button" href="@chosen.SourceUrl">Open the recipe</a>
+                    <partial name="_Favourite" model='Heart(chosen, "chosen")' />
+                </div>
             </div>
         </section>
     }
@@ -129,17 +137,19 @@ else
                                     </form>
                                 }
                             </div>
+                            <partial name="_Favourite" model='Heart(card, $"{person.Id}-{card.RecipeId}")' />
                         </li>
                     }
                 </ul>
             </section>
         }
     </div>
-
-    <div class="toast" id="toast" role="status"></div>
 }
 
+<div class="toast" id="toast" role="status"></div>
+
 @section Scripts {
+    <script src="~/js/favourites.js" asp-append-version="true"></script>
     @if (Model.Me is not null)
     {
         <script src="~/js/pick-results.js" asp-append-version="true"></script>

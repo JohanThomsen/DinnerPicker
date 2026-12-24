@@ -1068,6 +1068,61 @@ body:has(
   outline: 0;
 }
 
+/* ---------- Favourites: the heart on a recipe, and the list in the profile (DP-30) ---------- */
+
+.favourite {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--field-line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--layer-2);
+  touch-action: manipulation;
+  transition: background var(--time-press), transform var(--time-press);
+}
+
+.favourite:hover {
+  background: var(--press);
+}
+
+.favourite:active {
+  transform: scale(0.97);
+}
+
+.favourite .icon {
+  width: 1.375em;
+  height: 1.375em;
+}
+
+.favourite[aria-pressed="true"] {
+  border-color: var(--accent-text); /* the green alone is too close to the light page */
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.favourite[aria-pressed="true"]:hover {
+  background: var(--accent-press);
+}
+
+.favourite[aria-pressed="true"] .icon {
+  fill: currentcolor;
+}
+
+.favourite-tiles {
+  margin-top: var(--space-5);
+}
+
+/* On the photo, and above the link that covers the whole tile. */
+.tile .favourite {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+}
+
 /* ---------- The old list, on the recipe page and the results. Goes when both use .tiles or .rows. ---------- */
 
 .recipes {
