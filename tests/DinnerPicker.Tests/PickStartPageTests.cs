@@ -32,7 +32,7 @@ public sealed partial class PickStartPageTests : IDisposable
             Assert.Contains($"name=\"Food[{type.Id}]\" value=\"yes\"", page);
             Assert.Contains($"name=\"Food[{type.Id}]\" value=\"no\"", page);
         });
-        Assert.Contains("1 recipe matches", page);
+        Assert.Contains("<strong>1</strong> recipe matches", page);
         Assert.Equal(HttpStatusCode.OK, (await _browser.GetAsync("/js/pick-start.js")).StatusCode);
     }
 
@@ -111,7 +111,7 @@ public sealed partial class PickStartPageTests : IDisposable
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var page = await response.Content.ReadAsStringAsync();
-        Assert.Contains($"{count - 1} recipes match", page);
+        Assert.Contains($"<strong>{count - 1}</strong> recipes match", page);
         Assert.Matches($"id=\"too-few\">\\s*You need at least <span id=\"needed\">{count}</span> to start", page);
         Assert.Equal($"{count}", ChosenCount(page));
         Assert.Matches("id=\"rice-yes\"[^>]*checked", page);
