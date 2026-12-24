@@ -7,22 +7,27 @@ namespace DinnerPicker.Data.Picking;
 /// <summary>Everything the pick pages do with a session. Lives beside the data because it needs nothing of the web.</summary>
 public class PickSessionService(DinnerPickerDbContext db)
 {
-    public const int MinCards = 20;
-    public const int MaxCards = 25;
+    /// <summary>How many recipes someone can ask for, fewest first.</summary>
+    public static readonly IReadOnlyList<int> RecipeCounts = [10, 15, 20, 25, 30, 40, 50];
 
     /// <summary>No 0, 1, i, l or o, which look alike when someone types the link.</summary>
     private const string CodeAlphabet = "abcdefghjkmnpqrstuvwxyz23456789";
 
     /// <summary>
-    /// Draws recipes that pass the filter and starts a session with the creator as its first participant.
+    /// Draws <paramref name="recipeCount"/> recipes that pass the filter, or all of them when there are fewer, and
+    /// starts a session with the creator as its first participant.
     /// Returns its code, or null when no recipe passes. Unknown food types are ignored.
     /// </summary>
     public async Task<string?> CreateAsync(
-        PickFilter filter, PickerKey creator, string displayName, CancellationToken cancellationToken = default)
+        PickFilter filter,
+        int recipeCount,
+        PickerKey creator,
+        string displayName,
+        CancellationToken cancellationToken = default)
     {
         var included = KnownTypes(filter.Include);
         var excluded = KnownTypes(filter.Exclude);
-        var recipeIds = await DrawAsync(included, excluded, cancellationToken);
+        var recipeIds = await DrawAsync(included, excluded, recipeCount, cancellationToken);
         if (recipeIds.Count == 0)
         {
             return null;
@@ -34,6 +39,7 @@ public class PickSessionService(DinnerPickerDbContext db)
             CreatedByUserId = creator.UserId,
             IncludedTypes = [.. included.Select(type => type.Id)],
             ExcludedTypes = [.. excluded.Select(type => type.Id)],
+            RecipeCount = recipeCount,
         };
         session.Recipes.AddRange(recipeIds.Select((id, position) =>
             new PickSessionRecipe { Position = position, RecipeId = id }));
@@ -208,21 +214,16 @@ public class PickSessionService(DinnerPickerDbContext db)
         return PickOutcome.Done;
     }
 
-    /// <summary>
-    /// Up to <see cref="MaxCards"/> random dinners with an image. Ones without only come in to reach
-    /// <see cref="MinCards"/>.
-    /// </summary>
+    /// <summary>Random dinners. Ones without an image only come in when those with one do not reach the count.</summary>
     private async Task<List<long>> DrawAsync(
         IReadOnlyCollection<FoodType> included,
         IReadOnlyCollection<FoodType> excluded,
+        int count,
         CancellationToken cancellationToken)
     {
         var passing = await PassingAsync(included, excluded, cancellationToken);
         Random.Shared.Shuffle(passing);
-
-        var withImage = passing.Where(r => r.HasImage).Take(MaxCards).ToList();
-        var withoutImage = passing.Where(r => !r.HasImage).Take(Math.Max(0, MinCards - withImage.Count));
-        return [.. withImage.Concat(withoutImage).Select(r => r.Id)];
+        return [.. passing.OrderByDescending(r => r.HasImage).Take(count).Select(r => r.Id)];
     }
 
     /// <summary>

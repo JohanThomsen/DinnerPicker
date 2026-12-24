@@ -14,8 +14,8 @@ using NpgsqlTypes;
 namespace DinnerPicker.Data.Migrations
 {
     [DbContext(typeof(DinnerPickerDbContext))]
-    [Migration("20261224120945_AddSwipeEvents")]
-    partial class AddSwipeEvents
+    [Migration("20261224121003_AddPickSessionRecipeCount")]
+    partial class AddPickSessionRecipeCount
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -227,6 +227,12 @@ namespace DinnerPicker.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text[]")
                         .HasColumnName("included_types");
+
+                    b.Property<int>("RecipeCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(25)
+                        .HasColumnName("recipe_count");
 
                     b.HasKey("Id")
                         .HasName("pk_pick_sessions");
@@ -561,35 +567,6 @@ namespace DinnerPicker.Data.Migrations
                     b.ToTable("recipe_steps", (string)null);
                 });
 
-            modelBuilder.Entity("DinnerPicker.Data.Entities.RecipeSwipeStats", b =>
-                {
-                    b.Property<long>("RecipeId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("recipe_id");
-
-                    b.Property<DateTimeOffset>("LastSwipedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("last_swiped_at");
-
-                    b.Property<int>("Likes")
-                        .HasColumnType("integer")
-                        .HasColumnName("likes");
-
-                    b.Property<int>("Passes")
-                        .HasColumnType("integer")
-                        .HasColumnName("passes");
-
-                    b.Property<int>("TimesSwiped")
-                        .HasColumnType("integer")
-                        .HasColumnName("times_swiped");
-
-                    b.HasKey("RecipeId");
-
-                    b.ToTable((string)null);
-
-                    b.ToView("recipe_swipe_stats", (string)null);
-                });
-
             modelBuilder.Entity("DinnerPicker.Data.Entities.RecipeVariant", b =>
                 {
                     b.Property<long>("RecipeId")
@@ -628,50 +605,6 @@ namespace DinnerPicker.Data.Migrations
                         .HasName("pk_recipe_variants");
 
                     b.ToTable("recipe_variants", (string)null);
-                });
-
-            modelBuilder.Entity("DinnerPicker.Data.Entities.SwipeEvent", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<bool>("Liked")
-                        .HasColumnType("boolean")
-                        .HasColumnName("liked");
-
-                    b.Property<long?>("ParticipantId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("participant_id");
-
-                    b.Property<long>("RecipeId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("recipe_id");
-
-                    b.Property<long?>("SessionId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("session_id");
-
-                    b.Property<DateTimeOffset>("SwipedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("swiped_at");
-
-                    b.HasKey("Id")
-                        .HasName("pk_swipe_events");
-
-                    b.HasIndex("ParticipantId")
-                        .HasDatabaseName("ix_swipe_events_participant_id");
-
-                    b.HasIndex("RecipeId")
-                        .HasDatabaseName("ix_swipe_events_recipe_id");
-
-                    b.HasIndex("SessionId")
-                        .HasDatabaseName("ix_swipe_events_session_id");
-
-                    b.ToTable("swipe_events", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -999,34 +932,6 @@ namespace DinnerPicker.Data.Migrations
                         .HasConstraintName("fk_recipe_variants_recipes_recipe_id");
 
                     b.Navigation("Recipe");
-                });
-
-            modelBuilder.Entity("DinnerPicker.Data.Entities.SwipeEvent", b =>
-                {
-                    b.HasOne("DinnerPicker.Data.Entities.PickParticipant", "Participant")
-                        .WithMany()
-                        .HasForeignKey("ParticipantId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_swipe_events_pick_participants_participant_id");
-
-                    b.HasOne("DinnerPicker.Data.Entities.Recipe", "Recipe")
-                        .WithMany()
-                        .HasForeignKey("RecipeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_swipe_events_recipes_recipe_id");
-
-                    b.HasOne("DinnerPicker.Data.Entities.PickSession", "Session")
-                        .WithMany()
-                        .HasForeignKey("SessionId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_swipe_events_pick_sessions_session_id");
-
-                    b.Navigation("Participant");
-
-                    b.Navigation("Recipe");
-
-                    b.Navigation("Session");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

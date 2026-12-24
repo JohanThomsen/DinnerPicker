@@ -134,10 +134,10 @@ page and the ones that resend the confirmation or change the email answer 404. T
 
 ## Picking dinner
 
-Someone chooses food types to include or exclude and starts a **pick session**: 20 to 25 random dinners that pass, or
-all of them when there are fewer. Everyone who opens its link, `/pick/{code}`, swipes through the same recipes in the
-same order, logged in or as a guest. `/pick/{code}/results` shows what each person liked, and the one who started it
-makes the final selection.
+Someone chooses food types to include or exclude and how many recipes to see (10 to 50, 25 unless they say otherwise),
+and starts a **pick session**: that many random dinners that pass. Everyone who opens its link, `/pick/{code}`, swipes
+through the same recipes in the same order, logged in or as a guest. `/pick/{code}/results` shows what each person
+liked, and the one who started it makes the final selection.
 
 - `src/DinnerPicker.Data/Picking`: `PickSessionService` does everything the pages need, and says in its comments when
   it returns null. It lives beside the data because it needs nothing of the web. `FoodTypes` has the food types and
@@ -147,11 +147,13 @@ makes the final selection.
 - `src/DinnerPicker.Web/Picking`: `PickIdentity.Current(HttpContext)` says who the visitor is, by account or by a guest
   cookie. A guest who logs in halfway is someone new in the session, and no longer its creator.
 - `GET /pick/count?include=rice&include=pasta&exclude=fish` answers `{ "count": 42 }`, how many recipes pass. The start
-  page shows it as the filter changes, and refuses to start with fewer than 20.
+  page shows it as the filter changes, and refuses to start with fewer than the chosen number. `PickSessionService.CreateAsync` itself
+  does not refuse: it then takes all that pass.
 - `POST /pick/{code}/swipes` with `{ "recipeId": 1, "liked": true }` answers 204 when saved, 400 for a recipe that is
   not in the session, 403 for someone who has not joined and 404 for an unknown session.
 - Every swipe is also kept in `swipe_events`, and `PickSessionService.SwipeStatsAsync` sums them up per recipe. The
-  recipe list and the results show it as "Liked 12 of 20 swipes overall", over all sessions, once a recipe has been swiped.
+  recipe list and the results show it as "Liked 12 of 20 swipes overall", over all sessions, once a recipe has
+  been swiped.
 - `GET /pick/{code}/results.json` says who has swiped how far and liked what, for participants only (403 for others).
   The results page asks every 10 seconds, until everyone is done and dinner is chosen, and redraws when it changed.
 - A new visitor joins by giving a name. The results page has its own form for those whose first page it is.
@@ -165,8 +167,9 @@ All three pages are built. Who built what:
 | DP-9 | `Pages/Pick/Index.*`: the filter and the start |
 | DP-10 | `Pages/Pick/Session.*` and `wwwroot/js/pick-swipe.js`: the swipe cards |
 | DP-11 | `Pages/Pick/Results.*` and the share and join flow |
+| DP-13 | The number of recipes on the start page, `PickSessionService.RecipeCounts` |
 
-All three may add to `wwwroot/css/pick.css`, each in a section marked with its name. None changes the signatures in
+All may add to `wwwroot/css/pick.css`, each in a section marked with its name. None changes the signatures in
 `PickSessionService` without saying so.
 
 ## Layout

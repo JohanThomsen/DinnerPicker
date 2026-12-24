@@ -87,7 +87,7 @@ public sealed class PickPagesTests(DatabaseFixture database) : IDisposable
         await _site.SeedAsync(PickRecipes.Many(3, "Ret", "1 porre"));
         using var scope = _site.Services.CreateScope();
         var code = await scope.ServiceProvider.GetRequiredService<PickSessionService>()
-            .CreateAsync(new PickFilter([], []), PickerKey.Guest(Token), "Anna");
+            .CreateAsync(new PickFilter([], []), 25, PickerKey.Guest(Token), "Anna");
         return code!;
     }
 

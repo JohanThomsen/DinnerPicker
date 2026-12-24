@@ -225,6 +225,12 @@ namespace DinnerPicker.Data.Migrations
                         .HasColumnType("text[]")
                         .HasColumnName("included_types");
 
+                    b.Property<int>("RecipeCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(25)
+                        .HasColumnName("recipe_count");
+
                     b.HasKey("Id")
                         .HasName("pk_pick_sessions");
 

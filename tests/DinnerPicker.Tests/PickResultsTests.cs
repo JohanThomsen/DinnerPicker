@@ -78,7 +78,7 @@ public sealed partial class PickResultsTests(DatabaseFixture database) : IDispos
     {
         var (code, recipes) = await StartAsync();
         var other = await SessionsAsync(sessions =>
-            sessions.CreateAsync(new PickFilter([], []), PickerKey.Guest(Stranger), "Carl"));
+            sessions.CreateAsync(new PickFilter([], []), 25, PickerKey.Guest(Stranger), "Carl"));
         await SwipeAsync(other!, Stranger, (recipes[0], false), (recipes[0], true), (recipes[1], true));
         await SwipeAsync(code, Anna, (recipes[0], true));
 
@@ -179,7 +179,7 @@ public sealed partial class PickResultsTests(DatabaseFixture database) : IDispos
         await _site.SeedAsync(PickRecipes.Many(3, "Ret", "1 porre"));
         return await SessionsAsync(async sessions =>
         {
-            var code = (await sessions.CreateAsync(new PickFilter([], []), PickerKey.Guest(Anna), "Anna"))!;
+            var code = (await sessions.CreateAsync(new PickFilter([], []), 25, PickerKey.Guest(Anna), "Anna"))!;
             if (joinBo)
             {
                 await sessions.JoinAsync(code, PickerKey.Guest(Bo), "Bo");

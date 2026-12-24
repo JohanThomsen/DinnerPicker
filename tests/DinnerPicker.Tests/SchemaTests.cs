@@ -2,6 +2,8 @@ using System.Text.Json;
 using DinnerPicker.Data;
 using DinnerPicker.Data.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql;
 
 namespace DinnerPicker.Tests;
@@ -85,6 +87,25 @@ public class SchemaTests(DatabaseFixture database)
 
         var error = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
         Assert.Equal("ck_ratings_stars", Assert.IsType<PostgresException>(error.InnerException).ConstraintName);
+    }
+
+    [Fact]
+    public async Task Pick_session_from_before_the_choice_asked_for_25_recipes()
+    {
+        var options = new DbContextOptionsBuilder<DinnerPickerDbContext>();
+        options.UseDinnerPickerDatabase(new NpgsqlConnectionStringBuilder(database.ConnectionString)
+        {
+            Database = $"schema_{Guid.NewGuid():N}",
+        }.ConnectionString);
+        await using var db = new DinnerPickerDbContext(options.Options);
+        var migrator = db.GetService<IMigrator>();
+        await migrator.MigrateAsync("AddPickSessions");
+        await db.Database.ExecuteSqlAsync(
+            $"INSERT INTO pick_sessions (code, included_types, excluded_types) VALUES ('before22', '{{}}', '{{}}')");
+
+        await migrator.MigrateAsync();
+
+        Assert.Equal(25, (await db.PickSessions.SingleAsync()).RecipeCount);
     }
 
     private static Recipe NewRecipe() => new()
