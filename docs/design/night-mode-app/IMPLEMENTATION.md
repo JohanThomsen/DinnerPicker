@@ -117,13 +117,12 @@ with words beside it. `.picture` is the photo in either, and `.no-picture` the p
 </ul>
 ```
 
-In a `.tile` only the link inside `.tile-text` covers the tile, so something else to press can lie on top of it.
 `_RecipeTile.cshtml` draws the whole tile of a recipe, heart and all.
 
 ### Heart
 
 Adds a recipe to the visitor's favourites. `_Favourite.cshtml` draws it as `.favourite`: a round button, green with a filled
-heart when the recipe is a favourite, or a link to log in for a guest. In a `.tile` it sits on the photo, elsewhere where you
+heart when the recipe is a favourite. For a guest it draws nothing. In a `.tile` it sits on the photo, elsewhere where you
 put it. The id must be unique on the page and the same after a refresh.
 
 ```html

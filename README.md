@@ -177,7 +177,7 @@ All three pages are built. Who built what:
 ## Favourites
 
 Logged-in people press the heart on a recipe, in the recipe list or in the results of a pick, and find it again at
-`/profile/favourites`. For a guest the heart is a link to log in. It is `Pages/Shared/_Favourite.cshtml`, a plain form
+`/profile/favourites`. Guests see no heart. It is `Pages/Shared/_Favourite.cshtml`, a plain form
 that `wwwroot/js/favourites.js` sends without loading the page again.
 
 `POST /favourites/{recipeId}` takes that form, with its anti-forgery token. `favourite=true` or `false` says what it

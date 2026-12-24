@@ -906,20 +906,24 @@ html:has(.swipe-play) {
 
 .likes li {
   position: relative;
-  grid-template-columns: 104px minmax(0, 1fr) auto; /* the heart is last */
+}
+
+/* Room for the long Danish words beside the heart, which guests do not have. */
+.likes li:has(.favourite) {
+  grid-template-columns: 104px minmax(0, 1fr) auto;
   column-gap: 10px;
 }
 
 .likes li .favourite {
-  margin-left: -6px; /* room for the long Danish words, which break when they must */
+  margin-left: -6px;
 }
 
-.likes li a:not(.favourite) {
+.likes li a {
   hyphens: auto;
 }
 
 /* The picture opens the recipe too, which makes a one-line title easy to hit. */
-.likes li a:not(.favourite)::before {
+.likes li a::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;

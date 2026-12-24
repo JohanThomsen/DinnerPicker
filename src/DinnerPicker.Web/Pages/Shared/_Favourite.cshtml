@@ -1,4 +1,4 @@
-@* The heart on a recipe. A form, so that it works without favourites.js too. A guest gets a link to log in. *@
+@* The heart on a recipe. A form, so that it works without favourites.js too. Guests see none. *@
 @using DinnerPicker.Web.Favourites
 @model FavouriteButton
 @{
@@ -17,11 +17,4 @@
             <svg class="icon" aria-hidden="true"><use href="#icon-heart" /></svg>
         </button>
     </form>
-}
-else
-{
-    <a id="@Model.ElementId" class="favourite" asp-area="Identity" asp-page="/Account/Login" asp-route-ReturnUrl="@returnUrl"
-       title="Log in to add to favourites" aria-label="Log in to add to favourites: @Model.Title">
-        <svg class="icon" aria-hidden="true"><use href="#icon-heart" /></svg>
-    </a>
 }

@@ -173,7 +173,7 @@ public sealed partial class PickResultsTests(DatabaseFixture database) : IDispos
 
         // pick-results.js puts the focus back by it.
         var elements = Section().Matches(page).SelectMany(section => Regex.Matches(section.Value, "<(a|button) [^>]*>")).ToList();
-        Assert.Equal(10, elements.Count); // Open the recipe, Keep swiping, three titles, one Choose this and four hearts.
+        Assert.Equal(6, elements.Count); // Open the recipe, Keep swiping, three titles and one Choose this.
         Assert.All(elements, element => Assert.Contains(" id=\"", element.Value));
     }
 

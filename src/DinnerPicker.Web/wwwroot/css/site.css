@@ -456,7 +456,7 @@ input:-webkit-autofill {
   padding-top: var(--space-3);
 }
 
-.tile-text a {
+.tile a {
   color: var(--ink);
   font-size: 1.125rem;
   font-weight: 750;
@@ -466,23 +466,23 @@ input:-webkit-autofill {
 }
 
 /* The whole tile is the link. */
-.tile-text a::before {
+.tile a::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
 }
 
-.tile:has(.tile-text a:focus-visible) {
+.tile:has(a:focus-visible) {
   outline: 3px solid var(--accent-text);
   outline-offset: 3px;
 }
 
-.tile-text a:focus-visible {
+.tile a:focus-visible {
   outline: 0;
 }
 
-.tile-text a:hover,
+.tile a:hover,
 .rows a:hover {
   text-decoration: underline;
 }
@@ -511,7 +511,7 @@ input:-webkit-autofill {
   border-radius: var(--radius-field);
 }
 
-.rows a:not(.button, .favourite) {
+.rows a:not(.button) {
   color: var(--ink);
   font-weight: 700;
   line-height: 1.25;
@@ -907,8 +907,7 @@ body:has(
   padding-inline: var(--space-3);
 }
 
-/* Where, so that a page can still style another link in its tiles with one class. */
-.recipe-tiles :where(.tile-text) a {
+.recipe-tiles a {
   display: block; /* or the lines of a long title are as far apart as running text */
   font-size: 1rem;
   hyphens: auto; /* long Danish words in a narrow column */
@@ -928,7 +927,7 @@ body:has(
     padding-inline: var(--space-4);
   }
 
-  .recipe-tiles :where(.tile-text) a {
+  .recipe-tiles a {
     font-size: 1.125rem;
   }
 }

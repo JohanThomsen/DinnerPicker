@@ -68,14 +68,14 @@ public sealed partial class FavouriteTests(DatabaseFixture database) : IDisposab
     }
 
     [Fact]
-    public async Task Guest_is_sent_to_log_in_and_back()
+    public async Task Guest_sees_no_heart_and_is_sent_to_log_in()
     {
         var recipe = (await SeedAsync("Suppe"))[0];
         var guest = Browser();
 
-        var heart = Regex.Match(await guest.GetStringAsync("/recipes?q=suppe"), "<a [^>]*class=\"favourite\"[^>]*>").Value;
-        Assert.Contains(
-            $"href=\"/Identity/Account/Login?ReturnUrl=%2Frecipes%3Fq%3Dsuppe%23favourite-{recipe}\"", heart);
+        var list = await guest.GetStringAsync("/recipes");
+        Assert.Contains("Suppe", list);
+        Assert.DoesNotContain("class=\"favourite", list);
 
         var page = await guest.GetAsync(Page);
         Assert.Equal("/Identity/Account/Login?ReturnUrl=%2Fprofile%2Ffavourites", page.Headers.Location!.PathAndQuery);
@@ -154,7 +154,8 @@ public sealed partial class FavouriteTests(DatabaseFixture database) : IDisposab
             heart.Contains($"data-recipe=\"{recipes[0]}\"") ? "aria-pressed=\"true\"" : "aria-pressed=\"false\"", heart));
 
         var guest = await Browser().GetStringAsync($"/pick/{code}/results");
-        Assert.Contains($"ReturnUrl=%2Fpick%2F{code}%2Fresults%23favourite-chosen\"", guest);
+        Assert.Contains("Dinner is chosen", guest);
+        Assert.DoesNotContain("class=\"favourite", guest);
     }
 
     public void Dispose() => _site.Dispose();
