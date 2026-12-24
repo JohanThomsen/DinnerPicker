@@ -2,19 +2,22 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Find something for dinner";
+    ViewData["MainClass"] = "landing";
 }
 
-<section class="hero">
-    <h1>What’s for dinner?</h1>
-    <p>
-        DinnerPicker gathers dinner recipes from HelloFresh and Valdemarsro in one place.
-        Search them all at once, and open the one you like on the site it comes from.
-    </p>
-    <p><a class="button" asp-page="/Recipes/Index">Browse recipes</a></p>
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        <p class="muted">
-            <a href="/Identity/Account/Register">Sign up</a> or <a href="/Identity/Account/Login">Log in</a>
+<div class="wrap">
+    <div class="landing-text">
+        <h1>What’s for dinner?</h1>
+        <p class="lead">
+            DinnerPicker gathers dinner recipes from HelloFresh and Valdemarsro in one place.
+            Search them all at once, and open the one you like on the site it comes from.
         </p>
-    }
-</section>
+        <div class="landing-actions">
+            <a class="button" asp-page="/Recipes/Index">Browse recipes</a>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <span><a href="/Identity/Account/Register">Sign up</a> or <a href="/Identity/Account/Login">Log in</a></span>
+            }
+        </div>
+    </div>
+</div>
