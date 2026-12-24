@@ -102,6 +102,36 @@ public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposab
     }
 
     [Fact]
+    public async Task Picture_comes_in_the_size_the_card_needs()
+    {
+        var recipe = PickRecipes.New("Ret", "1 porre");
+        recipe.Image = "https://img.hellofresh.com/f_auto,fl_lossy,h_640,q_auto,w_1200/image/ret.jpg";
+        var code = await StartAsync([recipe]);
+
+        var page = await JoinAsync(_site.CreateClient(), code, "Bo");
+
+        // Without the height, which would squeeze the photo.
+        var image = WebUtility.HtmlDecode(Image().Match(CardMarkup().Match(page).Value).Value);
+        Assert.Contains(" src=\"https://img.hellofresh.com/f_auto,fl_lossy,q_auto,w_1200/image/ret.jpg\"", image);
+        Assert.Contains("https://img.hellofresh.com/f_auto,fl_lossy,q_auto,w_800/image/ret.jpg 800w, ", image);
+        Assert.Contains($" sizes=\"{SwipeCard.ImageSizes}\"", image);
+        Assert.DoesNotContain("h_640", page);
+        // pick-swipe.js makes the pictures after the first from these.
+        Assert.Contains($"srcset=\"{Assert.Single(Cards(page)).ImageSet}\"", image);
+        Assert.Contains($"data-sizes=\"{SwipeCard.ImageSizes}\"", WebUtility.HtmlDecode(page));
+    }
+
+    [Fact]
+    public void Picture_that_comes_in_one_size_has_no_srcset()
+    {
+        const string image = "https://www.valdemarsro.dk/wp-content/2023/11/boef-lindstroem.jpg";
+        var card = SwipeCard.From(new PickCard(1, "Ret", image, [], null, null, "https://www.valdemarsro.dk/ret/"), 1);
+
+        Assert.Equal(image, card.Image);
+        Assert.Null(card.ImageSet);
+    }
+
+    [Fact]
     public void Card_leaves_out_what_is_not_known()
     {
         var card = new PickCard(1, "Ret", null, [], null, null, "https://www.valdemarsro.dk/ret/");
@@ -198,6 +228,9 @@ public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposab
 
     [GeneratedRegex("<article.*?</article>", RegexOptions.Singleline)]
     private static partial Regex CardMarkup();
+
+    [GeneratedRegex("<img[^>]*>")]
+    private static partial Regex Image();
 
     [GeneratedRegex("name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")]
     private static partial Regex AntiforgeryToken();

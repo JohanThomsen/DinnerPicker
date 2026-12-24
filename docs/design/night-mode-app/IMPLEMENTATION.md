@@ -153,7 +153,15 @@ what it does to ours before using one there.
 
 - The bottom bar has four tabs, Home, Recipes, Pick and Account, not two. The task asked for that.
 - On the swipe page "That was not saved. Try again" is a row above ✕ and ♥, and undo stays in the middle, dimmed: a button
-  that goes away would move the others under the finger. "Done" keeps an "Undo last swipe" button, as before the design.
+  that goes away would move the others under the finger. *Wide*, that row lies over the foot of the card. "Done" keeps an "Undo last swipe" button, as before the design.
+- The swipe card shows the whole photo, because most of a wide one was cut away. On a phone the card is still upright: the
+  photo is at the top in its own shape, and a blurred, darkened copy of it fills the rest and fades into the card. *Wide*,
+  the card is not phone-sized but as wide as the screen's height allows, with a 3:2 photo and the words in
+  21rem beside it, never on it. Its title is 1.5rem, so that the longest Danish words fit. The same blur fills the edges of a photo with another shape; it goes on in the photo's own colours, so it looks
+  right in both modes. The photo itself does not fade there. "Pass ←" and "Like →"
+  are beside ✕ and ♥ instead of the card, which needs the width.
+- HelloFresh's stored picture address squeezes a 3:2 photo into 1200 × 640. The card asks by width only, in four sizes, and
+  gets the photo in its true shape. Valdemarsro has only the original, about 1000 px wide.
 - ✕ and ♥ stick to the bottom of a phone's screen when a long title makes the card higher than that.
 - The light/dark button is named "Dark mode" and is pressed or not, for screen readers. "Use light mode" or "Use dark mode"
   is its tooltip: a name that changes together with a pressed state would say it twice, the second time wrong.

@@ -29,7 +29,7 @@
   const card = byId('swipe-card');
   if (!card) return; // Everything is swiped already.
 
-  const { url, total } = byId('swipe').dataset;
+  const { url, total, sizes } = byId('swipe').dataset;
   const token = document.querySelector('[name=__RequestVerificationToken]').value;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -56,10 +56,25 @@
         picture.remove();
         delete entry.picture; // Tries again the next time it is shown.
       });
+      picture.addEventListener('load', () => {
+        entry.photo = `url("${picture.currentSrc}")`;
+        showPhoto(entry);
+      });
+      if (entry.imageSet) {
+        picture.sizes = sizes;
+        picture.srcset = entry.imageSet;
+      }
       picture.src = entry.image;
       entry.picture = picture;
     }
     return entry.picture;
+  }
+
+  /** The photo again as a blurred backdrop: in its frame, and behind the card. In the size the browser has already. */
+  function showPhoto(entry) {
+    const photo = entry.photo ?? 'none';
+    entry.picture?.parentElement?.style.setProperty('--photo', photo);
+    if (entry === shown) byId('swipe-glow').style.setProperty('--photo', photo);
   }
 
   function fill(face, entry) {
@@ -70,6 +85,7 @@
     frame.querySelector('img')?.remove();
     frame.classList.toggle('no-picture', !entry.image);
     if (entry.image) frame.prepend(pictureOf(entry));
+    showPhoto(entry);
   }
 
   /** A copy of the card to look at only: out of reach for the finger, the keyboard and screen readers. */
@@ -91,16 +107,16 @@
 
   function render() {
     const [current, following] = left;
-    if (current && current !== shown) {
+    const changed = current !== shown;
+    shown = current;
+    if (current && changed) {
       // At its place at once: only a card that is let go of too early slides back.
       card.style.transition = 'none';
       endDrag();
       fill(card, current);
       card.getBoundingClientRect();
       card.style.transition = '';
-      byId('swipe-glow').style.setProperty('--photo', current.picture ? `url("${current.picture.src}")` : 'none');
     }
-    shown = current;
 
     next.hidden = !following;
     if (following && following !== shownNext) fill(next, following);
