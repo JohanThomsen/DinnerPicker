@@ -14,12 +14,14 @@
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     }
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <header class="site-header">
         <nav class="wrap" aria-label="Main">
             <a class="brand" asp-area="" asp-page="/Index">DinnerPicker</a>
             <a asp-area="" asp-page="/Recipes/Index">Recipes</a>
+            <a asp-area="" asp-page="/Pick/Index">Pick dinner</a>
             <div class="account"><partial name="_LoginPartial" /></div>
         </nav>
     </header>

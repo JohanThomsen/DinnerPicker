@@ -1,0 +1,13 @@
+@page "/pick/{code}/results"
+@model DinnerPicker.Web.Pages.Pick.ResultsModel
+@{
+    ViewData["Title"] = "Results";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pick.css" asp-append-version="true" />
+}
+
+<h1>Results</h1>
+
+<p class="muted">TODO (DP-11): what each of the @Model.Results.People.Count people liked, the final selection and the link to share.</p>

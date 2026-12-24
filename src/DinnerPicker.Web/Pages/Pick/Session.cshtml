@@ -1,0 +1,13 @@
+@page "/pick/{code}"
+@model DinnerPicker.Web.Pages.Pick.SessionModel
+@{
+    ViewData["Title"] = "Swipe";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pick.css" asp-append-version="true" />
+}
+
+<h1>Swipe</h1>
+
+<p class="muted">TODO (DP-10): swipe through the @Model.Session.Cards.Count recipes of this session.</p>
