@@ -189,7 +189,10 @@ public class PickSessionService(DinnerPickerDbContext db)
         return new PickResults(people, onlyOneLiker, session.Cards.Count, session.ChosenRecipeId);
     }
 
-    /// <summary>Makes the final selection, or changes it. Only the creator may.</summary>
+    /// <summary>
+    /// Makes the final selection, or changes it. Only the creator may. Every logged-in participant gets it in
+    /// picked_recipes, where an earlier choice stays, marked as replaced.
+    /// </summary>
     public async Task<PickOutcome> ChooseAsync(
         string code, long recipeId, PickerKey picker, CancellationToken cancellationToken = default)
     {
@@ -208,9 +211,28 @@ public class PickSessionService(DinnerPickerDbContext db)
             return PickOutcome.NoSuchRecipe;
         }
 
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        // First, because it locks the session: of two choices at once, the second waits here and then sees the first.
         await db.PickSessions
             .Where(s => s.Id == session.Id)
             .ExecuteUpdateAsync(set => set.SetProperty(s => s.ChosenRecipeId, recipeId), cancellationToken);
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            UPDATE picked_recipes SET replaced_at = now()
+            WHERE session_id = {session.Id} AND recipe_id <> {recipeId} AND replaced_at IS NULL
+            """,
+            cancellationToken);
+        // A recipe that is chosen again after another one stands again, as of now.
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            INSERT INTO picked_recipes (user_id, session_id, recipe_id, picked_at)
+            SELECT user_id, session_id, {recipeId}, now() FROM pick_participants
+            WHERE session_id = {session.Id} AND user_id IS NOT NULL
+            ON CONFLICT (user_id, session_id, recipe_id) DO UPDATE SET picked_at = excluded.picked_at, replaced_at = NULL
+            WHERE picked_recipes.replaced_at IS NOT NULL
+            """,
+            cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return PickOutcome.Done;
     }
 

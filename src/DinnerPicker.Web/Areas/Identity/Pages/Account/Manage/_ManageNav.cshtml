@@ -1,4 +1,5 @@
-@* The menu on Identity's own account pages. Leaves out Profile (a phone number, unused) and Email (sends email). *@
+@* The menu on Identity's own account pages. Its Profile is the site's own, in Pages/Profile. Leaves out
+   Identity's Profile (a phone number, unused) and Email (sends email). *@
 @inject SignInManager<ApplicationUser> SignInManager
 @{
     var pages = new List<(string Page, string Text)> { ("ChangePassword", "Password") };
@@ -11,6 +12,7 @@
 }
 
 <nav class="account-menu" aria-label="Your account">
+    <a asp-area="" asp-page="/Profile/Picked">Profile</a>
     @foreach (var (page, text) in pages)
     {
         <a asp-page="@($"/Account/Manage/{page}")" aria-current="@(ViewData["ActivePage"] as string == page ? "page" : null)">@text</a>

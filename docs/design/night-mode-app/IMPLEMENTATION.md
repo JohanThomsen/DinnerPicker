@@ -12,7 +12,7 @@ Everything here is in `src/DinnerPicker.Web/wwwroot/css/site.css` unless it says
 | DP-23 | `Pages/Pick/Index.*`, `js/pick-start.js` and the "start" section of `pick.css` |
 | DP-24 | `Pages/Pick/Session.*`, `js/pick-swipe.js` and the "swipe" section of `pick.css` |
 | DP-25 | `Pages/Pick/Results.*`, `js/pick-results.js`, `_SwipeStats.cshtml` and the "results" section of `pick.css` |
-| DP-29 | `Pages/Profile/_ProfileNav.cshtml`, `Pages/Profile/Picked.*` and the "Profile" section of `site.css` |
+| DP-29 | `Pages/Profile/Picked.*`, `_ProfileNav.cshtml` and the "Profile" section of `site.css` |
 | DP-30 | `Pages/Profile/Favourites.*`, `_Favourite.cshtml`, `js/favourites.js` and the "Favourites" section of `site.css`. Also the hearts in DP-25's rows and chosen dinner, and `_RecipeTile.cshtml`, the tile that DP-22's list and the favourites share |
 
 Stay inside your own section. `pick.css` also has a small "shared" section, for the field with a link to copy.
@@ -132,6 +132,15 @@ put it. The id must be unique on the page and the same after a refresh.
 The page also needs `js/favourites.js` and a `.toast` with the id `toast`. A script that replaces hearts calls
 `keepFavourites(fresh)` on the new markup first, as `pick-results.js` does.
 
+### Profile
+
+`<partial name="_ProfileNav" />` above the `h1` gives a profile page its tabs, `.profile-menu`. It marks the current one.
+
+Picked recipes are the recipe list's tiles (`.tiles.recipe-tiles`) with `.picked-tiles` on top, in one `.picked-month` per
+month. `.tile.replaced` is a choice that was changed: the photo fades and loses its colour, and the title is muted, never the
+opacity of the words, which would then be too hard to read. `.results-link` is a second link in a tile, above the one that
+covers it.
+
 ### Badge
 
 Good news about a recipe, in green, always with words.
@@ -189,5 +198,7 @@ what it does to ours before using one there.
 - The heart's name changes ("Add to favourites", "Remove from favourites") together with its pressed state, unlike the
   light/dark button's. The task asked for both.
 - `--no-press`, the hover of a danger button, is new.
+- Changed choices on Picked recipes are shown dimmed with "Changed to …", not behind a toggle: there are few of them, and the
+  words explain themselves where a hidden list would have to be found.
 - The recipe list has two columns on a phone, not one, and three to four when wide: `.recipe-tiles` on top of `.tiles`. The
   task asked for that.
