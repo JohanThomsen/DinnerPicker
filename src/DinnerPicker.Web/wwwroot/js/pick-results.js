@@ -2,13 +2,19 @@
 (() => {
   const link = document.getElementById('share-link');
   const status = document.getElementById('copy-status');
+  const toast = document.getElementById('toast');
+  const TOAST_MS = 2_500;
+  let toastTimer;
 
   link.addEventListener('focus', () => link.select());
 
   document.getElementById('copy-link').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(link.value);
-      status.textContent = 'Copied';
+      status.textContent = '';
+      toast.textContent = 'Copied';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.textContent = ''; }, TOAST_MS);
     } catch {
       // Browsers only let a page copy on https. The link is selected, so copying by hand is one step.
       link.focus();
@@ -43,9 +49,9 @@
   }
 
   function show(fresh) {
-    // The first person to join brings the "only one" toggle with them, which sits outside the parts below.
+    // The first person to join brings the "only one" switch with them, which sits outside the parts below.
     if (!document.getElementById('only-one') && fresh.getElementById('only-one')) {
-      document.getElementById('likes').before(fresh.getElementById('only-one').closest('label'));
+      document.getElementById('result-tools').append(fresh.getElementById('only-one').closest('label'));
     }
 
     const focused = document.activeElement?.id;
