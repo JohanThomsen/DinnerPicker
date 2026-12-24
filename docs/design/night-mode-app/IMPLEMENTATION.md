@@ -168,7 +168,7 @@ A plate with a heart: dinner, and yes. It has no detail smaller than the heart, 
 
 The plate is `--accent`, the heart `--on-accent`, and the rim `#08692d` in both modes, which gives the bright green an edge
 on a light page. The top bar has the same shapes inline in `_Layout.cshtml` (`.logo`, 24 px), so that they follow the
-light/dark button; the browser tab follows the system.
+light/dark button; the browser tab follows the system. At 352 px and narrower the top bar has no room for it, and it hides.
 
 `favicon.ico`, `apple-touch-icon.png`, `icon-192.png` and `icon-512.png` are generated from the SVG: Chrome draws it and
 Pillow scales it. After changing the SVG, change the inline copy too and run

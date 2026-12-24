@@ -711,6 +711,13 @@ span.thumbnail::before {
   }
 }
 
+/* The narrowest phones have no room for both the mark and Sign up. */
+@media (max-width: 22rem) {
+  .logo {
+    display: none;
+  }
+}
+
 .tab-bar {
   position: fixed;
   z-index: 6;
