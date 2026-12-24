@@ -5,3 +5,4 @@ Read README.md first: SDK path, development database, migrations, import, tests.
 - Use your own database for manual checks: `docker run postgres:17` on a free port, and point the app at it with `ConnectionStrings__Default`. Port 5432 is the shared development database that tests and other agents use.
 - Page stylesheets go in `wwwroot/css` (for example `pick.css`); a .css file under `Pages/` is served empty in development.
 - The launch profile pins port 5020, which another agent's site may hold: run beside it with `dotnet run --no-launch-profile --project src/DinnerPicker.Web -- --urls http://127.0.0.1:<free port>`.
+- In a fresh worktree run `dotnet restore` before `dotnet ef`, which otherwise fails with NETSDK1004.
