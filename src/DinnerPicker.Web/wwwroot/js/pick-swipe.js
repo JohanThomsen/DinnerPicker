@@ -3,33 +3,10 @@
 (() => {
   const byId = id => document.getElementById(id);
 
-  const link = byId('swipe-link');
-  const copy = byId('swipe-copy');
-  if (!copy) return; // Not joined yet: the page asks for a name.
-
-  let toastGone;
-
-  copy.addEventListener('click', async () => {
-    link.select();
-    let copied;
-    try {
-      await navigator.clipboard.writeText(link.value);
-      copied = true;
-    } catch {
-      // Browsers only offer the clipboard over https.
-      copied = document.execCommand('copy');
-    }
-    copy.textContent = copied ? 'Copy' : 'Press Ctrl+C';
-    if (!copied) return;
-    byId('toast').textContent = 'Copied';
-    clearTimeout(toastGone);
-    toastGone = setTimeout(() => { byId('toast').textContent = ''; }, 2500);
-  });
-
   const card = byId('swipe-card');
-  if (!card) return; // Everything is swiped already.
+  if (!card) return; // Not joined yet: the page asks for a name.
 
-  const { url, total, sizes } = byId('swipe').dataset;
+  const { url, results, total, sizes } = byId('swipe').dataset;
   const token = document.querySelector('[name=__RequestVerificationToken]').value;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -129,14 +106,11 @@
     byId('swipe-failed').hidden = current?.failed === undefined;
     // Not "disabled": that would drop the focus when it is pressed, and with it the arrow keys in some browsers.
     byId('swipe-undo').setAttribute('aria-disabled', !canUndo());
-    byId('swipe-undo-done').hidden = !canUndo();
 
-    const wasDone = byId('swipe-play').hidden;
+    const wasSaving = byId('swipe-play').hidden;
     byId('swipe-play').hidden = !current;
-    byId('swipe-done').hidden = Boolean(current);
-    // The results should have the last swipe in them, and its card comes back when it could not be saved.
-    byId('swipe-results').style.visibility = saving > 0 ? 'hidden' : '';
-    if (!current && !wasDone) byId('swipe-done-title').focus();
+    byId('swipe-saving').hidden = Boolean(current);
+    if (!current && !wasSaving) byId('swipe-saving').focus();
   }
 
   function canUndo() {
@@ -148,7 +122,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json', RequestVerificationToken: token },
       body: JSON.stringify({ recipeId, liked }),
-      keepalive: true, // So that the last swipe is saved even when they go straight to the results.
+      keepalive: true, // So that a swipe is saved even when they leave the page right after it.
       signal: AbortSignal.timeout(10000),
     });
     // Logged in or out in another tab, so they are someone else now: the page asks for a name again.
@@ -179,6 +153,9 @@
     }
     saving--;
     render();
+    // Not before every swipe is saved: the results should have them all, and a card comes back when it could not be saved.
+    // In place of this page, which has nothing left to go back to.
+    if (left.length === 0 && saving === 0) location.replace(results);
   }
 
   byId('swipe-like').addEventListener('click', () => swipe(true));
@@ -194,10 +171,6 @@
   }
 
   byId('swipe-undo').addEventListener('click', undo);
-  byId('swipe-undo-done').addEventListener('click', () => {
-    undo();
-    byId('swipe-undo').focus(); // The button that was pressed is gone with the rest of "Done".
-  });
 
   document.addEventListener('keydown', event => {
     // Holding Enter on a button would press it again and again.

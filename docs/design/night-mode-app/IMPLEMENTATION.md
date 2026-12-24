@@ -153,7 +153,11 @@ what it does to ours before using one there.
 
 - The bottom bar has four tabs, Home, Recipes, Pick and Account, not two. The task asked for that.
 - On the swipe page "That was not saved. Try again" is a row above ✕ and ♥, and undo stays in the middle, dimmed: a button
-  that goes away would move the others under the finger. *Wide*, that row lies over the foot of the card. "Done" keeps an "Undo last swipe" button, as before the design.
+  that goes away would move the others under the finger. *Wide*, that row lies over the foot of the card.
+- There is no "Done" page after the last swipe (DP-28): the person wanted no stop there. "Saving…" takes the card's place
+  until every swipe is saved, and then the browser goes to the results, which have the link to share. So the last swipe
+  cannot be undone. A card whose swipe was not saved comes back with "Try again" instead. `/pick/{code}` with nothing left
+  to swipe redirects to the results too; for someone with cards left, "Keep swiping" there leads back.
 - The swipe card shows the whole photo, because most of a wide one was cut away. On a phone the card is still upright: the
   photo is at the top in its own shape, and a blurred, darkened copy of it fills the rest and fades into the card. *Wide*,
   the card is not phone-sized but as wide as the screen's height allows, with a 3:2 photo and the words in

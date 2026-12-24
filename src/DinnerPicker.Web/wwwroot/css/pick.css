@@ -3,8 +3,7 @@
 
 /* ==================== shared ==================== */
 
-.share-row input,
-.swipe-share input {
+.share-row input {
   flex: 1;
   min-width: 0;
   min-height: 50px;
@@ -616,32 +615,11 @@ html:has(.swipe-play) {
   display: none;
 }
 
-.swipe-done {
+/* In the middle, where the card was. */
+.swipe-saving {
   margin-block: auto;
   text-align: center;
-}
-
-.swipe-done h1 {
-  margin-bottom: var(--space-2);
-  font-size: 3.25rem;
-  font-weight: 850;
-  letter-spacing: -0.04em;
   outline: none; /* The script moves the focus here for screen readers; there is nothing to press. */
-}
-
-.swipe-done .lead {
-  margin-bottom: var(--space-6);
-}
-
-.swipe-done .panel {
-  margin-top: var(--space-8);
-  text-align: left;
-}
-
-.swipe-share {
-  display: flex;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
 }
 
 @media (min-width: 56rem) {
@@ -693,11 +671,6 @@ html:has(.swipe-play) {
   /* The longest words in the titles just fit, such as "kyllingebrystfiletstrimler". */
   .swipe-text h2 {
     font-size: 1.5rem;
-  }
-
-  .swipe-done {
-    width: min(100%, 27rem);
-    margin-inline: auto;
   }
 
   .swipe-buttons {
