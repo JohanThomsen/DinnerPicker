@@ -52,15 +52,18 @@ public sealed class RecipesPageTests(DatabaseFixture database) : IDisposable
     {
         var recipe = NewRecipe("Græsk gryde");
         recipe.Image = "https://example.com/gryde.jpg";
-        await SeedAsync(recipe, NewRecipe("Uden billede"));
+        var nameless = NewRecipe("Uden filnavn");
+        nameless.Image = "https://img.hellofresh.com/f_auto,fl_lossy,h_640,q_auto,w_1200/";
+        await SeedAsync(recipe, NewRecipe("Uden billede"), nameless);
 
         var page = await GetAsync("/recipes");
 
-        Assert.Equal(2, Regex.Count(page, "<li class=\"tile\">"));
+        Assert.Equal(3, Regex.Count(page, "<li class=\"tile\">"));
         var picture = Assert.Single(Regex.Matches(page, "<img class=\"picture\"[^>]*>")).Value;
         Assert.Contains("width=\"600\" height=\"400\"", picture);
         Assert.Contains("loading=\"lazy\"", picture);
         Assert.Matches("(?s)class=\"picture no-picture\"((?!<li).)*Uden billede</a>", page);
+        Assert.Matches("(?s)class=\"picture no-picture\"((?!<li).)*Uden filnavn</a>", page);
     }
 
     [Fact]

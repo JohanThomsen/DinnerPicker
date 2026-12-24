@@ -22,10 +22,13 @@ public record RecipeListItem(
 
     /// <summary>
     /// HelloFresh resizes by URL: 600 px wide is 45 kB instead of 160 kB. Without a height it keeps the picture's own
-    /// proportions. Other images stay as they are.
+    /// proportions. Other images stay as they are. Null without a picture, which HelloFresh also says with an address that
+    /// has no file name.
     /// </summary>
     public static string? ThumbnailOf(string? image, int width = 480) =>
-        image?.Replace("/f_auto,fl_lossy,h_640,q_auto,w_1200/", $"/f_auto,fl_lossy,q_auto,w_{width}/");
+        image is null || image.EndsWith('/')
+            ? null
+            : image.Replace("/f_auto,fl_lossy,h_640,q_auto,w_1200/", $"/f_auto,fl_lossy,q_auto,w_{width}/");
 }
 
 public class IndexModel(DinnerPickerDbContext db, PickSessionService sessions) : PageModel
