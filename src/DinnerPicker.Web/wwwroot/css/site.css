@@ -907,7 +907,8 @@ body:has(
   padding-inline: var(--space-3);
 }
 
-.recipe-tiles .tile-text a {
+/* Where, so that a page can still style another link in its tiles with one class. */
+.recipe-tiles :where(.tile-text) a {
   display: block; /* or the lines of a long title are as far apart as running text */
   font-size: 1rem;
   hyphens: auto; /* long Danish words in a narrow column */
@@ -927,7 +928,7 @@ body:has(
     padding-inline: var(--space-4);
   }
 
-  .recipe-tiles .tile-text a {
+  .recipe-tiles :where(.tile-text) a {
     font-size: 1.125rem;
   }
 }
@@ -976,14 +977,14 @@ body:has(
 
 /* ---------- Profile (DP-29) ---------- */
 
-.profile-nav {
+.profile-menu {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
   margin-bottom: var(--space-6);
 }
 
-.profile-nav a {
+.profile-menu a {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -994,12 +995,12 @@ body:has(
   text-decoration: none;
 }
 
-.profile-nav a:hover,
-.profile-nav [aria-current] {
+.profile-menu a:hover,
+.profile-menu [aria-current] {
   background: var(--press);
 }
 
-.profile-nav .profile-account {
+.profile-menu .to-account {
   margin-left: auto;
 }
 
