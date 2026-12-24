@@ -728,12 +728,18 @@ span.thumbnail::before {
   color: var(--accent-text);
 }
 
-/* On Android the keyboard lifts a fixed bar up over the field being filled in. */
+/* On Android the keyboard lifts a fixed bar up over the field being filled in. The bar waits before it comes back: at
+   once, it would land under the finger that is pressing the button below the field, and take the tap. */
+.tab-bar {
+  transition: visibility 0s 1s;
+}
+
 body:has(
     :is(textarea, input:not([type="radio"], [type="checkbox"], [type="button"], [type="submit"], [readonly])):focus
   )
   .tab-bar {
-  display: none;
+  visibility: hidden;
+  transition: none;
 }
 
 .site-footer {
@@ -949,7 +955,7 @@ body:has(
 /* ---------- Last, so that it wins ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  *,
+  :not(.tab-bar), /* which does not move, it waits */
   *::before,
   *::after {
     transition: none !important;
