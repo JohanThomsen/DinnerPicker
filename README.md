@@ -146,14 +146,17 @@ makes the final selection.
   goes by the ingredients the source lists, so it is not an allergy check.
 - `src/DinnerPicker.Web/Picking`: `PickIdentity.Current(HttpContext)` says who the visitor is, by account or by a guest
   cookie. A guest who logs in halfway is someone new in the session, and no longer its creator.
+- `GET /pick/count?include=rice&include=pasta&exclude=fish` answers `{ "count": 42 }`, how many recipes pass. The start
+  page shows it as the filter changes, and refuses to start with fewer than 20.
 - `POST /pick/{code}/swipes` with `{ "recipeId": 1, "liked": true }` answers 204 when saved, 400 for a recipe that is
   not in the session, 403 for someone who has not joined and 404 for an unknown session.
 - `GET /pick/{code}/results.json` says who has swiped how far and liked what, for participants only (403 for others).
   The results page asks every 10 seconds, until everyone is done and dinner is chosen, and redraws when it changed.
 - A new visitor joins by giving a name. The results page has its own form for those whose first page it is.
 - Ask people for a display name. A user name is their email, which the others in the session should not see.
+  `PickSessionService.LastNameAsync` has the one they used last, to fill it in for them.
 
-The pages are stubs. Who builds what, at the same time:
+`/pick` and the results are built, the swipe page is a stub. Who builds what, at the same time:
 
 | Task | Owns |
 | --- | --- |
