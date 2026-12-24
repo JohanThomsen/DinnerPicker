@@ -148,6 +148,9 @@ makes the final selection.
   cookie. A guest who logs in halfway is someone new in the session, and no longer its creator.
 - `POST /pick/{code}/swipes` with `{ "recipeId": 1, "liked": true }` answers 204 when saved, 400 for a recipe that is
   not in the session, 403 for someone who has not joined and 404 for an unknown session.
+- `GET /pick/{code}/results.json` says who has swiped how far and liked what, for participants only (403 for others).
+  The results page asks every 10 seconds, until everyone is done and dinner is chosen, and redraws when it changed.
+- A new visitor joins by giving a name. The results page has its own form for those whose first page it is.
 - Ask people for a display name. A user name is their email, which the others in the session should not see.
 
 The pages are stubs. Who builds what, at the same time:

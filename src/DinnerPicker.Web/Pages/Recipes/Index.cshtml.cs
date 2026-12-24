@@ -15,7 +15,10 @@ public record RecipeListItem(string Title, string Source, string Url, string? Im
     };
 
     /// <summary>HelloFresh resizes by URL: this asks for 40 kB instead of 170 kB. Other images stay as they are.</summary>
-    public string? Thumbnail => Image?.Replace("/f_auto,fl_lossy,h_640,q_auto,w_1200/", "/f_auto,fl_lossy,h_320,q_auto,w_480/");
+    public string? Thumbnail => ThumbnailOf(Image);
+
+    public static string? ThumbnailOf(string? image) =>
+        image?.Replace("/f_auto,fl_lossy,h_640,q_auto,w_1200/", "/f_auto,fl_lossy,h_320,q_auto,w_480/");
 }
 
 public class IndexModel(DinnerPickerDbContext db) : PageModel
