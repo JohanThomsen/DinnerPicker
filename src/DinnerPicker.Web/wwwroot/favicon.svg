@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .plate { fill: #1fdd66; stroke: #08692d; stroke-width: 2 }
+    .heart { fill: #06210f }
+    @media (prefers-color-scheme: dark) { .plate { fill: #3df07c } }
+  </style>
+  <circle class="plate" cx="16" cy="16" r="15" />
+  <path class="heart" transform="translate(4 4.400)" d="M12 20.500C5 15.500 2.500 12 2.500 8.400A4.900 4.900 0 0 1 12 6.600a4.900 4.900 0 0 1 9.500 1.800C21.500 12 19 15.500 12 20.500z" />
+</svg>

@@ -24,6 +24,10 @@
     <title>@ViewData["Title"] - DinnerPicker</title>
     <meta name="theme-color" content="#e6e8eb" media="(prefers-color-scheme: light)" data-theme-color="light" />
     <meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)" data-theme-color="dark" />
+    <link rel="icon" href="~/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="~/apple-touch-icon.png" />
+    <link rel="manifest" href="~/site.webmanifest" />
     <script>
         // Here and not in theme.js, so that it runs before the first paint and a remembered choice never flashes the
         // other mode. data-theme is the choice, if any, and data-bs-theme the mode that is showing.
@@ -69,7 +73,14 @@
 
     <header class="site-header glass">
         <nav class="wrap" aria-label="Main">
-            <a class="brand" asp-area="" asp-page="/Index">DinnerPicker</a>
+            <a class="brand" asp-area="" asp-page="/Index">
+                @* favicon.svg, in the site's own colours so that it follows the light/dark button. *@
+                <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+                    <circle class="plate" cx="16" cy="16" r="15" />
+                    <path class="heart" transform="translate(4 4.400)" d="M12 20.500C5 15.500 2.500 12 2.500 8.400A4.900 4.900 0 0 1 12 6.600a4.900 4.900 0 0 1 9.500 1.800C21.500 12 19 15.500 12 20.500z" />
+                </svg>
+                DinnerPicker
+            </a>
             <a class="page-link" asp-area="" asp-page="/Recipes/Index" aria-current="@recipes">Recipes</a>
             <a class="page-link" asp-area="" asp-page="/Pick/Index" aria-current="@pick">Pick dinner</a>
             <button class="icon-button theme-toggle" type="button" id="theme-toggle" aria-label="Dark mode" aria-pressed="false">

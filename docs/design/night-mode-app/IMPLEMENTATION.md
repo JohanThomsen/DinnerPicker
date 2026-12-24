@@ -149,6 +149,32 @@ Most come from Identity's package and are written for Bootstrap. `account.css`, 
 gives Bootstrap's variables and buttons our tokens. Bootstrap has classes named `.badge`, `.toast` and `.row` too, so check
 what it does to ours before using one there.
 
+## Logo
+
+A plate with a heart: dinner, and yes. It has no detail smaller than the heart, so it still reads at 16 px. The source is
+`wwwroot/favicon.svg`:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .plate { fill: #1fdd66; stroke: #08692d; stroke-width: 2 }
+    .heart { fill: #06210f }
+    @media (prefers-color-scheme: dark) { .plate { fill: #3df07c } }
+  </style>
+  <circle class="plate" cx="16" cy="16" r="15" />
+  <path class="heart" transform="translate(4 4.400)" d="M12 20.500C5 15.500 2.500 12 2.500 8.400A4.900 4.900 0 0 1 12 6.600a4.900 4.900 0 0 1 9.500 1.800C21.500 12 19 15.500 12 20.500z" />
+</svg>
+```
+
+The plate is `--accent`, the heart `--on-accent`, and the rim `#08692d` in both modes, which gives the bright green an edge
+on a light page. The top bar has the same shapes inline in `_Layout.cshtml` (`.logo`, 24 px), so that they follow the
+light/dark button; the browser tab follows the system.
+
+`favicon.ico`, `apple-touch-icon.png`, `icon-192.png` and `icon-512.png` are generated from the SVG: Chrome draws it and
+Pillow scales it. After changing the SVG, change the inline copy too and run
+`python3 docs/design/night-mode-app/make-icons.py`. The PNGs are opaque, on the dark `--bg`, and the plate stays inside the
+circle that Android may cut them to. `site.webmanifest` holds one colour for each thing, so it has the dark ones.
+
 ## Differences from the design
 
 - The bottom bar has four tabs, Home, Recipes, Pick and Account, not two. The task asked for that.
