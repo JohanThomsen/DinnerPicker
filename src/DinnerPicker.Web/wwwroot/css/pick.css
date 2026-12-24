@@ -1,125 +1,20 @@
-/* The pick pages, on top of site.css. Each task adds its own section below, marked with its name, such as DP-9. */
+/* The pick pages, on top of site.css. Four sections, one per page and one that they share, so that work on the pages
+   does not collide: stay inside your own. See docs/design/night-mode-app/IMPLEMENTATION.md. */
 
-/* DP-11: results, sharing and the final choice */
+/* ==================== shared ==================== */
 
-.share,
-.join {
-  max-width: 32rem;
-  margin-bottom: 1.5rem;
-}
-
-.share label {
-  display: block;
-  margin-bottom: 0.25rem;
-  font-weight: 600;
-}
-
-.share-row {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.share-row input {
+.share-row input,
+.swipe-share input {
   flex: 1;
   min-width: 0;
-  padding: 0.6rem 0.75rem;
+  min-height: 50px;
+  padding: 0 var(--space-4);
   border: 1px solid var(--field-line);
-  border-radius: 0.5rem;
-  color: inherit;
-  background: #fff;
-  font: inherit;
+  border-radius: var(--radius-field);
+  background: var(--layer-2);
 }
 
-.share-row .button {
-  flex: none;
-}
-
-.chosen {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 1.5rem;
-  align-items: center;
-  margin-bottom: 1.5rem;
-  padding: 1rem;
-  border-radius: 0.5rem;
-  background: var(--surface);
-}
-
-.chosen img {
-  width: 15rem;
-  max-width: 100%;
-  height: 10rem;
-  border-radius: 0.5rem;
-  object-fit: cover;
-}
-
-.chosen > div {
-  flex: 1 1 15rem;
-}
-
-.chosen h2,
-.likes h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.chosen p {
-  margin: 0.25rem 0 0.75rem;
-}
-
-.chosen-title {
-  font-size: 1.125rem;
-}
-
-.likes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: 2rem 2.5rem;
-  align-items: start;
-}
-
-.likes section > p {
-  margin: 0.25rem 0 0.75rem;
-}
-
-.likes form {
-  margin-top: 0.5rem;
-}
-
-.likes .button {
-  padding: 0.35rem 0.8rem;
-}
-
-.everyone {
-  display: inline-block;
-  padding: 0.1rem 0.6rem;
-  border-radius: 1rem;
-  color: #fff;
-  background: #2f6b3a;
-  font-weight: 600;
-}
-
-.none-alone {
-  display: none;
-}
-
-/* The "Only one person liked" toggle */
-body:has(#only-one:checked) .likes li:not(.one-liker) {
-  display: none;
-}
-
-body:has(#only-one:checked) .none-alone {
-  display: block;
-}
-
-/* DP-9: the start page */
-
-.pick-start {
-  --yes: #1f6b3a;
-  --no: var(--error);
-}
+/* ==================== start: Pages/Pick/Index (DP-23) ==================== */
 
 .pick-start h2 {
   margin: 1.5rem 0 0.25rem;
@@ -168,7 +63,7 @@ body:has(#only-one:checked) .none-alone {
   padding: 0 0.875rem;
   border: 1px solid var(--field-line);
   border-radius: 1.375rem;
-  background: #fff;
+  background: var(--layer-2);
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
@@ -189,14 +84,14 @@ body:has(#only-one:checked) .none-alone {
 }
 
 .food-type label.yes {
-  border-color: var(--yes);
-  color: #fff;
-  background: var(--yes);
+  border-color: transparent;
+  color: var(--on-accent);
+  background: var(--accent);
 }
 
 .food-type label.no {
-  border-color: var(--no);
-  color: #fff;
+  border-color: transparent;
+  color: var(--on-no);
   background: var(--no);
 }
 
@@ -206,8 +101,8 @@ body:has(#only-one:checked) .none-alone {
 }
 
 .food-type input:focus-visible ~ label {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--accent-text);
+  outline-offset: 3px;
 }
 
 .start-bar {
@@ -218,9 +113,9 @@ body:has(#only-one:checked) .none-alone {
   align-items: center;
   justify-content: space-between;
   min-height: 4.5rem;
-  padding-block: 0.75rem;
+  padding-block: 0.75rem calc(0.75rem + var(--bottom-bar)); /* its own background behind the bar at the bottom */
   border-top: 1px solid var(--line);
-  background: var(--background);
+  background: var(--bg);
 }
 
 .start-bar p {
@@ -240,7 +135,7 @@ body:has(#only-one:checked) .none-alone {
   min-height: 2.75rem;
 }
 
-/* DP-13: how many recipes */
+/* How many recipes */
 
 .recipe-counts {
   display: flex;
@@ -272,29 +167,29 @@ body:has(#only-one:checked) .none-alone {
   min-height: 2.75rem;
   margin-left: -1px;
   border: 1px solid var(--field-line);
-  background: #fff;
+  background: var(--layer-2);
 }
 
 .recipe-counts label:first-child span {
   margin-left: 0;
-  border-radius: 0.5rem 0 0 0.5rem;
+  border-radius: var(--radius-field) 0 0 var(--radius-field);
 }
 
 .recipe-counts label:last-child span {
-  border-radius: 0 0.5rem 0.5rem 0;
+  border-radius: 0 var(--radius-field) var(--radius-field) 0;
 }
 
 .recipe-counts input:checked + span {
-  border-color: var(--accent);
-  color: #fff;
+  border-color: transparent;
+  color: var(--on-accent);
   background: var(--accent);
   font-weight: 700;
 }
 
 .recipe-counts input:focus-visible + span {
   position: relative;
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--accent-text);
+  outline-offset: 3px;
 }
 
 /* There is nothing fewer than the first. */
@@ -302,7 +197,7 @@ body:has(#only-one:checked) .none-alone {
   display: none;
 }
 
-/* DP-10: the swipe cards */
+/* ==================== swipe: Pages/Pick/Session (DP-24) ==================== */
 
 /* A card on its way out must not make the page scroll sideways. */
 main:has(.swipe) {
@@ -310,8 +205,8 @@ main:has(.swipe) {
 }
 
 .swipe {
-  --like-color: #1d7a3e;
-  --pass-color: var(--error);
+  --like-color: var(--accent-text);
+  --pass-color: var(--no);
   position: relative;
   max-width: 24rem;
   margin: 0 auto;
@@ -336,8 +231,8 @@ main:has(.swipe) {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1rem;
-  background: #fff;
-  box-shadow: 0 0.25rem 1rem rgb(43 38 34 / 12%);
+  background: var(--layer-2);
+  box-shadow: var(--float);
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
@@ -365,7 +260,7 @@ main:has(.swipe) {
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
-  background: var(--surface);
+  background: var(--press);
 }
 
 .swipe-picture img {
@@ -386,19 +281,20 @@ main:has(.swipe) {
   top: 1rem;
   padding: 0.25rem 0.75rem;
   border-radius: 0.5rem;
-  color: #fff;
   font-size: 1.25rem;
   font-weight: 700;
 }
 
 .swipe-hint.like {
   left: 1rem;
-  background: var(--like-color);
+  color: var(--on-accent);
+  background: var(--accent);
   opacity: var(--like);
 }
 
 .swipe-hint.pass {
   right: 1rem;
+  color: var(--on-no);
   background: var(--pass-color);
   opacity: var(--pass);
 }
@@ -431,7 +327,7 @@ main:has(.swipe) {
   height: 4rem;
   border: 2px solid currentcolor;
   border-radius: 50%;
-  background: #fff;
+  background: var(--layer-2);
   font: inherit;
   font-size: 1.75rem;
   line-height: 1;
@@ -439,7 +335,7 @@ main:has(.swipe) {
 }
 
 .swipe-buttons button:hover {
-  background: var(--surface);
+  background: var(--press);
 }
 
 .swipe-buttons .like {
@@ -458,10 +354,6 @@ main:has(.swipe) {
   margin: 1rem 0 0;
 }
 
-.swipe-failed[hidden] {
-  display: none;
-}
-
 .swipe-undo {
   margin: 0.75rem 0 0;
   text-align: center;
@@ -470,7 +362,7 @@ main:has(.swipe) {
 .swipe-undo button {
   padding: 0.5rem 1rem;
   border: 0;
-  color: var(--accent);
+  color: var(--accent-text);
   background: none;
   font: inherit;
   text-decoration: underline;
@@ -495,13 +387,106 @@ main:has(.swipe) {
   margin-top: 0.5rem;
 }
 
-.swipe-share input {
-  flex: 1;
-  min-width: 0;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--field-line);
-  border-radius: 0.5rem;
-  color: inherit;
-  background: #fff;
-  font: inherit;
+/* ==================== results: Pages/Pick/Results (DP-25) ==================== */
+
+.share,
+.join {
+  max-width: 32rem;
+  margin-bottom: 1.5rem;
+}
+
+.share label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.share-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.share-row .button {
+  flex: none;
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border-radius: var(--radius-panel);
+  background: var(--layer-1);
+}
+
+.chosen img {
+  width: 15rem;
+  max-width: 100%;
+  height: 10rem;
+  border-radius: var(--radius-field);
+  object-fit: cover;
+}
+
+.chosen > div {
+  flex: 1 1 15rem;
+}
+
+.chosen h2,
+.likes h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.chosen p {
+  margin: 0.25rem 0 0.75rem;
+}
+
+.chosen-title {
+  font-size: 1.125rem;
+}
+
+.likes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 2rem 2.5rem;
+  align-items: start;
+}
+
+.likes section > p {
+  margin: 0.25rem 0 0.75rem;
+}
+
+.likes form {
+  margin-top: 0.5rem;
+}
+
+.likes .button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+}
+
+.everyone {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  color: var(--on-accent);
+  background: var(--accent);
+  font-weight: 600;
+}
+
+.none-alone {
+  display: none;
+}
+
+/* The "Only one person liked" toggle */
+body:has(#only-one:checked) .likes li:not(.one-liker) {
+  display: none;
+}
+
+body:has(#only-one:checked) .none-alone {
+  display: block;
 }

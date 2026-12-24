@@ -1,198 +1,910 @@
-/* The site's own stylesheet. The account pages also load Bootstrap, before this file, for the ones that come from
-   Identity's package. The last section here gives those the site's look. */
+/* The site's own stylesheet: tokens, base, shared components, the shell and the pages without a file of their own.
+   docs/design/night-mode-app/IMPLEMENTATION.md says what each class is for. The pick pages add pick.css. The account
+   pages load Bootstrap before this file and account.css after it. */
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+/* ---------- Tokens. Colours: light first, dark second. ---------- */
 
 :root {
-  --text: #2b2622;
-  --muted: #6b625a;
-  --line: #e8e0d6;
-  --background: #fffdf9;
-  --surface: #f5efe6;
-  --field-line: #94897d;
-  --error: #a3161b;
-  --accent: #b23c17;
-  --accent-dark: #8f2f11;
+  color-scheme: light dark;
+
+  --bg: light-dark(#e6e8eb, #0b0c0e); /* the page; also in _Layout.cshtml as theme-color */
+  --layer-1: light-dark(#f2f3f5, #15171a); /* panels, rows, tiles */
+  --layer-2: light-dark(#ffffff, #1f2226); /* fields, chips, the swipe card */
+  --press: light-dark(#d9dce0, #2c3035); /* hover, current tab, track of a bar */
+  --ink: light-dark(#0e1012, #f6f7f8);
+  --muted: light-dark(#4f565e, #a7aeb6);
+  --line: light-dark(rgb(14 16 18 / 10%), rgb(255 255 255 / 10%)); /* decoration only */
+  --field-line: light-dark(#7a828b, #7b838c); /* the edge of anything you can fill in or press */
+  --accent: light-dark(#1fdd66, #3df07c); /* fills only, never text in light mode */
+  --accent-press: light-dark(#14c457, #7cf7a6);
+  --on-accent: #06210f;
+  --accent-text: light-dark(#08692d, #3df07c); /* links, badges, progress, focus ring */
+  --no: light-dark(#c4261a, #ff7a6b); /* also errors */
+  --no-press: light-dark(#a31d13, #ff9d92);
+  --on-no: light-dark(#ffffff, #2a0502);
+  --glass: light-dark(rgb(255 255 255 / 80%), rgb(21 23 26 / 80%));
+
+  /* light-dark() takes colours only, so in a shadow it wraps each colour. */
+  --lift: 0 1px 2px light-dark(rgb(14 16 18 / 8%), transparent), inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 6%));
+  --float: 0 14px 36px light-dark(rgb(14 16 18 / 16%), rgb(0 0 0 / 60%));
+
+  /* Masks for photos, which fade into the layer under them. */
+  --fade-up: linear-gradient(to top, transparent 4%, #000 46%);
+  --fade-left: linear-gradient(to right, transparent, #000 48%);
+
+  --font: "Schibsted Grotesk", system-ui, sans-serif;
+  --text-landing: clamp(3.25rem, 15vw, 6.5rem);
+  --text-h1: clamp(2.25rem, 6vw, 3.25rem);
+  --text-card: 1.875rem;
+  --text-h2: 1.375rem;
+  --text-lead: 1.0625rem;
+  --text-small: 0.875rem; /* the smallest */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-field: 14px;
+  --radius-row: 20px;
+  --radius-panel: 24px;
+  --radius-card: 32px;
+  --radius-pill: 999px;
+
+  --time-press: 120ms;
+  --time-switch: 150ms;
+  --time-toast: 200ms;
+  --time-back: 250ms; /* a card let go too early, the progress bar */
+  --time-out: 300ms; /* a swiped card */
+  --ease-back: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+
+  --header: 60px; /* the height of the bar at the top */
+  --tabs: 64px;
+  /* The room the bar at the bottom takes, 0 where there is none. For whatever else sticks to the bottom. */
+  --bottom-bar: calc(var(--tabs) + 10px + env(safe-area-inset-bottom, 0px));
 }
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root.no-tabs {
+  --bottom-bar: 0px;
+}
+
+@media (min-width: 56rem) {
+  :root {
+    --text-lead: 1.1875rem;
+    --header: 68px;
+    --bottom-bar: 0px;
+  }
+}
+
+/* Browsers from before mid-2024 have no light-dark(). They get the light colours, and no button to change that. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --bg: #e6e8eb;
+    --layer-1: #f2f3f5;
+    --layer-2: #ffffff;
+    --press: #d9dce0;
+    --ink: #0e1012;
+    --muted: #4f565e;
+    --line: rgb(14 16 18 / 10%);
+    --field-line: #7a828b;
+    --accent: #1fdd66;
+    --accent-press: #14c457;
+    --accent-text: #08692d;
+    --no: #c4261a;
+    --no-press: #a31d13;
+    --on-no: #ffffff;
+    --glass: rgb(255 255 255 / 80%);
+    --lift: 0 1px 2px rgb(14 16 18 / 8%);
+    --float: 0 14px 36px rgb(14 16 18 / 16%);
+  }
+
+  .theme-toggle {
+    display: none !important;
+  }
+}
+
+/* ---------- Base ---------- */
 
 * {
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+html {
+  /* Keeps what has focus clear of the fixed bars. */
+  scroll-padding: calc(var(--header) + 16px) 0 calc(var(--bottom-bar) + 16px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
-  color: var(--text);
-  background: var(--background);
-  font: 1rem/1.5 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font: 1rem/1.5 var(--font);
+  overflow-x: clip;
 }
 
-a {
-  color: var(--accent);
-}
-
-a:hover {
-  color: var(--accent-dark);
-}
-
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-3);
+  overflow-wrap: anywhere;
 }
 
 h1 {
-  margin: 0 0 1rem;
-  font-size: 2rem;
-  font-weight: 700;
+  font-size: var(--text-h1);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+h2,
+h3 {
+  font-size: var(--text-h2);
+  font-weight: 750;
   line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 var(--space-4);
+}
+
+a {
+  color: var(--accent-text);
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+small {
+  font-size: var(--text-small);
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 3px;
 }
 
 .wrap {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 0 1rem;
+  width: 100%;
+  max-width: calc(72rem + 32px);
+  margin-inline: auto;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
 }
 
 main.wrap {
-  padding-block: 2rem;
+  padding-block: 28px 40px;
+}
+
+@media (min-width: 56rem) {
+  main.wrap {
+    padding-block: var(--space-12) var(--space-16);
+  }
+}
+
+.lead {
+  max-width: 38rem;
+  font-size: var(--text-lead);
 }
 
 .muted {
   color: var(--muted);
 }
 
+.small {
+  font-size: var(--text-small);
+}
+
+.icon {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon.filled {
+  fill: currentcolor;
+}
+
+/* ---------- Buttons ---------- */
+
 .button {
-  display: inline-block;
-  padding: 0.6rem 1.2rem;
-  border: 0;
-  border-radius: 0.5rem;
-  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  border: 1px solid transparent; /* seen in Windows' high contrast mode */
+  border-radius: var(--radius-pill);
+  color: var(--on-accent);
   background: var(--accent);
-  font: inherit;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
-  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--time-press), transform var(--time-press);
 }
 
 .button:hover {
-  color: #fff;
-  background: var(--accent-dark);
+  background: var(--accent-press);
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .button.secondary {
-  border: 1px solid var(--field-line);
-  color: var(--text);
-  background: #fff;
+  border-color: var(--field-line);
+  color: var(--ink);
+  background: var(--layer-2);
 }
 
-.button.secondary:hover {
-  background: var(--surface);
-}
-
-/* Header and footer. The account links come from _LoginPartial, so they are styled by element. */
-
-.site-header {
-  border-bottom: 1px solid var(--line);
-}
-
-.site-header nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1.25rem;
-  padding-block: 0.75rem;
-}
-
-.site-header a,
-.site-header button {
-  padding: 0.25rem 0;
-  border: 0;
-  color: var(--text);
+.button.ghost {
+  color: var(--ink);
   background: none;
-  font: inherit;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  cursor: pointer;
 }
 
-.site-header a:hover,
-.site-header button:hover {
-  text-decoration: underline;
+.button.secondary:hover,
+.button.ghost:hover {
+  background: var(--press);
 }
 
-.site-header .brand {
-  color: var(--accent);
-  font-size: 1.25rem;
-  font-weight: 700;
+.button.danger {
+  color: var(--on-no);
+  background: var(--no);
 }
 
-.site-header .account {
-  margin-left: auto;
+.button.danger:hover {
+  background: var(--no-press);
 }
 
-.site-header ul {
+.button.compact {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-size: 0.9375rem;
+}
+
+.icon-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: var(--ink);
+  background: none;
+  touch-action: manipulation;
+  transition: background var(--time-press);
+}
+
+.icon-button:hover {
+  background: var(--press);
+}
+
+/* ---------- Forms ---------- */
+
+.input,
+.field input,
+.search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-field);
+  color: var(--ink);
+  background: var(--layer-2);
+}
+
+/* The browser's own colour for a field it filled in is a light patch at night. */
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: inset 0 0 0 100px var(--layer-2);
+}
+
+.input-validation-error,
+[aria-invalid="true"] {
+  border-color: var(--no) !important;
+  box-shadow: inset 0 0 0 1px var(--no);
+}
+
+.field {
+  margin-bottom: var(--space-4);
+}
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+
+.field small,
+.field .error {
+  display: block;
+  margin-top: 6px;
+}
+
+.field .error:empty {
+  display: none;
+}
+
+.checkbox-field {
   display: flex;
-  flex-flow: row wrap;
+  gap: 10px;
   align-items: center;
-  gap: 0.25rem 1.25rem;
+  min-height: 44px;
+  margin-bottom: var(--space-4);
+}
+
+.checkbox-field input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent-text);
+}
+
+.error {
+  color: var(--no);
+}
+
+.error ul {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Panels, tiles, rows, badges ---------- */
+
+.panel {
+  padding: 18px;
+  border-radius: var(--radius-panel);
+  background: var(--layer-1);
+  box-shadow: var(--lift);
+}
+
+.tiles,
+.rows {
+  display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* On a phone the account links wrap to a line of their own, where the dot only takes room. */
-@media (max-width: 40rem) {
-  .site-header .separator {
-    display: none;
-  }
+.tiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 14px;
 }
 
-.site-footer {
-  padding-block: 1.5rem;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.875rem;
+.tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--layer-1);
+  box-shadow: var(--lift);
 }
 
-/* Landing page */
+.tile .picture {
+  height: 200px;
+}
 
-.hero {
-  max-width: 36rem;
-  margin: 0 auto;
-  padding: 3rem 0;
+.tile img.picture {
+  -webkit-mask: var(--fade-up);
+  mask: var(--fade-up);
+}
+
+.tile-text {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.tile .no-picture + .tile-text {
+  padding-top: var(--space-3);
+}
+
+.tile a {
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 750;
+  line-height: 1.2;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* The whole tile is the link. */
+.tile a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.tile:has(a:focus-visible) {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+.tile a:focus-visible {
+  outline: 0;
+}
+
+.tile a:hover,
+.rows a:hover {
+  text-decoration: underline;
+}
+
+.tile p {
+  margin: var(--space-1) 0 0;
+}
+
+.rows {
+  gap: var(--space-2);
+}
+
+.rows > li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: var(--space-2);
+  border-radius: var(--radius-row);
+  background: var(--layer-1);
+  box-shadow: var(--lift);
+}
+
+.rows .picture {
+  height: 104px;
+  border-radius: var(--radius-field);
+}
+
+.rows a:not(.button) {
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.rows p {
+  margin: var(--space-1) 0 0;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  background: var(--press);
+}
+
+/* In place of a picture: a plate. */
+.no-picture,
+span.thumbnail {
+  display: grid;
+  place-items: center;
+  background: var(--press);
+}
+
+.no-picture::before,
+span.thumbnail::before {
+  content: "";
+  width: min(56%, 88px);
+  aspect-ratio: 1;
+  background: var(--muted);
+  opacity: 0.55;
+  --plate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='24' cy='24' r='12'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3Cpath d='M3 10v7a3 3 0 0 0 6 0v-7M6 10v28M45 38V10c-4 2-5 8-5 14h5'/%3E%3C/svg%3E") 50% / contain no-repeat;
+  -webkit-mask: var(--plate);
+  mask: var(--plate);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.badge .icon {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.empty {
+  padding: var(--space-8) var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--layer-1);
+  box-shadow: var(--lift);
   text-align: center;
 }
 
-.hero h1 {
-  font-size: clamp(2.25rem, 8vw, 3.25rem);
+/* One at a time. It shows while it has words in it. */
+.toast {
+  position: fixed;
+  z-index: 9;
+  bottom: calc(var(--bottom-bar) + 18px);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-row);
+  color: var(--bg);
+  background: var(--ink);
+  box-shadow: var(--float);
+  font-weight: 650;
+  translate: -50% 0;
+  transition: opacity var(--time-toast), transform var(--time-toast);
 }
 
-.hero p {
-  margin: 0 0 1.5rem;
-  font-size: 1.125rem;
+.toast:empty {
+  padding: 0;
+  opacity: 0;
+  transform: translateY(8px);
 }
 
-/* Recipe list */
+/* ---------- The shell: header, bottom bar, footer ---------- */
+
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+
+.site-header {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--header);
+}
+
+.site-header a,
+.site-header form button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  background: none;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-header a:hover,
+.site-header form button:hover {
+  text-decoration: underline;
+}
+
+.site-header .brand {
+  margin-right: auto;
+  padding-left: 0;
+  font-size: 1.1875rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+.site-header .page-link {
+  display: none;
+}
+
+/* Without script there is nothing to press: the script in the head sets data-bs-theme. */
+:root:not([data-bs-theme]) .theme-toggle,
+:root[data-bs-theme="dark"] .theme-toggle .moon,
+:root[data-bs-theme="light"] .theme-toggle .sun {
+  display: none;
+}
+
+/* From _LoginPartial. A long name is cut, so that the header stays on one line. */
+.account-links {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-links .hello {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 18rem;
+}
+
+.account-links .hello a {
+  display: block;
+  overflow: hidden;
+  padding-inline: var(--space-1);
+  line-height: 44px;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 22.5rem) {
+  .site-header .brand {
+    font-size: 1rem;
+  }
+
+  .site-header a,
+  .site-header form button {
+    padding-inline: 6px;
+  }
+}
+
+.tab-bar {
+  position: fixed;
+  z-index: 6;
+  inset: auto 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 6px;
+  height: var(--tabs);
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: var(--float);
+}
+
+.tab-bar a {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border-radius: 22px;
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 650;
+  line-height: 1.15;
+  text-decoration: none;
+}
+
+.tab-bar [aria-current] {
+  background: var(--press);
+}
+
+.tab-bar [aria-current] .icon {
+  color: var(--accent-text);
+}
+
+/* On Android the keyboard lifts a fixed bar up over the field being filled in. */
+body:has(
+    :is(textarea, input:not([type="radio"], [type="checkbox"], [type="button"], [type="submit"], [readonly])):focus
+  )
+  .tab-bar {
+  display: none;
+}
+
+.site-footer {
+  padding-block: var(--space-6) calc(var(--bottom-bar) + var(--space-6));
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+@media (min-width: 56rem) {
+  .tab-bar {
+    display: none;
+  }
+
+  .site-header .page-link {
+    display: inline-flex;
+    padding: 0 14px;
+  }
+
+  .site-header .page-link:hover,
+  .site-header .page-link[aria-current] {
+    background: var(--press);
+    text-decoration: none;
+  }
+
+  .site-header .brand {
+    margin-right: var(--space-5);
+    font-size: 1.375rem;
+  }
+
+  .site-header .theme-toggle {
+    margin-left: auto;
+  }
+}
+
+/* ---------- Landing ---------- */
+
+/* Only the photo in use is downloaded. */
+:root {
+  --landing-photo: url("../img/landing-light.webp");
+}
+
+@supports (color: light-dark(#000, #fff)) {
+  :root[data-theme="dark"] {
+    --landing-photo: url("../img/landing-dark.webp");
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --landing-photo: url("../img/landing-dark.webp");
+    }
+  }
+}
+
+.landing {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin-top: calc(-1px - var(--header)); /* the photo runs on behind the header */
+  padding-bottom: calc(var(--bottom-bar) + var(--space-6));
+}
+
+.landing::before {
+  content: "";
+  flex: 1;
+  z-index: -1;
+  min-height: 280px;
+  margin-bottom: -20px;
+  background: var(--landing-photo) 50% 50% / cover;
+  -webkit-mask: var(--fade-up);
+  mask: var(--fade-up);
+}
+
+.landing h1 {
+  margin-bottom: 18px;
+  font-size: var(--text-landing);
+  font-weight: 850;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.landing .lead {
+  max-width: 34rem;
+  margin-bottom: 22px;
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  align-items: center;
+}
+
+@media (min-width: 56rem) {
+  .landing {
+    justify-content: center;
+    padding-block: 100px 40px;
+  }
+
+  .landing::before {
+    position: absolute;
+    inset: 0 0 0 38%;
+    margin: 0;
+    -webkit-mask: var(--fade-left);
+    mask: var(--fade-left);
+  }
+
+  .landing-text {
+    max-width: 33rem;
+  }
+}
+
+/* ---------- Forms with a page to themselves: sign up, log in, join a pick ---------- */
+
+.form-page {
+  max-width: 26rem;
+}
+
+.form-page form {
+  margin-block: var(--space-6);
+}
+
+.form-page form:has(.field) {
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--layer-1);
+  box-shadow: var(--lift);
+}
+
+.form-page form .button {
+  width: 100%;
+}
+
+.form-page .button + .button {
+  margin-top: var(--space-2);
+}
+
+.or {
+  text-align: center;
+}
+
+/* ---------- Recipes (DP-22) ---------- */
 
 .search {
   display: flex;
-  gap: 0.5rem;
-  max-width: 32rem;
+  gap: var(--space-2);
+  max-width: 34rem;
+  margin: 18px 0 14px;
 }
 
-.search input {
-  flex: 1;
-  min-width: 0;
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--space-6);
 }
 
-.search input,
-.field input {
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--field-line);
-  border-radius: 0.5rem;
-  color: inherit;
-  background: #fff;
-  font: inherit;
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
+
+/* ---------- The old list, on the recipe page and the results. Goes when both use .tiles or .rows. ---------- */
 
 .recipes {
+  display: grid;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -200,190 +912,46 @@ main.wrap {
 
 .recipes li {
   display: flex;
-  gap: 1rem;
+  gap: 14px;
   align-items: center;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--line);
+  padding: var(--space-2);
+  border-radius: var(--radius-row);
+  background: var(--layer-1);
+  box-shadow: var(--lift);
+}
+
+.recipes li > div {
+  min-width: 0;
 }
 
 .recipes a {
-  font-weight: 600;
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .recipes p {
-  margin: 0.25rem 0 0;
-  font-size: 0.875rem;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-small);
 }
 
 .thumbnail {
   flex: none;
   width: 7.5rem;
   height: 5rem;
-  border-radius: 0.5rem;
-  background: var(--surface);
+  border-radius: var(--radius-field);
+  background: var(--press);
   object-fit: cover;
 }
 
-.empty {
-  padding: 2rem 1rem;
-  border-radius: 0.5rem;
-  background: var(--surface);
-  text-align: center;
-}
+/* ---------- Last, so that it wins ---------- */
 
-.pager {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  justify-content: center;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--line);
-}
-
-/* Sign up and log in */
-
-.form-page {
-  max-width: 24rem;
-  margin: 0 auto;
-}
-
-.form-page form {
-  margin-bottom: 1.5rem;
-}
-
-.form-page .button {
-  width: 100%;
-}
-
-.form-page .button + .button {
-  margin-top: 0.5rem;
-}
-
-.field {
-  margin-bottom: 1rem;
-}
-
-.field label,
-.field input,
-.field small,
-.field .error {
-  display: block;
-  width: 100%;
-}
-
-.field label {
-  margin-bottom: 0.25rem;
-}
-
-.field small {
-  margin-top: 0.25rem;
-}
-
-.checkbox-field {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
-.checkbox-field input {
-  width: 1.1rem;
-  height: 1.1rem;
-  accent-color: var(--accent);
-}
-
-.error {
-  color: var(--error);
-}
-
-.error ul {
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-}
-
-.or {
-  text-align: center;
-}
-
-/* Your account. The menu is ours; the page beside it comes from Identity's package and uses Bootstrap's classes. */
-
-.account-page {
-  display: grid;
-  gap: 1.5rem 2.5rem;
-}
-
-@media (min-width: 48rem) {
-  .account-page {
-    grid-template-columns: 12rem minmax(0, 1fr);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
-}
-
-.account-menu a {
-  display: block;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.account-menu a:hover {
-  text-decoration: underline;
-}
-
-.account-menu [aria-current] {
-  background: var(--surface);
-  font-weight: 600;
-}
-
-.account-page h3 {
-  margin: 0 0 1rem;
-  font-size: 1.375rem;
-  font-weight: 700;
-}
-
-.account-page h4 {
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-.account-page form {
-  margin-bottom: 1rem;
-}
-
-.btn {
-  --bs-btn-padding-x: 1.2rem;
-  --bs-btn-padding-y: 0.6rem;
-  --bs-btn-font-size: 1rem;
-  --bs-btn-font-weight: 600;
-  --bs-btn-border-radius: 0.5rem;
-  --bs-btn-border-width: 0;
-}
-
-.btn-primary {
-  --bs-btn-bg: var(--accent);
-  --bs-btn-hover-bg: var(--accent-dark);
-  --bs-btn-active-bg: var(--accent-dark);
-}
-
-.btn-danger {
-  --bs-btn-bg: var(--error);
-  --bs-btn-hover-bg: #7d1014;
-  --bs-btn-active-bg: #7d1014;
-}
-
-.form-control {
-  border-color: var(--field-line);
-  border-radius: 0.5rem;
-}
-
-.form-control:focus {
-  border-color: var(--accent);
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-
-.text-danger {
-  color: var(--error) !important;
 }
