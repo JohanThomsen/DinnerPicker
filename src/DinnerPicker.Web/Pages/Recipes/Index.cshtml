@@ -44,6 +44,7 @@ else
                             <text>· @minutes min</text>
                         }
                     </p>
+                    <partial name="_SwipeStats" model="Model.SwipeStats.GetValueOrDefault(recipe.Id)" />
                 </div>
             </li>
         }

@@ -14,6 +14,10 @@ public class ResultsModel(PickSessionService sessions) : PageModel
 
     public ResultsState State { get; private set; } = null!;
 
+    /// <summary>By recipe id, how the liked recipes did in all sessions together.</summary>
+    public IReadOnlyDictionary<long, RecipeSwipeStats> SwipeStats { get; private set; } =
+        new Dictionary<long, RecipeSwipeStats>();
+
     /// <summary>The final selection, null until it is made.</summary>
     public PickCard? Chosen { get; private set; }
 
@@ -33,6 +37,12 @@ public class ResultsModel(PickSessionService sessions) : PageModel
         Results = results;
         State = ResultsState.From(results);
         Me = await sessions.FindPersonAsync(code, PickIdentity.Current(HttpContext), cancellationToken);
+        if (Me is not null)
+        {
+            SwipeStats = await sessions.SwipeStatsAsync(
+                results.People.SelectMany(person => person.Liked).Select(card => card.RecipeId), cancellationToken);
+        }
+
         if (results.ChosenRecipeId is { } chosenId)
         {
             // The one who liked it may have changed their mind since, and then it is only among all the cards.

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using DinnerPicker.Data;
 using DinnerPicker.Data.Entities;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -44,6 +45,31 @@ public sealed class RecipesPageTests(DatabaseFixture database) : IDisposable
         Assert.Contains("35 min", page);
         Assert.Contains($"href=\"{recipe.Url}\"", page);
         Assert.Contains("src=\"https://example.com/gryde.jpg\"", page);
+    }
+
+    [Fact]
+    public async Task List_says_how_a_recipe_does_only_once_it_was_swiped()
+    {
+        var popular = NewRecipe("Græsk gryde");
+        var once = NewRecipe("Suppe");
+        await SeedAsync(popular, once, NewRecipe("Aldrig vist"));
+        Assert.DoesNotContain("Liked", await GetAsync("/recipes"));
+
+        await using (var scope = _site.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<DinnerPickerDbContext>();
+            db.SwipeEvents.AddRange(
+                NewSwipe(popular, true), NewSwipe(popular, false), NewSwipe(popular, true), NewSwipe(once, false));
+            await db.SaveChangesAsync();
+        }
+
+        var page = await GetAsync("/recipes");
+        Assert.Equal(2, Regex.Count(page, "Liked"));
+        Assert.Matches("(?s)Græsk gryde</a>((?!<li>).)*Liked 2 of 3 swipes overall<", page);
+        Assert.Matches("(?s)Suppe</a>((?!<li>).)*Liked 0 of 1 swipe overall<", page);
+
+        static SwipeEvent NewSwipe(Recipe recipe, bool liked) =>
+            new() { RecipeId = recipe.Id, Liked = liked, SwipedAt = DateTimeOffset.UtcNow };
     }
 
     [Theory]

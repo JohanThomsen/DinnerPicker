@@ -106,6 +106,7 @@ else
                                 {
                                     <p class="muted">@minutes min</p>
                                 }
+                                <partial name="_SwipeStats" model="Model.SwipeStats.GetValueOrDefault(card.RecipeId)" />
                                 @if (Model.State.EveryoneLiked.Contains(card.RecipeId))
                                 {
                                     <p><span class="everyone">Everyone liked this</span></p>

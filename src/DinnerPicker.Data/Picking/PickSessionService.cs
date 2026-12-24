@@ -112,7 +112,10 @@ public class PickSessionService(DinnerPickerDbContext db)
         return await FindPersonAsync(code, picker, cancellationToken);
     }
 
-    /// <summary>Saves what a participant thinks of a recipe, replacing what they said before.</summary>
+    /// <summary>
+    /// Saves what a participant thinks of a recipe, replacing what they said before. Every call is also kept in
+    /// swipe_events.
+    /// </summary>
     public async Task<PickOutcome> SwipeAsync(
         string code, PickerKey picker, long recipeId, bool liked, CancellationToken cancellationToken = default)
     {
@@ -134,14 +137,34 @@ public class PickSessionService(DinnerPickerDbContext db)
             return PickOutcome.NoSuchRecipe;
         }
 
+        // One statement, so that the answer and its place in the history are saved together or not at all.
         await db.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO pick_swipes (participant_id, recipe_id, liked, swiped_at)
-            VALUES ({participantId}, {recipeId}, {liked}, now())
-            ON CONFLICT (participant_id, recipe_id) DO UPDATE SET liked = excluded.liked, swiped_at = excluded.swiped_at
+            WITH answer AS (
+                INSERT INTO pick_swipes (participant_id, recipe_id, liked, swiped_at)
+                VALUES ({participantId}, {recipeId}, {liked}, now())
+                ON CONFLICT (participant_id, recipe_id) DO UPDATE SET liked = excluded.liked, swiped_at = excluded.swiped_at
+                RETURNING participant_id, recipe_id, liked, swiped_at
+            )
+            INSERT INTO swipe_events (recipe_id, session_id, participant_id, liked, swiped_at)
+            SELECT recipe_id, {session.Id}, participant_id, liked, swiped_at FROM answer
             """,
             cancellationToken);
         return PickOutcome.Done;
+    }
+
+    /// <summary>
+    /// How these recipes did in all sessions together, by recipe id. One that was never swiped is not in it.
+    /// </summary>
+    public Task<Dictionary<long, RecipeSwipeStats>> SwipeStatsAsync(
+        IEnumerable<long> recipeIds, CancellationToken cancellationToken = default)
+    {
+        // By id and not as a join: then PostgreSQL only counts the swipes of these recipes.
+        var ids = recipeIds.Distinct().ToArray();
+        return db.RecipeSwipeStats
+            .AsNoTracking()
+            .Where(s => ids.Contains(s.RecipeId))
+            .ToDictionaryAsync(s => s.RecipeId, cancellationToken);
     }
 
     /// <summary>What each participant liked, or null when there is no such session.</summary>

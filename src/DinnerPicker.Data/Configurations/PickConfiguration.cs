@@ -9,7 +9,9 @@ internal class PickConfiguration :
     IEntityTypeConfiguration<PickSession>,
     IEntityTypeConfiguration<PickSessionRecipe>,
     IEntityTypeConfiguration<PickParticipant>,
-    IEntityTypeConfiguration<PickSwipe>
+    IEntityTypeConfiguration<PickSwipe>,
+    IEntityTypeConfiguration<SwipeEvent>,
+    IEntityTypeConfiguration<RecipeSwipeStats>
 {
     public void Configure(EntityTypeBuilder<PickSession> builder)
     {
@@ -52,5 +54,22 @@ internal class PickConfiguration :
         builder.HasKey(s => new { s.ParticipantId, s.RecipeId });
         builder.HasOne(s => s.Participant).WithMany(p => p.Swipes).HasForeignKey(s => s.ParticipantId);
         builder.HasOne(s => s.Recipe).WithMany().HasForeignKey(s => s.RecipeId).OnDelete(DeleteBehavior.Restrict);
+    }
+
+    public void Configure(EntityTypeBuilder<SwipeEvent> builder)
+    {
+        builder.ToTable("swipe_events");
+        builder.HasOne(e => e.Recipe).WithMany().HasForeignKey(e => e.RecipeId).OnDelete(DeleteBehavior.Restrict);
+        // The history outlives the session and the people in it.
+        builder.HasOne(e => e.Session).WithMany().HasForeignKey(e => e.SessionId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne(e => e.Participant).WithMany().HasForeignKey(e => e.ParticipantId)
+            .OnDelete(DeleteBehavior.SetNull);
+    }
+
+    public void Configure(EntityTypeBuilder<RecipeSwipeStats> builder)
+    {
+        // Created by hand in the AddSwipeEvents migration.
+        builder.ToView("recipe_swipe_stats");
+        builder.HasKey(s => s.RecipeId);
     }
 }

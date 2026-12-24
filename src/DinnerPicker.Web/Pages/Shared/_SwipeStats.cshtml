@@ -1,0 +1,5 @@
+@model DinnerPicker.Data.Entities.RecipeSwipeStats?
+@if (Model is not null)
+{
+    <p class="muted">Liked @Model.Likes of @Model.TimesSwiped @(Model.TimesSwiped == 1 ? "swipe" : "swipes") overall</p>
+}

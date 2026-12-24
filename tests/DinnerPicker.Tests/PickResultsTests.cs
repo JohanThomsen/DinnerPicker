@@ -74,6 +74,22 @@ public sealed partial class PickResultsTests(DatabaseFixture database) : IDispos
     }
 
     [Fact]
+    public async Task Page_says_how_a_recipe_does_in_all_sessions()
+    {
+        var (code, recipes) = await StartAsync();
+        var other = await SessionsAsync(sessions =>
+            sessions.CreateAsync(new PickFilter([], []), 25, PickerKey.Guest(Stranger), "Carl"));
+        await SwipeAsync(other!, Stranger, (recipes[0], false), (recipes[0], true), (recipes[1], true));
+        await SwipeAsync(code, Anna, (recipes[0], true));
+
+        var page = await Browser(Anna).GetStringAsync($"/pick/{code}/results");
+
+        // Anna's only like. The other session's recipes are not on her page.
+        Assert.Single(Regex.Matches(page, "Liked "));
+        Assert.Contains("Liked 2 of 3 swipes overall<", page);
+    }
+
+    [Fact]
     public async Task Json_says_where_the_session_stands()
     {
         var (code, recipes) = await StartAsync();

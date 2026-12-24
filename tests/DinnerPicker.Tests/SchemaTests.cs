@@ -22,6 +22,35 @@ public class SchemaTests(DatabaseFixture database)
     }
 
     [Fact]
+    public async Task Swipes_from_before_the_history_are_copied_into_it()
+    {
+        var options = new DbContextOptionsBuilder<DinnerPickerDbContext>();
+        options.UseDinnerPickerDatabase(new NpgsqlConnectionStringBuilder(database.ConnectionString)
+        {
+            Database = $"schema_{Guid.NewGuid():N}",
+        }.ConnectionString);
+        await using var db = new DinnerPickerDbContext(options.Options);
+        await db.Database.MigrateAsync("AddPickSessions");
+        // Not through the entities, which also have the columns that later migrations add.
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            INSERT INTO recipes (id, source, source_id, slug, url, title, intro, categories, keywords, cuisine, lang, kind, ingredients_text, search_text)
+            VALUES (1, 'test', '1', 'test', 'https://example.com/test', 'Test', '{{}}', '{{}}', '{{}}', '{{}}', 'da', 'dinner', '', '');
+            INSERT INTO pick_sessions (id, code, included_types, excluded_types) VALUES (2, 'abcdefgh', '{{}}', '{{}}');
+            INSERT INTO pick_participants (id, session_id, display_name, guest_token, is_creator) VALUES (3, 2, 'Anna', 'anna', true);
+            INSERT INTO pick_swipes (participant_id, recipe_id, liked, swiped_at) VALUES (3, 1, true, '1970-01-01 00:00:00+00');
+            """);
+
+        await db.Database.MigrateAsync();
+
+        var copied = await db.SwipeEvents.AsNoTracking().SingleAsync();
+        Assert.Equal(
+            (1L, 2L, 3L, true, DateTimeOffset.UnixEpoch),
+            (copied.RecipeId, copied.SessionId, copied.ParticipantId, copied.Liked, copied.SwipedAt));
+        Assert.Equal(1, (await db.RecipeSwipeStats.SingleAsync()).TimesSwiped);
+    }
+
+    [Fact]
     public async Task Recipe_round_trips_and_is_found_by_an_inflected_word()
     {
         var recipe = NewRecipe();
