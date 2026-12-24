@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card game mockup</title>
+<script>
+  // Before the first paint, so that a remembered theme never flashes the other one.
+  try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&display=swap">
+<style>
+/* ---------- Tokens ---------- */
+:root {
+  color-scheme: light dark;
+
+  /* Ground */
+  --bg: light-dark(#fbf9ff, #140e38);
+  --table: light-dark(#cfc5ff, #221a63);
+  --card: light-dark(#ffffff, #2f267f);
+  --card-edge: light-dark(#9d8df0, #0c0726);
+
+  /* Words */
+  --ink: light-dark(#1e1548, #f5f2ff);
+  --muted: light-dark(#51477a, #c3baf0);
+  --error: light-dark(#a01a2b, #ffa59f);
+
+  /* Lines */
+  --line: light-dark(#ddd5fa, #41379a);
+  --field-line: light-dark(#7165a3, #988de0);
+
+  /* What you press */
+  --primary: light-dark(#4a32e6, #bdb0ff);
+  --primary-edge: light-dark(#2c1aa3, #7a69d9);
+  --on-primary: light-dark(#ffffff, #1e1548);
+
+  /* The pair. The same in both modes, always with dark ink on top. */
+  --yes: #b6f03a;
+  --yes-edge: #78ab17;
+  --on-yes: #1e1548;
+  --no: #ff6b61;
+  --no-edge: #c23a35;
+  --on-no: #1e1548;
+
+  /* Shape */
+  --r-card: 24px;
+  --r-photo: 16px;
+  --r-button: 18px;
+  --r-pill: 999px;
+  --lift: 0 6px 0 var(--card-edge);
+  --float: 0 6px 0 var(--card-edge), 0 22px 36px rgb(20 10 70 / 28%);
+
+  /* Motion */
+  --bounce: cubic-bezier(.34, 1.56, .64, 1);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; color: var(--ink); background: var(--bg); font: 400 1.0625rem/1.5 Gabarito, ui-rounded, "Nunito", system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ul { margin: 0; }
+h1 { font-size: clamp(2.25rem, 1.8rem + 2vw, 3rem); font-weight: 800; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+ul { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; object-fit: cover; background: var(--table); }
+a { color: var(--primary); font-weight: 600; text-underline-offset: .2em; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+svg { display: block; fill: currentcolor; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.muted { color: var(--muted); }
+.wrap { width: min(72rem, 100%); margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[hidden] { display: none !important; }
+
+/* ---------- Buttons ---------- */
+.button {
+  --face: var(--primary); --side: var(--primary-edge);
+  display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .5rem 1.6rem;
+  border: 0; border-radius: var(--r-button); color: var(--on-primary); background: var(--face);
+  box-shadow: 0 5px 0 var(--side); font-size: 1.125rem; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap;
+}
+.button:hover { filter: brightness(1.06); }
+.button:active, .round:active { transform: translateY(5px); box-shadow: 0 0 0 var(--side); }
+.button.secondary { --face: var(--card); --side: var(--field-line); color: var(--ink); border: 2px solid var(--field-line); }
+.button.small { min-height: 2.75rem; padding: .3rem 1.1rem; border-radius: 14px; font-size: 1rem; }
+
+/* ---------- Site header ---------- */
+.site-header { background: var(--bg); border-bottom: 2px solid var(--line); }
+.site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; padding-block: .6rem; }
+.site-header a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); text-decoration: none; }
+.site-header a:hover { text-decoration: underline; }
+.site-header .brand { gap: .6rem; font-size: 1.375rem; font-weight: 800; }
+.mark { position: relative; width: 1.9rem; height: 1.9rem; }
+.mark::before, .mark::after { content: ""; position: absolute; top: .2rem; width: 1.05rem; height: 1.5rem; border-radius: 5px; }
+.mark::before { left: .1rem; background: var(--no); transform: rotate(-14deg); }
+.mark::after { right: .1rem; background: var(--yes); box-shadow: 0 0 0 2px var(--bg); transform: rotate(10deg); }
+.account { display: flex; gap: 1.5rem; margin-left: auto; }
+.theme { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 2px solid var(--field-line); border-radius: 50%; background: var(--card); }
+.theme svg { width: 1.3rem; height: 1.3rem; }
+@media (max-width: 44rem) {
+  .site-header nav { column-gap: 1.1rem; }
+  .account { gap: 1.1rem; }
+  .site-header .brand { flex: 1; order: -3; }
+  .theme { order: -2; }
+  .site-header nav::before { content: ""; order: -1; flex-basis: 100%; }
+}
+
+/* ---------- Mockup only: names the page that starts below ---------- */
+.page-name { padding-block: .7rem; color: light-dark(#fff, #1e1548); background: light-dark(#1e1548, #f5f2ff); font-size: .9375rem; font-weight: 600; }
+.page-name span { opacity: .75; font-weight: 400; }
+
+/* ---------- Landing ---------- */
+.felt { background: var(--table); overflow-x: clip; }
+.landing { display: grid; gap: 2.5rem 3rem; align-items: center; padding-block: clamp(2.5rem, 6vw, 5.5rem); }
+.landing h1 { font-size: clamp(3.25rem, 2.2rem + 5vw, 5.75rem); font-weight: 900; line-height: .95; letter-spacing: -.02em; }
+.landing p { max-width: 32rem; margin: 1.25rem 0 1.75rem; font-size: 1.1875rem; }
+.landing .or-account { margin: 1.5rem 0 0; font-size: 1.0625rem; }
+.fan { display: grid; justify-items: center; padding-block: 1rem 1.5rem; }
+.fan .playing { grid-area: 1 / 1; width: clamp(10.5rem, 44vw, 16rem); transform: translateX(var(--x)) translateY(var(--y)) rotate(var(--t)); transform-origin: 50% 100%; }
+.fan .playing:nth-child(1) { --x: -52%; --y: 6%; --t: -13deg; }
+.fan .playing:nth-child(2) { --x: 52%; --y: 6%; --t: 13deg; }
+.fan .playing:nth-child(3) { --x: 0%; --y: -3%; --t: -2deg; }
+.playing { position: relative; padding: .6rem; border-radius: var(--r-card); background: var(--card); box-shadow: var(--float); }
+.playing img { width: 100%; aspect-ratio: 4 / 5; border-radius: var(--r-photo); }
+.playing b { display: block; padding: .6rem .4rem .3rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.2; }
+@media (min-width: 56rem) { .landing { grid-template-columns: 1fr 1.05fr; min-height: 40rem; } }
+
+/* A stamp: "Like" and "Pass" on a card. */
+.stamp { position: absolute; top: 1.4rem; padding: .15rem .9rem .2rem; border-radius: 14px; font-size: 1.625rem; font-weight: 900; line-height: 1.3; }
+.stamp.like { left: 1.4rem; color: var(--on-yes); background: var(--yes); transform: rotate(-9deg); }
+.stamp.pass { right: 1.4rem; color: var(--on-no); background: var(--no); transform: rotate(9deg); }
+.fan .stamp.pass { right: auto; left: 1.2rem; transform: rotate(-4deg); }
+.fan .stamp.like { left: auto; right: 1.2rem; transform: rotate(4deg); }
+
+/* ---------- Pick start ---------- */
+.page { padding-block: clamp(2rem, 4vw, 3.5rem); }
+.page > h1 + p { max-width: 42rem; margin-top: .9rem; font-size: 1.125rem; }
+.pick-start { display: grid; margin-top: 2rem; }
+.pick-start h2 + p { max-width: 42rem; margin: .4rem 0 1.25rem; }
+.food-types { display: flex; flex-wrap: wrap; gap: .75rem .6rem; }
+.food-type { position: relative; }
+.food-type input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.food-type label {
+  display: none; align-items: center; gap: .6rem; min-height: 3rem; padding: 0 .45rem 0 1.1rem; border-radius: var(--r-pill);
+  background: var(--card); box-shadow: inset 0 0 0 2px var(--field-line); font-size: 1.125rem; font-weight: 600; cursor: pointer; user-select: none;
+}
+.food-type .any:checked ~ label.any, .food-type .yes:checked ~ label.yes, .food-type .no:checked ~ label.no { display: flex; }
+.food-type span { width: 2.6rem; padding: .2rem 0; border-radius: var(--r-pill); color: var(--muted); font-size: .9375rem; text-align: center; } /* As wide in every state: the chips stay put. */
+.food-type label.yes { color: var(--on-yes); background: var(--yes); box-shadow: 0 4px 0 var(--yes-edge); }
+.food-type label.no { color: var(--on-no); background: var(--no); box-shadow: 0 4px 0 var(--no-edge); }
+.food-type label:not(.any) span { color: #fff; background: #1e1548; font-weight: 700; }
+.food-type input:focus-visible ~ label { outline: 3px solid var(--primary); outline-offset: 3px; }
+.start-panel { display: contents; }
+.field { max-width: 26rem; margin-block: 2rem; }
+.field label { display: block; margin-bottom: .4rem; font-weight: 700; }
+.input { width: 100%; min-height: 3.25rem; padding: .5rem 1rem; border: 2px solid var(--field-line); border-radius: var(--r-button); background: var(--card); font-size: 1.0625rem; }
+.field small { display: block; margin-top: .4rem; font-size: .9375rem; }
+.start-bar {
+  position: sticky; bottom: 0; z-index: 2; display: flex; gap: 1rem; align-items: center; justify-content: space-between;
+  margin-inline: calc(-1 * clamp(1rem, 4vw, 2rem)); padding: .9rem clamp(1rem, 4vw, 2rem) 1.2rem; border-top: 2px solid var(--line); background: var(--bg);
+}
+.count { line-height: 1.15; }
+.count b { display: block; font-size: 2rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.error { color: var(--error); font-size: .9375rem; font-weight: 600; }
+@media (min-width: 60rem) {
+  .pick-start { grid-template-columns: minmax(0, 1fr) 21rem; gap: 3.5rem; align-items: start; }
+  .start-panel { display: block; padding: 1.75rem; border-radius: var(--r-card); background: var(--table); }
+  .start-panel .field { margin: 0 0 1.5rem; }
+  .start-bar { position: static; display: block; margin: 0; padding: 0; border: 0; background: none; }
+  .count b { font-size: 3.5rem; }
+  .start-bar .button { width: 100%; margin-top: 1.25rem; }
+}
+
+/* ---------- Swipe ---------- */
+.swipe { display: grid; grid-template: "head head" auto "deck deck" auto "no yes" auto "undo undo" auto / 1fr 1fr; justify-items: center; gap: 0 2rem; padding-block: 1.5rem 2rem; overflow-x: clip; }
+.swipe-head { grid-area: head; width: min(100%, 24rem); margin-bottom: 1.5rem; }
+.swipe-head div:first-child { display: flex; align-items: baseline; justify-content: space-between; }
+.swipe-head h1 { font-size: 1.75rem; }
+.swipe-head p { font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bar { height: .875rem; margin-top: .5rem; border-radius: var(--r-pill); background: var(--card); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width .3s var(--bounce); }
+.deck { grid-area: deck; position: relative; width: min(100%, 24rem); }
+/* The backs of the cards still to come. */
+.back { position: absolute; inset: 0; border: .6rem solid var(--card); border-radius: var(--r-card); box-shadow: var(--lift); transition: transform .3s var(--bounce); }
+.back.b2 { background: var(--no); transform: rotate(-5deg) translate(-6px, 4px); }
+.back.b1 { background: var(--yes); transform: rotate(4deg) translate(6px, 2px); }
+.swipe-card { --like: 0; --pass: 0; position: relative; padding: .6rem; border-radius: var(--r-card); background: var(--card); box-shadow: var(--float); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.swipe-card.dragging { cursor: grabbing; }
+.swipe-card.leaving { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.swipe-card:not(.dragging, .leaving) { transition: transform .35s var(--bounce); }
+.swipe-card > img { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--r-photo); pointer-events: none; }
+.swipe-card .stamp { font-size: 2.25rem; }
+.swipe-card .like { opacity: var(--like); }
+.swipe-card .pass { opacity: var(--pass); }
+.swipe-text { min-height: 9.75rem; padding: 1rem .6rem .4rem; }
+.swipe-text p { margin-top: .35rem; line-height: 1.4; }
+.round {
+  display: grid; place-items: center; width: 5rem; height: 5rem; margin-top: 1.75rem; padding: 0; border: 0; border-radius: 50%;
+  color: #1e1548; background: var(--face); box-shadow: 0 6px 0 var(--side);
+}
+.round svg { width: 2.25rem; height: 2.25rem; }
+.round.pass { --face: var(--no); --side: var(--no-edge); grid-area: no; justify-self: end; }
+.round.like { --face: var(--yes); --side: var(--yes-edge); grid-area: yes; justify-self: start; }
+.swipe-undo { grid-area: undo; min-height: 2.75rem; margin-top: 1rem; }
+.link { min-height: 2.75rem; padding: 0 1rem; border: 0; color: var(--ink); background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.swipe-done { grid-area: deck; width: min(100%, 26rem); padding: 2.25rem 1.5rem 1.75rem; border-radius: var(--r-card); background: var(--card); box-shadow: var(--float); text-align: center; }
+.swipe-done h2 { font-size: 3rem; font-weight: 900; line-height: 1; outline: 0; }
+.swipe-done p { margin: .75rem 0 1.5rem; }
+.swipe-done label { display: block; margin: 2rem 0 .5rem; font-weight: 600; }
+.row { display: flex; gap: .6rem; }
+.row .input { flex: 1; }
+@media (min-width: 60rem) {
+  .swipe { grid-template: ". head ." auto "no deck yes" auto ". undo ." auto / 1fr 24rem 1fr; gap: 0 4.5rem; padding-block: 2.5rem; }
+  .round { align-self: center; width: 7rem; height: 7rem; margin: 0; }
+  .round svg { width: 3.25rem; height: 3.25rem; }
+}
+
+/* ---------- Results ---------- */
+.share { max-width: 34rem; margin-top: 1.5rem; }
+.share label { display: block; margin-bottom: .4rem; font-weight: 700; }
+.chosen { position: relative; display: grid; margin-block: 2rem; border-radius: var(--r-card); color: var(--on-yes); background: var(--yes); box-shadow: 0 6px 0 var(--yes-edge); }
+.chosen img { width: calc(100% - 1.2rem); height: 14rem; margin: .6rem; border-radius: var(--r-photo); }
+.chosen div { padding: .75rem 1.5rem 1.75rem; }
+.chosen h2 { font-size: 1.125rem; }
+.chosen p { font-size: 1.0625rem; }
+.chosen .chosen-title { margin: .3rem 0 .4rem; font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem); font-weight: 800; line-height: 1.08; text-wrap: balance; }
+.chosen .button { margin-top: 1.25rem; color: #fff; --face: #1e1548; --side: #0a0522; }
+.chosen :focus-visible { outline-color: #1e1548; }
+@media (min-width: 48rem) {
+  .chosen { grid-template-columns: 1.1fr 1fr; align-items: center; }
+  .chosen img { width: calc(100% - .6rem); height: 20rem; }
+}
+.switch { display: inline-flex; align-items: center; gap: .75rem; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
+.switch input { appearance: none; flex: none; position: relative; width: 3.5rem; height: 2rem; margin: 0; border: 2px solid var(--field-line); border-radius: var(--r-pill); background: var(--card); cursor: pointer; }
+.switch input::before { content: ""; position: absolute; top: 4px; left: 4px; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--field-line); transition: transform .2s var(--bounce); }
+.switch input:checked { border-color: var(--primary); background: var(--primary); }
+.switch input:checked::before { background: var(--on-primary); transform: translateX(1.5rem); }
+.likes { display: grid; gap: 2.5rem; margin-top: 1rem; align-items: start; }
+@media (min-width: 48rem) { .likes { grid-template-columns: 1fr 1fr; } }
+.likes section > p { margin: .15rem 0 1rem; }
+.recipes { display: grid; gap: 1.1rem; }
+.recipes li { display: grid; grid-template-columns: 6.75rem 1fr; gap: .9rem; align-items: center; padding: .6rem .9rem .6rem .6rem; border: 2px solid var(--line); border-radius: var(--r-card); background: var(--card); box-shadow: 0 4px 0 var(--line); }
+.recipes img { width: 6.75rem; height: 100%; min-height: 7rem; border-radius: var(--r-photo); }
+.recipes a { color: var(--ink); font-size: 1.125rem; font-weight: 700; line-height: 1.2; text-decoration-color: var(--field-line); }
+.recipes p { margin-top: .2rem; }
+.recipes .button { margin: .5rem 0 .4rem; }
+.badge { display: inline-block; margin-top: .3rem; padding: .15rem .8rem; border-radius: var(--r-pill); color: var(--on-yes); background: var(--yes); font-size: 1rem; font-weight: 700; }
+.none-alone { display: none; }
+body:has(#only-one:checked) .likes li:not(.one-liker) { display: none; }
+body:has(#only-one:checked) .none-alone { display: block; }
+
+.site-footer { padding-block: 1.75rem; border-top: 2px solid var(--line); }
+.site-footer p { font-size: .9375rem; }
+
+/* ---------- Motion ---------- */
+.confetti { position: fixed; z-index: 9; width: .7rem; height: 1rem; border-radius: 4px; pointer-events: none; }
+@keyframes deal { from { transform: scale(.94) rotate(3deg); } }
+@keyframes nudge { 0%, 100% { transform: none; } 30% { transform: translateX(34px) rotate(4deg); --like: .9; } 65% { transform: translateX(-34px) rotate(-4deg); --pass: .9; } }
+.deal { animation: deal .3s var(--bounce); }
+.nudge { animation: nudge 1.4s ease-in-out .4s; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="#landing"><span class="mark" aria-hidden="true"></span>DinnerPicker</a>
+    <a href="#results">Recipes</a>
+    <a href="#pick">Pick dinner</a>
+    <div class="account"><a href="#landing">Log in</a><a href="#landing">Sign up</a></div>
+    <button class="theme" id="theme" type="button"></button>
+  </nav>
+</header>
+
+<main>
+  <div class="felt" id="landing">
+    <section class="wrap landing">
+      <div>
+        <h1>What’s for dinner?</h1>
+        <p>DinnerPicker gathers dinner recipes from HelloFresh and Valdemarsro in one place. Search them all at once, and open the one you like on the site it comes from.</p>
+        <a class="button" href="#results">Browse recipes</a>
+        <p class="or-account"><a href="#landing">Sign up</a> or <a href="#landing">Log in</a></p>
+      </div>
+      <div class="fan" aria-hidden="true">
+        <div class="playing"><img alt="" src="https://images.unsplash.com/photo-1529042410759-befb1204b468?w=560&amp;h=700&amp;fit=crop"><span class="stamp pass">Pass</span><b lang="da">Frikadeller med spinat</b></div>
+        <div class="playing"><img alt="" src="https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=560&amp;h=700&amp;fit=crop"><span class="stamp like">Like</span><b lang="da">Spaghetti med rejer</b></div>
+        <div class="playing"><img alt="" src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=560&amp;h=700&amp;fit=crop"><b lang="da">Stegt laks med agurkesalsa</b></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="page-name"><div class="wrap">Pick dinner <span>/pick</span></div></div>
+  <section class="wrap page" id="pick">
+    <h1>Pick dinner</h1>
+    <p>Swipe through 20 to 25 random dinners and keep the ones you like. Share the link, and others swipe through the same ones.</p>
+    <form class="pick-start" id="pick-form">
+      <div>
+        <h2 id="food-types">What do you feel like?</h2>
+        <p class="muted" id="food-types-help">Tap once for yes, twice for no, and once more to clear it. With more than one yes, a dinner needs just one of them.</p>
+        <div class="food-types" id="chips" role="group" aria-labelledby="food-types" aria-describedby="food-types-help"></div>
+      </div>
+      <div class="start-panel">
+        <div class="field">
+          <label for="name">Your name</label>
+          <input class="input" id="name" value="Mette" autocomplete="off" aria-describedby="name-help">
+          <small class="muted" id="name-help">Everyone with the link sees it.</small>
+        </div>
+        <div class="start-bar">
+          <div>
+            <p class="count" role="status" id="count"></p>
+            <p class="error" id="too-few" role="alert" hidden>You need at least 20 to start. Clear a no, or add another yes.</p>
+          </div>
+          <button class="button" type="submit">Start picking</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <div class="page-name"><div class="wrap">Swipe <span>/pick/{code}</span></div></div>
+  <div class="felt" id="swipe">
+    <section class="wrap swipe">
+      <div class="swipe-head">
+        <div><h1>Swipe</h1><p id="progress"></p></div>
+        <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      </div>
+      <div class="deck" id="deck">
+        <div class="back b2"></div>
+        <div class="back b1"></div>
+        <article class="swipe-card nudge" id="card">
+          <img id="card-img" alt="" draggable="false">
+          <span class="stamp like" aria-hidden="true">Like</span>
+          <span class="stamp pass" aria-hidden="true">Pass</span>
+          <div class="swipe-text" aria-live="polite">
+            <h2 id="card-title" lang="da"></h2>
+            <p class="muted" id="card-facts"></p>
+            <p id="card-ingredients" lang="da"></p>
+          </div>
+        </article>
+      </div>
+      <button class="round pass" id="pass" type="button" aria-label="Pass" title="Pass (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13m0-13l-13 13" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></button>
+      <button class="round like" id="like" type="button" aria-label="Like" title="Like (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2C5.6 16.6 2 13.1 2 8.7 2 5.6 4.4 3.300 7.300 3.300c1.900 0 3.700 1 4.700 2.600 1-1.600 2.800-2.600 4.700-2.600C19.600 3.300 22 5.600 22 8.700c0 4.400-3.600 7.900-10 12.500z"/></svg></button>
+      <div class="swipe-done" id="done" hidden>
+        <h2 id="done-title" tabindex="-1">Done</h2>
+        <p>You have been through all 24 dinners.</p>
+        <a class="button" href="#results">See the results</a>
+        <label for="done-link">Send this link to anyone who should swipe too</label>
+        <div class="row"><input class="input" id="done-link" readonly value="https://dinner.example/pick/k7m2qx"><button class="button secondary" type="button" data-copy="done-link">Copy</button></div>
+      </div>
+      <p class="swipe-undo"><button class="link" id="undo" type="button" hidden>Undo last swipe</button></p>
+    </section>
+  </div>
+
+  <div class="page-name"><div class="wrap">Results <span>/pick/{code}/results</span></div></div>
+  <section class="wrap page" id="results">
+    <h1>Results</h1>
+    <div class="share">
+      <label for="share-link">Send this to the other person</label>
+      <div class="row"><input class="input" id="share-link" readonly value="https://dinner.example/pick/k7m2qx"><button class="button secondary" type="button" data-copy="share-link">Copy link</button></div>
+    </div>
+    <div id="dinner" aria-live="polite"></div>
+    <label class="switch"><input id="only-one" type="checkbox" autocomplete="off"> Only one person liked</label>
+    <div class="likes" id="likes"></div>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p class="muted">Recipes belong to the sites they come from. Each one links to its original.</p>
+  <p class="muted">Mockup: the people, dishes and links are samples, and the count is an estimate. Photos from Unsplash.</p>
+</div></footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const photo = (id, w, h) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop`;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* Theme: the system decides until someone presses the button. Going back to what the system says forgets the choice. */
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const root = document.documentElement;
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : system.matches;
+  const sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1.500v3m0 15v3M1.500 12h3m15 0h3M4.600 4.600l2.100 2.100m10.600 10.600l2.100 2.100m0-14.800l-2.100 2.100M6.700 17.300l-2.100 2.100" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg>';
+  const moon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.500A9 9 0 0 1 9.500 3.500a9 9 0 1 0 11 11z"/></svg>';
+  function themeButton() {
+    const to = isDark() ? 'light' : 'dark';
+    $('theme').innerHTML = to === 'light' ? sun : moon;
+    $('theme').setAttribute('aria-label', `Switch to ${to} mode`);
+    $('theme').title = `Switch to ${to} mode`;
+  }
+  $('theme').addEventListener('click', () => {
+    const to = isDark() ? 'light' : 'dark';
+    const same = (to === 'dark') === system.matches;
+    if (same) delete root.dataset.theme; else root.dataset.theme = to;
+    try { same ? localStorage.removeItem('theme') : localStorage.setItem('theme', to); } catch {}
+    themeButton();
+  });
+  system.addEventListener('change', themeButton);
+  themeButton();
+
+  /* Pieces of card, thrown once from one spot. */
+  function confetti(from) {
+    if (calm.matches) return;
+    const box = from.getBoundingClientRect();
+    for (let i = 0; i < 28; i++) {
+      const bit = document.createElement('i');
+      bit.className = 'confetti';
+      bit.style.cssText = `left:${box.left + box.width / 2}px;top:${box.top + Math.min(box.height / 3, 160)}px;background:var(--${['yes', 'no', 'primary'][i % 3]})`;
+      document.body.append(bit);
+      const x = (Math.random() - .5) * Math.min(innerWidth * .9, 640), y = -80 - Math.random() * 180, turn = Math.random() * 720 - 360;
+      bit.animate([
+        { transform: 'none', opacity: 1, easing: 'cubic-bezier(.1,.7,.4,1)' },
+        { transform: `translate(${x * .8}px,${y}px) rotate(${turn / 2}deg)`, opacity: 1, offset: .4, easing: 'ease-in' },
+        { transform: `translate(${x}px,${y + 380}px) rotate(${turn}deg)`, opacity: 0 },
+      ], { duration: 900 + Math.random() * 300 }).finished.finally(() => bit.remove());
+    }
+  }
+
+  /* Pick start. The numbers per food type are the site's own; how they combine is an estimate. */
+  const ALL = 3794;
+  const types = [['Rice', 810], ['Pasta', 475, 'yes'], ['Potatoes', 1253], ['Chicken', 717, 'yes'], ['Beef', 602], ['Pork', 852], ['Lamb', 33], ['Fish', 488, 'yes'], ['Shellfish', 192, 'no'], ['Vegetarian', 1120], ['Cheese', 1391], ['Eggs', 692], ['Beans and lentils', 569], ['Mushrooms', 282, 'no'], ['Nuts', 593]];
+  $('chips').innerHTML = types.map(([name, , now = 'any'], i) => `<div class="food-type" role="radiogroup" aria-label="${name}">${
+    ['any', 'yes', 'no'].map(s => `<input type="radio" class="${s}" id="t${i}-${s}" name="t${i}" value="${s}" aria-label="${name}: ${s}"${s === now ? ' checked' : ''}>`).join('')}${
+    [['any', 'yes'], ['yes', 'no'], ['no', 'any']].map(([s, next]) => `<label class="${s}" for="t${i}-${next}" aria-hidden="true">${name} <span>${s}</span></label>`).join('')}</div>`).join('');
+  function count() {
+    let missYes = 1, keep = 1, anyYes = false;
+    types.forEach(([, n], i) => {
+      const s = document.querySelector(`[name=t${i}]:checked`).value;
+      if (s === 'yes') { anyYes = true; missYes *= 1 - n / ALL; }
+      if (s === 'no') keep *= 1 - n / ALL;
+    });
+    const n = Math.round(ALL * (anyYes ? 1 - missYes : 1) * keep);
+    $('count').innerHTML = `<b>${n}</b> ${n === 1 ? 'recipe matches' : 'recipes match'}`;
+    $('too-few').hidden = n >= 20;
+  }
+  $('chips').addEventListener('change', count);
+  $('chips').addEventListener('keydown', e => {
+    if (e.key !== ' ') return;
+    e.preventDefault();
+    const states = [...e.target.parentElement.querySelectorAll('input')];
+    const next = states[(states.indexOf(e.target) + 1) % 3];
+    next.focus(); next.click();
+  });
+  $('pick-form').addEventListener('submit', e => { e.preventDefault(); $('swipe').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); });
+  count();
+
+  /* Swipe: the last five of 24, so that the done state is five taps away. */
+  const TOTAL = 24;
+  const cards = [
+    ['1467003909585-2f8a72700288', 'Stegt laks med agurkesalsa og sauterede grøntsager', '30 min · ~650 kcal · HelloFresh', 'Laks, agurk, spinat, forårsløg, lime'],
+    ['1551183053-bf91a1d81141', 'Tagliatelle med oksekød, tomat og persille', '35 min · Valdemarsro', 'Tagliatelle, oksekød, tomater, hvidløg, persille'],
+    ['1585937421612-70a008356fbe', 'Karrygryde med kartofler, koriander og ris', '40 min · Valdemarsro', 'Kartofler, tomater, fløde, karry, ris, koriander'],
+    ['1565299624946-b28f40a0ae38', 'Pizza med kylling, rødløg og koriander', '25 min · ~780 kcal · HelloFresh', 'Pizzadej, kylling, mozzarella, rødløg, koriander'],
+    ['1598103442097-8b74394b95c6', 'Helstegt kylling med persille', '75 min · Valdemarsro', 'Kylling, smør, citron, hvidløg, persille'],
+  ];
+  const card = $('card');
+  let at = 0, drag = null;
+  function show() {
+    const now = cards[at], over = !now;
+    for (const el of [$('deck'), $('pass'), $('like')]) el.hidden = over;
+    $('done').hidden = !over;
+    $('undo').hidden = at === 0;
+    const position = TOTAL - cards.length + at + 1;
+    $('progress').textContent = over ? '' : `${position} of ${TOTAL}`;
+    $('bar').style.width = `${(position - 1) / TOTAL * 100}%`;
+    document.querySelector('.b2').hidden = cards.length - at < 3;
+    document.querySelector('.b1').hidden = cards.length - at < 2;
+    if (over) return;
+    // A new element, so that the previous photo does not linger while this one loads.
+    const picture = $('card-img').cloneNode();
+    picture.src = photo(now[0], 760, 570);
+    $('card-img').replaceWith(picture);
+    $('card-title').textContent = now[1];
+    $('card-facts').textContent = now[2];
+    $('card-ingredients').textContent = now[3];
+    if (cards[at + 1]) new Image().src = photo(cards[at + 1][0], 760, 570);
+  }
+  const limit = () => Math.min(card.offsetWidth * .3, 120);
+  function move(x) {
+    card.style.transform = x ? `translateX(${x}px) rotate(${x / 20}deg)` : '';
+    const s = Math.min(Math.abs(x) / limit(), 1);
+    card.style.setProperty('--like', x > 0 ? s : 0);
+    card.style.setProperty('--pass', x < 0 ? s : 0);
+  }
+  function swipe(liked) {
+    if (at >= cards.length) return;
+    card.classList.remove('nudge', 'deal');
+    if (!calm.matches) {
+      const copy = card.cloneNode(true);
+      copy.inert = true;
+      copy.classList.remove('dragging');
+      copy.classList.add('leaving');
+      copy.removeAttribute('id');
+      copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      copy.style.setProperty(liked ? '--like' : '--pass', 1);
+      card.after(copy);
+      const d = liked ? 1 : -1;
+      copy.animate({ transform: `translateX(${d * innerWidth}px) rotate(${d * 25}deg)`, opacity: 0 }, { duration: 300, easing: 'ease-in' }).finished.finally(() => copy.remove());
+    }
+    at++;
+    end();
+    show();
+    void card.offsetWidth;
+    card.classList.add('deal');
+    if (at === cards.length) { $('done-title').focus({ preventScroll: true }); confetti($('done')); }
+  }
+  function end() { drag = null; card.classList.remove('dragging'); move(0); }
+  card.addEventListener('pointerdown', e => {
+    if (drag || !e.isPrimary || e.button !== 0) return;
+    card.classList.remove('nudge', 'deal');
+    drag = { id: e.pointerId, from: e.clientX, x: 0 };
+    card.setPointerCapture(e.pointerId);
+    card.classList.add('dragging');
+  });
+  card.addEventListener('pointermove', e => { if (e.pointerId === drag?.id) move(drag.x = e.clientX - drag.from); });
+  card.addEventListener('pointerup', e => { if (e.pointerId !== drag?.id) return; const x = drag.x; if (Math.abs(x) >= limit()) swipe(x > 0); else end(); });
+  card.addEventListener('pointercancel', end);
+  $('like').addEventListener('click', () => swipe(true));
+  $('pass').addEventListener('click', () => swipe(false));
+  $('undo').addEventListener('click', () => { at--; show(); });
+  document.addEventListener('keydown', e => {
+    if (e.repeat || e.target.closest?.('input') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const box = $('swipe').getBoundingClientRect(); // Only while the swipe page is what you see.
+    if (box.top > innerHeight / 2 || box.bottom < innerHeight / 2) return;
+    e.preventDefault(); swipe(e.key === 'ArrowRight');
+  });
+  show();
+
+  /* Results */
+  const dishes = {
+    laks: ['1467003909585-2f8a72700288', 'Stegt laks med agurkesalsa og sauterede grøntsager', 30],
+    pasta: ['1473093295043-cdd812d0e601', 'Pastasalat med pesto og cherrytomater', 20],
+    rejer: ['1563379926898-05f4575a45d8', 'Spaghetti med rejer og cherrytomater', 25],
+    burger: ['1568901346375-23c9450c58cd', 'Cheeseburger med salat og syltede agurker', 35],
+    karry: ['1585937421612-70a008356fbe', 'Karrygryde med kartofler, koriander og ris', 40],
+    pizza: ['1574071318508-1cdbab80d002', 'Pizza med tomat, mozzarella og basilikum', 45],
+  };
+  const people = [['Mette (you)', ['laks', 'rejer', 'pasta', 'karry']], ['Jonas', ['laks', 'karry', 'burger', 'pizza']]];
+  let chosen = 'laks';
+  function results() {
+    const [img, title, min] = dishes[chosen];
+    $('dinner').innerHTML = `<section class="chosen"><img src="${photo(img, 1000, 640)}" alt=""><div><h2>Dinner is chosen</h2><p class="chosen-title" lang="da">${title}</p><p>${min} min</p><a class="button" href="#results">Open the recipe</a></div></section>`;
+    $('likes').innerHTML = people.map(([name, liked], p) => `<section><h2>${name}</h2><p class="muted">Done, liked ${liked.length} of ${TOTAL}</p><ul class="recipes">${liked.map(id => {
+      const [img, title, min] = dishes[id], both = people.every(([, l]) => l.includes(id));
+      return `<li class="${both ? '' : 'one-liker'}"><img src="${photo(img, 320, 340)}" alt=""><div><a href="#results" lang="da">${title}</a><p class="muted">${min} min</p>${
+        both ? '<span class="badge">Everyone liked this</span>' : ''}${
+        id === chosen ? '<p><strong>Chosen for dinner</strong></p>' : `<div><button class="button secondary small" type="button" id="c${p}-${id}" data-id="${id}" aria-label="Choose this: ${title}">Choose this</button></div>`}</div></li>`;
+    }).join('')}</ul></section>`).join('');
+  }
+  $('likes').addEventListener('click', e => {
+    const id = e.target.closest('[data-id]')?.dataset.id;
+    if (!id) return;
+    chosen = id;
+    results();
+    $('dinner').scrollIntoView({ block: 'center' });
+    $('dinner').querySelector('a').focus({ preventScroll: true });
+    confetti($('dinner'));
+  });
+  results();
+
+  for (const button of document.querySelectorAll('[data-copy]')) button.addEventListener('click', async () => {
+    const link = $(button.dataset.copy), was = button.textContent;
+    link.select();
+    try { await navigator.clipboard.writeText(link.value); button.textContent = 'Copied'; } catch { button.textContent = 'Press Ctrl+C'; }
+    setTimeout(() => { button.textContent = was; }, 2000);
+  });
+}
+</script>
+</body>
+</html>
