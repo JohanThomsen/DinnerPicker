@@ -28,7 +28,7 @@ public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposab
 
         var joined = await JoinAsync(browser, code, "Bo");
         Assert.Contains("id=\"swipe-card\"", joined);
-        // On a short phone the bar would cover the buttons on the card.
+        // Pass and like take the bar's place.
         Assert.Contains("class=\"tab-bar", asked);
         Assert.DoesNotContain("class=\"tab-bar", joined);
 
@@ -66,6 +66,39 @@ public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposab
         Assert.Contains(">Laks, Ris</p>", page);
         Assert.Contains("35 min · ~650 kcal · HelloFresh", WebUtility.HtmlDecode(page));
         Assert.Contains(">1 of 1</p>", page);
+    }
+
+    [Fact]
+    public async Task Buttons_are_outside_the_card_that_is_copied_when_it_flies_out()
+    {
+        var code = await StartAsync(PickRecipes.Many(4, "Ret", "1 porre"));
+
+        var page = await JoinAsync(_site.CreateClient(), code, "Bo");
+
+        var card = CardMarkup().Match(page).Value;
+        Assert.Contains("data-field=\"title\"", card);
+        Assert.DoesNotContain("<button", card);
+        Assert.Contains("aria-label=\"Pass\"", page);
+        Assert.Contains("aria-label=\"Like\"", page);
+        Assert.Matches("id=\"swipe-undo\"[^>]* aria-disabled=\"true\"", page);
+        Assert.Contains("--at: 1; --of: 4", page);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("https://img.hellofresh.com/f_auto,fl_lossy,h_640,q_auto,w_1200/")]
+    public async Task Card_without_a_picture_shows_a_plate(string? image)
+    {
+        var recipe = PickRecipes.New("Ret", "1 porre");
+        recipe.Image = image;
+        var code = await StartAsync([recipe]);
+
+        var page = await JoinAsync(_site.CreateClient(), code, "Bo");
+
+        var card = CardMarkup().Match(page).Value;
+        Assert.Contains("class=\"swipe-picture no-picture\"", card);
+        Assert.DoesNotContain("<img", card);
+        Assert.Null(Assert.Single(Cards(page)).Image);
     }
 
     [Fact]
@@ -162,6 +195,9 @@ public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposab
 
     [GeneratedRegex("<script type=\"application/json\" id=\"swipe-cards\">(.*?)</script>", RegexOptions.Singleline)]
     private static partial Regex CardData();
+
+    [GeneratedRegex("<article.*?</article>", RegexOptions.Singleline)]
+    private static partial Regex CardMarkup();
 
     [GeneratedRegex("name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")]
     private static partial Regex AntiforgeryToken();

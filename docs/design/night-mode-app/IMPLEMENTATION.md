@@ -152,6 +152,9 @@ what it does to ours before using one there.
 ## Differences from the design
 
 - The bottom bar has four tabs, Home, Recipes, Pick and Account, not two. The task asked for that.
+- On the swipe page "That was not saved. Try again" is a row above ✕ and ♥, and undo stays in the middle, dimmed: a button
+  that goes away would move the others under the finger. "Done" keeps an "Undo last swipe" button, as before the design.
+- ✕ and ♥ stick to the bottom of a phone's screen when a long title makes the card higher than that.
 - The light/dark button is named "Dark mode" and is pressed or not, for screen readers. "Use light mode" or "Use dark mode"
   is its tooltip: a name that changes together with a pressed state would say it twice, the second time wrong.
 - `--no-press`, the hover of a danger button, is new.

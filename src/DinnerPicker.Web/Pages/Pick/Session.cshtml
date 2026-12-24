@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Swipe";
     var total = Model.Session.Cards.Count;
-    // On a short phone the bar at the bottom would lie on top of the pass and like buttons.
+    // Pass and like take the place of the bar at the bottom.
     ViewData["NoTabs"] = Model.Me is not null;
 }
 
@@ -30,56 +30,72 @@
 }
 else
 {
+    // The page has the full width, for the glow of the photo behind the card. The card keeps to a phone's width.
+    ViewData["MainClass"] = "swipe-page";
     var card = Model.Remaining.FirstOrDefault();
     <div class="swipe" id="swipe" data-url="@Url.Content($"~/pick/{Model.Session.Code}/swipes")" data-total="@total">
-        <h1>Swipe</h1>
-
         @if (card is not null)
         {
-            <div id="swipe-deck">
-                <p class="swipe-progress muted" id="swipe-progress">@card.Position of @total</p>
-                <article class="swipe-card" id="swipe-card">
-                    <div class="swipe-picture">
-                        <span class="swipe-no-picture" aria-hidden="true">🍽️</span>
-                        @if (card.Image is not null)
-                        {
-                            <img src="@card.Image" alt="" draggable="false" />
-                        }
-                        <span class="swipe-hint like" aria-hidden="true">Like</span>
-                        <span class="swipe-hint pass" aria-hidden="true">Pass</span>
-                    </div>
-                    <div class="swipe-text" aria-live="polite">
-                        <h2 data-field="title">@card.Title</h2>
-                        <p class="muted" data-field="facts">@card.Facts</p>
-                        <p data-field="ingredients">@card.Ingredients</p>
-                    </div>
-                    <div class="swipe-buttons">
-                        <button class="pass" type="button" id="swipe-pass" aria-label="Pass" title="Pass (←)">✕</button>
-                        <button class="like" type="button" id="swipe-like" aria-label="Like" title="Like (→)">♥</button>
-                    </div>
-                </article>
+            <div class="swipe-play" id="swipe-play">
+                <div class="swipe-glow" id="swipe-glow" aria-hidden="true"></div>
+                <div class="swipe-progress">
+                    <h1>Swipe</h1>
+                    <div class="swipe-bar" id="swipe-bar" style="--at: @card.Position; --of: @total" aria-hidden="true"></div>
+                    <p id="swipe-progress">@card.Position of @total</p>
+                </div>
+                @* pick-swipe.js puts a copy of the card behind it, for the next dinner. *@
+                <div class="swipe-deck">
+                    <article class="swipe-card" id="swipe-card">
+                        <div class="swipe-picture @(card.Image is null ? "no-picture" : null)">
+                            @if (card.Image is not null)
+                            {
+                                <img src="@card.Image" alt="" draggable="false" />
+                            }
+                            <span class="swipe-hint like" aria-hidden="true">Like</span>
+                            <span class="swipe-hint pass" aria-hidden="true">Pass</span>
+                        </div>
+                        <div class="swipe-text" aria-live="polite">
+                            <h2 data-field="title" lang="da">@card.Title</h2>
+                            <p class="swipe-facts" data-field="facts">@card.Facts</p>
+                            <p class="muted" data-field="ingredients" lang="da">@card.Ingredients</p>
+                        </div>
+                    </article>
+                    <p class="swipe-key pass" aria-hidden="true">Pass ←</p>
+                    <p class="swipe-key like" aria-hidden="true">Like →</p>
+                </div>
+                <noscript><p class="error">Swiping needs JavaScript.</p></noscript>
+                <div class="swipe-buttons">
+                    <p class="swipe-failed" id="swipe-failed" role="alert" hidden>
+                        <span class="error">That was not saved.</span>
+                        <button class="button secondary compact" type="button" id="swipe-retry">Try again</button>
+                    </p>
+                    <button class="pass" type="button" id="swipe-pass" aria-label="Pass" title="Pass (←)"><svg class="icon" aria-hidden="true"><use href="#icon-x" /></svg></button>
+                    <button class="undo" type="button" id="swipe-undo" aria-label="Undo last swipe" title="Undo last swipe" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-undo" /></svg></button>
+                    <button class="like" type="button" id="swipe-like" aria-label="Like" title="Like (→)"><svg class="icon filled" aria-hidden="true"><use href="#icon-heart" /></svg></button>
+                </div>
             </div>
-            <noscript><p class="error">Swiping needs JavaScript.</p></noscript>
         }
 
         <div class="swipe-done" id="swipe-done" hidden="@(card is not null)">
-            <h2 id="swipe-done-title" tabindex="-1">Done</h2>
-            <p>You have been through all @total dinners.</p>
+            <h1 id="swipe-done-title" tabindex="-1">Done</h1>
+            <p class="lead">You have been through all @total dinners.</p>
             <p><a class="button" id="swipe-results" href="@Url.Page("/Pick/Results", new { code = Model.Session.Code })">See the results</a></p>
-            <label for="swipe-link">Send this link to anyone who should swipe too</label>
-            <div class="swipe-share">
-                <input id="swipe-link" type="text" readonly value="@Url.PageLink("/Pick/Session", values: new { code = Model.Session.Code })" />
-                <button class="button secondary" type="button" id="swipe-copy" aria-live="polite">Copy</button>
+            @if (card is not null)
+            {
+                <button class="button ghost" type="button" id="swipe-undo-done" hidden><svg class="icon" aria-hidden="true"><use href="#icon-undo" /></svg>Undo last swipe</button>
+            }
+            <div class="panel">
+                <label for="swipe-link">Send this link to anyone who should swipe too</label>
+                <div class="swipe-share">
+                    <input id="swipe-link" type="text" readonly value="@Url.PageLink("/Pick/Session", values: new { code = Model.Session.Code })" />
+                    <button class="button secondary" type="button" id="swipe-copy" aria-live="polite">Copy</button>
+                </div>
             </div>
         </div>
+        <div class="toast" id="toast" role="status"></div>
 
         @if (card is not null)
         {
-            <p class="swipe-failed" id="swipe-failed" role="alert" hidden>
-                <span class="error">That was not saved.</span>
-                <button class="button secondary" type="button" id="swipe-retry">Try again</button>
-            </p>
-            <p class="swipe-undo"><button type="button" id="swipe-undo" hidden>Undo last swipe</button></p>
             @Html.AntiForgeryToken()
             <script type="application/json" id="swipe-cards">@Json.Serialize(Model.Remaining)</script>
         }
