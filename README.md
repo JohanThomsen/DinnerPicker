@@ -169,7 +169,8 @@ All three pages are built. Who built what:
 | DP-11 | `Pages/Pick/Results.*` and the share and join flow |
 | DP-13 | The number of recipes on the start page, `PickSessionService.RecipeCounts` |
 
-All may add to `wwwroot/css/pick.css`, each in a section marked with its name. None changes the signatures in
+`wwwroot/css/pick.css` has a section for each page. How the site looks, and the shared classes for it, is in
+[docs/design/night-mode-app](docs/design/night-mode-app/IMPLEMENTATION.md). None changes the signatures in
 `PickSessionService` without saying so.
 
 ## Layout
@@ -187,4 +188,5 @@ All may add to `wwwroot/css/pick.css`, each in a section marked with its name. N
 ## Licence
 
 [MIT](LICENSE). That covers the code only: the recipes are not part of this repo and belong to the sites they come from.
-The libraries in `src/DinnerPicker.Web/wwwroot/lib` have their own licences beside them.
+The libraries in `src/DinnerPicker.Web/wwwroot/lib` and the font in `wwwroot/fonts` have their own licences beside them, and
+`wwwroot/img/CREDITS.md` says where the photos are from.

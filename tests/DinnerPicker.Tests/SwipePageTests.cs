@@ -28,6 +28,9 @@ public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposab
 
         var joined = await JoinAsync(browser, code, "Bo");
         Assert.Contains("id=\"swipe-card\"", joined);
+        // On a short phone the bar would cover the buttons on the card.
+        Assert.Contains("class=\"tab-bar", asked);
+        Assert.DoesNotContain("class=\"tab-bar", joined);
 
         var reloaded = await browser.GetStringAsync($"/pick/{code}");
         Assert.DoesNotContain("name=\"DisplayName\"", reloaded);

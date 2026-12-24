@@ -2,37 +2,101 @@
     // The site has its own small stylesheet. Only the account pages that come from Identity's own package (change
     // password, two-factor login, your data) are written for Bootstrap, so only that area loads it.
     var isAccountPage = (string?)ViewContext.RouteData.Values["area"] == "Identity";
+    var page = (string?)ViewContext.RouteData.Values["page"] ?? "";
+
+    // The current page in the menus, by the folder it is in.
+    string? Current(bool isHere) => isHere ? "page" : null;
+    var home = Current(!isAccountPage && page == "/Index");
+    var recipes = Current(page.StartsWith("/Recipes/"));
+    var pick = Current(page.StartsWith("/Pick/"));
+    var account = Current(isAccountPage);
+    var accountPage = User.Identity?.IsAuthenticated == true ? "/Account/Manage/ChangePassword" : "/Account/Login";
+
+    // For a page that puts its own buttons at the bottom, or needs the full width.
+    var noTabs = ViewData["NoTabs"] is true;
+    var mainClass = ViewData["MainClass"] ?? "wrap";
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="@(noTabs ? "no-tabs" : null)">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>@ViewData["Title"] - DinnerPicker</title>
+    <meta name="theme-color" content="#e6e8eb" media="(prefers-color-scheme: light)" data-theme-color="light" />
+    <meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)" data-theme-color="dark" />
+    <script>
+        // Here and not in theme.js, so that it runs before the first paint and a remembered choice never flashes the
+        // other mode. data-theme is the choice, if any, and data-bs-theme the mode that is showing.
+        function storedTheme() {
+            try {
+                const stored = localStorage.getItem('theme');
+                return stored === 'light' || stored === 'dark' ? stored : null;
+            } catch {
+                return null; // Storage is blocked.
+            }
+        }
+        function applyTheme(choice) {
+            const root = document.documentElement;
+            // Without light-dark() a browser only gets the light colours, see site.css.
+            if (!CSS.supports('color', 'light-dark(#000, #fff)')) choice = 'light';
+
+            if (choice) root.dataset.theme = choice; else delete root.dataset.theme;
+            root.dataset.bsTheme = choice ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            for (const meta of document.querySelectorAll('[data-theme-color]')) {
+                const mode = meta.dataset.themeColor;
+                meta.media = !choice ? `(prefers-color-scheme: ${mode})` : mode === choice ? 'all' : 'not all';
+            }
+        }
+        applyTheme(storedTheme());
+    </script>
+    @* The "!" keeps the tag helper from adding a fingerprint: site.css asks for the plain name, and with two names the
+       font is downloaded twice. *@
+    <!link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
     @if (isAccountPage)
     {
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     }
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @if (isAccountPage)
+    {
+        <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    }
     @await RenderSectionAsync("Styles", required: false)
+    <script src="~/js/theme.js" asp-append-version="true" defer></script>
 </head>
 <body>
-    <header class="site-header">
+    <partial name="_Icons" />
+
+    <header class="site-header glass">
         <nav class="wrap" aria-label="Main">
             <a class="brand" asp-area="" asp-page="/Index">DinnerPicker</a>
-            <a asp-area="" asp-page="/Recipes/Index">Recipes</a>
-            <a asp-area="" asp-page="/Pick/Index">Pick dinner</a>
-            <div class="account"><partial name="_LoginPartial" /></div>
+            <a class="page-link" asp-area="" asp-page="/Recipes/Index" aria-current="@recipes">Recipes</a>
+            <a class="page-link" asp-area="" asp-page="/Pick/Index" aria-current="@pick">Pick dinner</a>
+            <button class="icon-button theme-toggle" type="button" id="theme-toggle" aria-label="Dark mode" aria-pressed="false">
+                <svg class="icon moon" aria-hidden="true"><use href="#icon-moon" /></svg>
+                <svg class="icon sun" aria-hidden="true"><use href="#icon-sun" /></svg>
+            </button>
+            <partial name="_LoginPartial" />
         </nav>
     </header>
 
-    <main class="wrap">
+    <main class="@mainClass">
         @RenderBody()
     </main>
 
     <footer class="wrap site-footer">
         Recipes belong to the sites they come from. Each one links to its original.
     </footer>
+
+    @if (!noTabs)
+    {
+        <nav class="tab-bar glass" aria-label="Main, at the bottom">
+            <a asp-area="" asp-page="/Index" aria-current="@home"><svg class="icon" aria-hidden="true"><use href="#icon-home" /></svg>Home</a>
+            <a asp-area="" asp-page="/Recipes/Index" aria-current="@recipes"><svg class="icon" aria-hidden="true"><use href="#icon-list" /></svg>Recipes</a>
+            <a asp-area="" asp-page="/Pick/Index" aria-current="@pick"><svg class="icon" aria-hidden="true"><use href="#icon-cards" /></svg>Pick</a>
+            <a asp-area="Identity" asp-page="@accountPage" aria-current="@account"><svg class="icon" aria-hidden="true"><use href="#icon-person" /></svg>Account</a>
+        </nav>
+    }
 
     @if (isAccountPage)
     {
