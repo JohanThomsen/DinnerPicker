@@ -125,7 +125,7 @@ public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposab
         await _site.SeedAsync(recipes);
         using var scope = _site.Services.CreateScope();
         var code = await scope.ServiceProvider.GetRequiredService<PickSessionService>()
-            .CreateAsync(new PickFilter([], []), PickerKey.Guest(new string('a', 32)), "Anna");
+            .CreateAsync(new PickFilter([], []), 25, PickerKey.Guest(new string('a', 32)), "Anna");
         return code!;
     }
 

@@ -38,26 +38,42 @@ public sealed class PickSessionServiceTests : IDisposable
             .. PickRecipes.Many(30, "Kylling med kartofler", "280 g Kyllingebryst", "salt og friskkværnet peber"),
         ]);
 
-        var code = await _sessions.CreateAsync(new PickFilter(["rice"], ["fish"]), Anna, "Anna");
+        var code = await _sessions.CreateAsync(new PickFilter(["rice"], ["fish"]), 25, Anna, "Anna");
         var session = await _sessions.GetAsync(code!);
 
-        Assert.InRange(session!.Cards.Count, PickSessionService.MinCards, PickSessionService.MaxCards);
+        Assert.Equal(25, session!.Cards.Count);
         Assert.All(session.Cards, card => Assert.StartsWith("Kylling med ris", card.Title));
         Assert.Equal(session.Cards.Count, session.Cards.Select(card => card.RecipeId).Distinct().Count());
         Assert.Equal(["rice"], session.Filter.Include);
         Assert.Equal(["fish"], session.Filter.Exclude);
     }
 
+    [Theory]
+    [InlineData(10, 60, 10)]
+    [InlineData(50, 60, 50)]
+    [InlineData(50, 50, 50)]
+    [InlineData(50, 49, 49)]
+    public async Task Draw_takes_as_many_as_asked_for_or_all_there_are(int asked, int passing, int drawn)
+    {
+        await _site.SeedAsync(PickRecipes.Many(passing, "Ret", "1 porre"));
+
+        var code = (await _sessions.CreateAsync(Anything, asked, Anna, "Anna"))!;
+
+        Assert.Equal(drawn, (await _sessions.GetAsync(code))!.Cards.Count);
+        Assert.Equal(drawn, (await _sessions.ResultsAsync(code))!.CardCount);
+        Assert.Equal(asked, (await _db.PickSessions.AsNoTracking().SingleAsync()).RecipeCount);
+    }
+
     [Fact]
-    public async Task Draw_takes_recipes_without_an_image_only_to_reach_the_minimum()
+    public async Task Draw_takes_recipes_without_an_image_only_to_reach_the_count()
     {
         var plain = PickRecipes.Many(30, "Uden billede", "1 porre").ToList();
         plain.ForEach(recipe => recipe.Image = null);
         await _site.SeedAsync([.. plain, .. PickRecipes.Many(12, "Med billede", "1 porre")]);
 
-        var cards = (await _sessions.GetAsync((await _sessions.CreateAsync(Anything, Anna, "Anna"))!))!.Cards;
+        var cards = (await _sessions.GetAsync((await _sessions.CreateAsync(Anything, 25, Anna, "Anna"))!))!.Cards;
 
-        Assert.Equal(PickSessionService.MinCards, cards.Count);
+        Assert.Equal(25, cards.Count);
         Assert.Equal(12, cards.Count(card => card.Image != null));
     }
 
@@ -71,7 +87,7 @@ public sealed class PickSessionServiceTests : IDisposable
     {
         await _site.SeedAsync([PickRecipes.New("Med", "1 porre", ingredient), PickRecipes.New("Uden", "1 porre")]);
 
-        var code = await _sessions.CreateAsync(new PickFilter([], [excluded]), Anna, "Anna");
+        var code = await _sessions.CreateAsync(new PickFilter([], [excluded]), 25, Anna, "Anna");
 
         Assert.Equal("Uden", Assert.Single((await _sessions.GetAsync(code!))!.Cards).Title);
     }
@@ -81,7 +97,7 @@ public sealed class PickSessionServiceTests : IDisposable
     {
         await _site.SeedAsync([PickRecipes.New("Ramen med flæskesteg"), PickRecipes.New("Carne asada bowl", "3 dl Vand", "½ tsk Salt")]);
 
-        Assert.Null(await _sessions.CreateAsync(new PickFilter(["vegetarian"], []), Anna, "Anna"));
+        Assert.Null(await _sessions.CreateAsync(new PickFilter(["vegetarian"], []), 25, Anna, "Anna"));
     }
 
     [Fact]
@@ -91,7 +107,7 @@ public sealed class PickSessionServiceTests : IDisposable
         cake.Kind = "dessert";
         await _site.SeedAsync([cake, PickRecipes.New("Suppe", "1 porre")]);
 
-        Assert.Null(await _sessions.CreateAsync(new PickFilter(["eggs"], []), Anna, "Anna"));
+        Assert.Null(await _sessions.CreateAsync(new PickFilter(["eggs"], []), 25, Anna, "Anna"));
         Assert.Empty(_db.PickSessions);
     }
 
@@ -115,7 +131,7 @@ public sealed class PickSessionServiceTests : IDisposable
         recipe.Nutrition = System.Text.Json.JsonDocument.Parse("""{"calories": "693 kcal"}""");
         await _site.SeedAsync([recipe]);
 
-        var code = await _sessions.CreateAsync(Anything, Anna, "Anna");
+        var code = await _sessions.CreateAsync(Anything, 25, Anna, "Anna");
         var card = Assert.Single((await _sessions.GetAsync(code!))!.Cards);
 
         Assert.Equal(recipe.Id, card.RecipeId);
@@ -224,7 +240,7 @@ public sealed class PickSessionServiceTests : IDisposable
         var user = new ApplicationUser { UserName = "anna@example.com" };
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
-        var code = (await _sessions.CreateAsync(Anything, PickerKey.User(user.Id), "Anna"))!;
+        var code = (await _sessions.CreateAsync(Anything, 25, PickerKey.User(user.Id), "Anna"))!;
         await _sessions.JoinAsync(code, Bo, "Bo");
 
         await _db.Users.Where(u => u.Id == user.Id).ExecuteDeleteAsync();
@@ -243,6 +259,6 @@ public sealed class PickSessionServiceTests : IDisposable
     private async Task<string> StartAsync()
     {
         await _site.SeedAsync(PickRecipes.Many(22, "Ret", "500 g kartofler, i tern"));
-        return (await _sessions.CreateAsync(Anything, Anna, "Anna"))!;
+        return (await _sessions.CreateAsync(Anything, 25, Anna, "Anna"))!;
     }
 }

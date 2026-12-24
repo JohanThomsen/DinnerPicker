@@ -45,7 +45,7 @@ public sealed partial class PickStartPageTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var session = await SessionAsync(response);
-        Assert.InRange(session.Cards.Count, PickSessionService.MinCards, PickSessionService.MaxCards);
+        Assert.Equal(25, session.Cards.Count);
         Assert.All(session.Cards, card => Assert.StartsWith("Kylling med ris", card.Title));
         Assert.Equal(["rice"], session.Filter.Include);
         Assert.Equal(["fish"], session.Filter.Exclude);
@@ -66,16 +66,54 @@ public sealed partial class PickStartPageTests : IDisposable
     }
 
     [Fact]
-    public async Task Fewer_than_twenty_matches_do_not_start_and_keep_the_choices()
+    public async Task Page_offers_the_counts_with_25_chosen()
     {
-        await SeedRiceAndFishAsync(rice: 19);
+        var page = await _browser.GetStringAsync("/pick");
 
-        var response = await StartAsync("Anna", ("rice", "yes"), ("fish", "no"));
+        Assert.Equal(["10", "15", "20", "25", "30", "40", "50"], CountChoices().Matches(page).Select(m => m.Groups[1].Value));
+        Assert.Equal("25", ChosenCount(page));
+    }
+
+    [Theory]
+    [InlineData(10)]
+    [InlineData(50)]
+    public async Task Start_draws_the_chosen_number(int count)
+    {
+        await SeedRiceAndFishAsync(rice: count);
+
+        var response = await StartAsync("Anna", count, ("rice", "yes"), ("fish", "no"));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(count, (await SessionAsync(response)).Cards.Count);
+        Assert.Matches($@"\b1 of {count}\b", await _browser.GetStringAsync(response.Headers.Location));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(12)]
+    [InlineData(5000)]
+    public async Task Count_that_is_not_offered_is_refused(int count)
+    {
+        await SeedRiceAndFishAsync(rice: 30);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await StartAsync("Anna", count)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData(10)]
+    [InlineData(25)]
+    [InlineData(50)]
+    public async Task Fewer_matches_than_chosen_do_not_start_and_keep_the_choices(int count)
+    {
+        await SeedRiceAndFishAsync(rice: count - 1);
+
+        var response = await StartAsync("Anna", count, ("rice", "yes"), ("fish", "no"));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var page = await response.Content.ReadAsStringAsync();
-        Assert.Contains("19 recipes match", page);
-        Assert.Matches("id=\"too-few\" data-min=\"20\">\\s*You need at least 20 to start", page);
+        Assert.Contains($"{count - 1} recipes match", page);
+        Assert.Matches($"id=\"too-few\">\\s*You need at least <span id=\"needed\">{count}</span> to start", page);
+        Assert.Equal($"{count}", ChosenCount(page));
         Assert.Matches("id=\"rice-yes\"[^>]*checked", page);
         Assert.Matches("id=\"fish-no\"[^>]*checked", page);
         Assert.Contains("value=\"Anna\"", page);
@@ -120,13 +158,17 @@ public sealed partial class PickStartPageTests : IDisposable
         .. PickRecipes.Many(2, "Kylling med kartofler", "280 g Kyllingebryst", "500 g Kartofler"),
     ]);
 
-    private async Task<HttpResponseMessage> StartAsync(string name, params (string Type, string Choice)[] food)
+    private Task<HttpResponseMessage> StartAsync(string name, params (string Type, string Choice)[] food) =>
+        StartAsync(name, 25, food);
+
+    private async Task<HttpResponseMessage> StartAsync(string name, int count, params (string Type, string Choice)[] food)
     {
         var token = AntiforgeryToken().Match(await _browser.GetStringAsync("/pick")).Groups[1].Value;
         return await _browser.PostAsync("/pick", new FormUrlEncodedContent(
         [
             new("__RequestVerificationToken", token),
             new("DisplayName", name),
+            new("RecipeCount", $"{count}"),
             .. food.Select(f => KeyValuePair.Create($"Food[{f.Type}]", f.Choice)),
         ]));
     }
@@ -138,6 +180,12 @@ public sealed partial class PickStartPageTests : IDisposable
         using var scope = _site.Services.CreateScope();
         return (await scope.ServiceProvider.GetRequiredService<PickSessionService>().GetAsync(path["/pick/".Length..]))!;
     }
+
+    private static string ChosenCount(string page) =>
+        Assert.Single(CountChoices().Matches(page), m => m.Value.Contains("checked")).Groups[1].Value;
+
+    [GeneratedRegex("<input[^>]*name=\"RecipeCount\" value=\"([0-9]+)\"[^>]*>")]
+    private static partial Regex CountChoices();
 
     [GeneratedRegex("name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")]
     private static partial Regex AntiforgeryToken();

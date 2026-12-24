@@ -240,6 +240,68 @@ body:has(#only-one:checked) .none-alone {
   min-height: 2.75rem;
 }
 
+/* DP-13: how many recipes */
+
+.recipe-counts {
+  display: flex;
+  max-width: 24rem;
+  margin-top: 0.75rem;
+}
+
+.recipe-counts label {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.recipe-counts input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.recipe-counts span {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  margin-left: -1px;
+  border: 1px solid var(--field-line);
+  background: #fff;
+}
+
+.recipe-counts label:first-child span {
+  margin-left: 0;
+  border-radius: 0.5rem 0 0 0.5rem;
+}
+
+.recipe-counts label:last-child span {
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.recipe-counts input:checked + span {
+  border-color: var(--accent);
+  color: #fff;
+  background: var(--accent);
+  font-weight: 700;
+}
+
+.recipe-counts input:focus-visible + span {
+  position: relative;
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* There is nothing fewer than the first. */
+.pick-start:has(.recipe-counts label:first-child input:checked) .choose-fewer {
+  display: none;
+}
+
 /* DP-10: the swipe cards */
 
 /* A card on its way out must not make the page scroll sideways. */

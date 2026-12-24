@@ -2,8 +2,18 @@
 const form = document.querySelector(".pick-start");
 const matchCount = document.getElementById("match-count");
 const tooFew = document.getElementById("too-few");
+const needed = document.getElementById("needed");
+let matches = parseInt(matchCount.textContent, 10);
 let timer;
 let request;
+
+function show() {
+    const chosen = Number(form.querySelector(".recipe-counts input:checked").value);
+    needed.textContent = chosen;
+    // Better no number than the one of an earlier filter. Starting still checks.
+    matchCount.textContent = matches === null ? "" : `${matches} ${matches === 1 ? "recipe matches" : "recipes match"}`;
+    tooFew.hidden = matches === null || matches >= chosen;
+}
 
 function countSoon() {
     clearTimeout(timer);
@@ -26,14 +36,12 @@ async function count() {
             throw new Error(`The count answered ${response.status}`);
         }
 
-        const matches = (await response.json()).count;
-        matchCount.textContent = `${matches} ${matches === 1 ? "recipe matches" : "recipes match"}`;
-        tooFew.hidden = matches >= Number(tooFew.dataset.min);
+        matches = (await response.json()).count;
+        show();
     } catch {
         if (!signal.aborted) {
-            // Better no number than the one of an earlier filter. Starting still checks.
-            matchCount.textContent = "";
-            tooFew.hidden = true;
+            matches = null;
+            show();
         }
     }
 }
@@ -41,6 +49,8 @@ async function count() {
 form.addEventListener("change", event => {
     if (event.target.matches(".food-type input")) {
         countSoon();
+    } else if (event.target.matches(".recipe-counts input")) {
+        show();
     }
 });
 
@@ -57,6 +67,7 @@ form.addEventListener("keydown", event => {
 
 // Coming back to the page, the browser puts the choices back but not the count.
 addEventListener("pageshow", () => {
+    show();
     if ([...form.querySelectorAll(".food-type input")].some(input => input.checked !== input.defaultChecked)) {
         countSoon();
     }
