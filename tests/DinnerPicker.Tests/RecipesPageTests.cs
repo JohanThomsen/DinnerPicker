@@ -48,6 +48,22 @@ public sealed class RecipesPageTests(DatabaseFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task Tiles_load_pictures_late_and_keep_their_place()
+    {
+        var recipe = NewRecipe("Græsk gryde");
+        recipe.Image = "https://example.com/gryde.jpg";
+        await SeedAsync(recipe, NewRecipe("Uden billede"));
+
+        var page = await GetAsync("/recipes");
+
+        Assert.Equal(2, Regex.Count(page, "<li class=\"tile\">"));
+        var picture = Assert.Single(Regex.Matches(page, "<img class=\"picture\"[^>]*>")).Value;
+        Assert.Contains("width=\"600\" height=\"400\"", picture);
+        Assert.Contains("loading=\"lazy\"", picture);
+        Assert.Matches("(?s)class=\"picture no-picture\"((?!<li).)*Uden billede</a>", page);
+    }
+
+    [Fact]
     public async Task List_says_how_a_recipe_does_only_once_it_was_swiped()
     {
         var popular = NewRecipe("Græsk gryde");
@@ -65,8 +81,8 @@ public sealed class RecipesPageTests(DatabaseFixture database) : IDisposable
 
         var page = await GetAsync("/recipes");
         Assert.Equal(2, Regex.Count(page, "Liked"));
-        Assert.Matches("(?s)Græsk gryde</a>((?!<li>).)*Liked 2 of 3 swipes overall<", page);
-        Assert.Matches("(?s)Suppe</a>((?!<li>).)*Liked 0 of 1 swipe overall<", page);
+        Assert.Matches("(?s)Græsk gryde</a>((?!<li).)*Liked 2 of 3 swipes overall<", page);
+        Assert.Matches("(?s)Suppe</a>((?!<li).)*Liked 0 of 1 swipe overall<", page);
 
         static SwipeEvent NewSwipe(Recipe recipe, bool liked) =>
             new() { RecipeId = recipe.Id, Liked = liked, SwipedAt = DateTimeOffset.UtcNow };
@@ -88,14 +104,14 @@ public sealed class RecipesPageTests(DatabaseFixture database) : IDisposable
     }
 
     [Fact]
-    public async Task List_asks_hellofresh_for_a_small_image()
+    public async Task List_asks_hellofresh_for_an_image_the_size_of_a_tile()
     {
         var recipe = NewRecipe("Græsk gryde");
         recipe.Image = "https://img.hellofresh.com/f_auto,fl_lossy,h_640,q_auto,w_1200/hellofresh_s3/image/gryde.jpg";
         await SeedAsync(recipe);
 
         Assert.Contains(
-            "src=\"https://img.hellofresh.com/f_auto,fl_lossy,h_320,q_auto,w_480/hellofresh_s3/image/gryde.jpg\"",
+            "src=\"https://img.hellofresh.com/f_auto,fl_lossy,q_auto,w_600/hellofresh_s3/image/gryde.jpg\"",
             await GetAsync("/recipes"));
     }
 
