@@ -1,0 +1,235 @@
+/* The account pages, after Bootstrap and site.css. Most of them come from Identity's own package and are written for
+   Bootstrap, so this gives Bootstrap the site's tokens. Those follow light and dark by themselves; data-bs-theme on
+   <html> takes care of the Bootstrap colours that are not named here. */
+
+:root,
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
+  --bs-body-font-family: var(--font);
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--bg);
+  --bs-emphasis-color: var(--ink);
+  --bs-heading-color: var(--ink);
+  --bs-secondary-color: var(--muted);
+  --bs-secondary-bg: var(--press);
+  --bs-tertiary-bg: var(--layer-1);
+  --bs-border-color: var(--line);
+  --bs-link-color: var(--accent-text);
+  --bs-link-hover-color: var(--accent-text);
+  --bs-code-color: var(--ink);
+  --bs-form-invalid-color: var(--no);
+  --bs-form-invalid-border-color: var(--no);
+}
+
+/* The menu is ours: a row of tabs on a phone, a column when wide. */
+
+.account-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--space-12);
+  align-items: start;
+}
+
+.account-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.account-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.account-menu a:hover,
+.account-menu [aria-current] {
+  background: var(--press);
+}
+
+@media (min-width: 56rem) {
+  .account-page {
+    grid-template-columns: 14rem minmax(0, 40rem);
+  }
+
+  .account-menu {
+    flex-direction: column;
+  }
+}
+
+/* The package's pages. Two-factor login is a page of its own, the rest are beside the menu. */
+
+.account-page > div {
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--layer-1);
+  box-shadow: var(--lift);
+}
+
+.account-page [class^="col-"] {
+  width: 100%;
+}
+
+main h4 {
+  font-size: 1.125rem;
+  font-weight: 750;
+}
+
+main hr {
+  border-color: var(--field-line);
+}
+
+main ol {
+  padding-left: 1.25rem;
+}
+
+.btn {
+  --bs-btn-padding-x: var(--space-6);
+  --bs-btn-padding-y: 0;
+  --bs-btn-font-size: 1rem;
+  --bs-btn-font-weight: 700;
+  --bs-btn-line-height: 1.2;
+  --bs-btn-border-radius: var(--radius-pill);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-border-color: transparent;
+  --bs-btn-disabled-opacity: 0.35;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+}
+
+.btn-primary {
+  --bs-btn-color: var(--on-accent);
+  --bs-btn-bg: var(--accent);
+  --bs-btn-hover-color: var(--on-accent);
+  --bs-btn-hover-bg: var(--accent-press);
+  --bs-btn-active-color: var(--on-accent);
+  --bs-btn-active-bg: var(--accent-press);
+  --bs-btn-disabled-color: var(--on-accent);
+  --bs-btn-disabled-bg: var(--accent);
+}
+
+.btn-danger {
+  --bs-btn-color: var(--on-no);
+  --bs-btn-bg: var(--no);
+  --bs-btn-hover-color: var(--on-no);
+  --bs-btn-hover-bg: var(--no-press);
+  --bs-btn-active-color: var(--on-no);
+  --bs-btn-active-bg: var(--no-press);
+  --bs-btn-disabled-color: var(--on-no);
+  --bs-btn-disabled-bg: var(--no);
+}
+
+.btn-link {
+  --bs-btn-color: var(--accent-text);
+  --bs-btn-hover-color: var(--accent-text);
+  --bs-btn-active-color: var(--accent-text);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* Bootstrap floats the label inside the field. Here it goes above, as on the site's own forms. */
+
+.form-floating {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-floating > label {
+  position: static;
+  order: -1;
+  width: auto;
+  height: auto;
+  margin-bottom: 6px;
+  padding: 0;
+  border: 0;
+  color: var(--ink) !important;
+  font-weight: 650;
+  opacity: 1;
+  transform: none !important;
+}
+
+.form-floating > label::after {
+  display: none;
+}
+
+.form-control,
+.form-floating > .form-control {
+  height: 50px;
+  min-height: 50px;
+  padding: 0 var(--space-4) !important;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-field);
+  color: var(--ink);
+  background: var(--layer-2);
+}
+
+.form-control:focus {
+  color: var(--ink);
+  background: var(--layer-2);
+  outline: 3px solid var(--accent-text);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.form-control::placeholder,
+.form-floating > .form-control::placeholder {
+  color: var(--muted);
+}
+
+.form-check-input {
+  accent-color: var(--accent-text);
+}
+
+.text-danger {
+  color: var(--no) !important;
+}
+
+.alert {
+  --bs-alert-color: var(--ink);
+  --bs-alert-bg: var(--layer-2);
+  --bs-alert-border-color: var(--field-line);
+  --bs-alert-link-color: var(--accent-text);
+  --bs-alert-border-radius: var(--radius-field);
+}
+
+.alert-danger,
+.alert-warning {
+  --bs-alert-border-color: var(--no);
+}
+
+.alert-success {
+  --bs-alert-border-color: var(--accent-text);
+}
+
+.alert > :last-child {
+  margin-bottom: 0;
+}
+
+.table {
+  --bs-table-color: var(--ink);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--line);
+}
+
+main kbd,
+main code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--press);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
