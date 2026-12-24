@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Night-mode app</title>
+<meta name="theme-color" content="#0b0c0e">
+<script>
+// Before the first paint, so that a remembered choice never flashes the other mode.
+try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap">
+<style>
+/* ---------- Tokens: light value first, dark value second ---------- */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#e6e8eb, #0b0c0e);
+  --layer-1: light-dark(#f2f3f5, #15171a);
+  --layer-2: light-dark(#ffffff, #1f2226);
+  --press: light-dark(#d9dce0, #2c3035);
+  --ink: light-dark(#0e1012, #f6f7f8);
+  --muted: light-dark(#4f565e, #a7aeb6);
+  --line: light-dark(rgb(14 16 18 / 10%), rgb(255 255 255 / 10%));
+  --field-line: light-dark(#7a828b, #7b838c);
+  --accent: light-dark(#1fdd66, #3df07c);
+  --accent-press: light-dark(#14c457, #7cf7a6);
+  --on-accent: #06210f;
+  --accent-text: light-dark(#08692d, #3df07c);
+  --no: light-dark(#c4261a, #ff7a6b);
+  --on-no: light-dark(#ffffff, #2a0502);
+  --glass: light-dark(rgb(255 255 255 / 80%), rgb(21 23 26 / 80%));
+  --lift: 0 1px 2px light-dark(rgb(14 16 18 / 8%), transparent), inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 6%));
+  --float: 0 14px 36px light-dark(rgb(14 16 18 / 16%), rgb(0 0 0 / 60%));
+  /* Photos fade into the surface under them; text starts where the photo has ended. */
+  --fade-up: linear-gradient(to top, transparent 4%, #000 46%);
+  --fade-left: linear-gradient(to right, transparent, #000 48%);
+  --r-field: 14px;
+  --r-card: 24px;
+  --r-pill: 999px;
+  --head: 60px;
+  --tabs: 64px;
+  --safe: env(safe-area-inset-bottom, 0px);
+  --hero: url("https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1800&q=75&fit=crop");
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; --hero: url("https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=1800&q=75&fit=crop"); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --hero: url("https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=1800&q=75&fit=crop"); }
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); background: var(--bg); font: 1rem/1.5 "Schibsted Grotesk", system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1 { font-size: clamp(2.25rem, 6vw, 3.25rem); font-weight: 800; line-height: 1.05; letter-spacing: -.025em; }
+h2 { font-size: 1.375rem; font-weight: 750; line-height: 1.2; letter-spacing: -.01em; }
+a { color: var(--accent-text); text-underline-offset: .2em; }
+img { display: block; max-width: 100%; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+svg.i { width: 1.5em; height: 1.5em; flex: none; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.muted { color: var(--muted); }
+.wrap { width: min(100% - 32px, 72rem); margin-inline: auto; }
+.page { padding-block: 28px calc(var(--tabs) + var(--safe) + 40px); }
+.small { font-size: .875rem; }
+
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 0; border-radius: var(--r-pill); color: var(--on-accent); background: var(--accent); font-weight: 700; text-decoration: none; white-space: nowrap; transition: background .12s, transform .12s; }
+.button:hover { background: var(--accent-press); }
+.button:active { transform: scale(.97); }
+.button.secondary { color: var(--ink); background: var(--layer-2); box-shadow: inset 0 0 0 1px var(--field-line); }
+.button.secondary:hover { background: var(--press); }
+.button.compact { min-height: 44px; padding: 0 16px; font-size: .9375rem; }
+
+.field label { display: block; margin-bottom: 6px; font-weight: 650; }
+.input { width: 100%; min-height: 50px; padding: 0 16px; border: 1px solid var(--field-line); border-radius: var(--r-field); background: var(--layer-2); }
+::placeholder { color: var(--muted); opacity: 1; }
+.field small { display: block; margin-top: 6px; }
+
+/* ---------- The mockup's own strip: not part of the site ---------- */
+.strip { display: flex; gap: 4px; overflow-x: auto; padding: 0 12px; background: var(--layer-2); border-bottom: 1px solid var(--line); font-size: .875rem; scrollbar-width: none; }
+.strip a { flex: none; padding: 11px 10px; color: var(--muted); text-decoration: none; }
+.strip a[aria-current] { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px var(--accent-text); }
+
+/* ---------- Header and tabs: glass ---------- */
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+.site-header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); }
+.site-header nav { display: flex; align-items: center; gap: 4px; height: var(--head); }
+.site-header a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--ink); text-decoration: none; font-weight: 600; }
+.site-header .brand { margin-right: auto; padding-left: 0; font-size: 1.1875rem; font-weight: 850; letter-spacing: -.02em; }
+.site-header .page-link { display: none; }
+.theme { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; }
+.theme:hover { background: var(--press); }
+:root[data-now=dark] .moon, :root[data-now=light] .sun { display: none; }
+.dock { position: fixed; z-index: 6; inset: auto 12px calc(10px + var(--safe)); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--float); }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; height: var(--tabs); padding: 6px; gap: 6px; }
+.tabs a { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 22px; color: var(--ink); font-weight: 650; text-decoration: none; }
+.tabs a[aria-current] { background: var(--press); }
+.tabs a[aria-current] svg { color: var(--accent-text); }
+
+/* ---------- Landing ---------- */
+.landing { position: relative; display: flex; flex-direction: column; min-height: calc(100dvh - 44px); margin-top: calc(-1 * var(--head) - 1px); padding-bottom: calc(var(--tabs) + var(--safe) + 36px); isolation: isolate; }
+.landing::before { content: ""; flex: 1; min-height: 280px; margin-bottom: -20px; z-index: -1; background: var(--hero) 50% 50% / cover; -webkit-mask: var(--fade-up); mask: var(--fade-up); }
+.landing h1 { font-size: clamp(3.25rem, 15vw, 6.5rem); font-weight: 850; line-height: .95; letter-spacing: -.04em; }
+.landing p { max-width: 34rem; margin: 18px 0 22px; font-size: 1.0625rem; }
+.landing .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.site-footer { padding-block: 24px calc(var(--tabs) + var(--safe) + 32px); color: var(--muted); font-size: .875rem; }
+
+/* ---------- Pick start ---------- */
+.intro { max-width: 38rem; margin: 12px 0 32px; font-size: 1.0625rem; }
+.pick h2 + p { margin: 6px 0 18px; max-width: 38rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px 0 18px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--layer-2); box-shadow: var(--lift); font-weight: 650; touch-action: manipulation; transition: background .12s, color .12s; }
+.chip span { width: 1.875rem; color: var(--muted); font-size: .875rem; font-weight: 500; text-align: center; }
+.chip[data-state=yes] { color: var(--on-accent); background: var(--accent); border-color: transparent; }
+.chip[data-state=no] { color: var(--on-no); background: var(--no); border-color: transparent; }
+.chip[data-state=no] b { text-decoration: line-through 2px; }
+.chip b { font-weight: inherit; }
+.chip:not([data-state=any]) span { color: inherit; font-weight: 800; }
+.side { margin-top: 32px; }
+.start { position: fixed; z-index: 6; inset: auto 12px calc(10px + var(--safe)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 74px 20px; border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--float); }
+.start [role=status] { line-height: 1.1; font-weight: 600; }
+.start [role=status] strong { display: block; font-size: 1.5rem; font-weight: 850; letter-spacing: -.02em; }
+body[data-screen=pick] .dock { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; z-index: 7; }
+body[data-screen=pick] .page { padding-bottom: 190px; }
+
+/* ---------- Swipe ---------- */
+.swipe { position: relative; display: flex; flex-direction: column; width: min(100% - 24px, 27rem); height: max(34rem, calc(100dvh - var(--head) - 45px)); margin-inline: auto; padding-block: 12px calc(14px + var(--safe)); }
+.progress { display: flex; align-items: center; gap: 12px; margin: 0 4px 20px; }
+.progress h1 { font-size: 1.125rem; letter-spacing: -.01em; }
+.bar { flex: 1; height: 6px; border-radius: 3px; background: var(--press); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent-text); transition: width .25s; }
+.deck { position: relative; flex: 1; }
+.card { --like: 0; --pass: 0; position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 32px; background: var(--layer-2); box-shadow: var(--float); user-select: none; -webkit-user-select: none; }
+.card img { flex: 1; width: 100%; min-height: 0; object-fit: cover; -webkit-mask: var(--fade-up); mask: var(--fade-up); }
+.card .words { padding: 0 22px 22px; }
+.card h2 { font-size: 1.875rem; font-weight: 850; line-height: 1.05; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.card .facts { margin: 8px 0 4px; font-weight: 650; }
+.card.next { transform: translateY(-9px) scale(.93); transform-origin: top; opacity: .55; box-shadow: none; }
+.card.top { cursor: grab; touch-action: pan-y; }
+.card.top.drag { cursor: grabbing; }
+.card.top:not(.drag) { transition: transform .25s cubic-bezier(.2, .9, .3, 1.2); }
+.hint { position: absolute; z-index: 2; top: 22px; display: flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: var(--r-pill); font-size: 1.375rem; font-weight: 850; }
+.hint.like { left: 20px; color: var(--on-accent); background: var(--accent); opacity: var(--like); }
+.hint.pass { right: 20px; color: var(--on-no); background: var(--no); opacity: var(--pass); }
+.acts-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding-top: 16px; }
+.round { display: grid; place-items: center; width: 100%; height: 64px; border: 0; border-radius: var(--r-pill); font-size: 1.25rem; transition: transform .12s; }
+.round:active { transform: scale(.95); }
+.round.pass { color: var(--no); background: var(--layer-2); box-shadow: inset 0 0 0 2px currentcolor; }
+.round.like { color: var(--on-accent); background: var(--accent); }
+.round.like svg { fill: currentcolor; }
+.round.undo { width: 52px; height: 52px; color: var(--ink); background: var(--press); font-size: .9375rem; }
+.round:disabled { opacity: .35; cursor: default; }
+.key { display: none; }
+.done { margin: auto 0; text-align: center; }
+.done h2 { font-size: 3.25rem; font-weight: 850; letter-spacing: -.04em; outline: 0; }
+.done p { margin: 8px 0 24px; }
+.done .panel { margin-top: 32px; text-align: left; }
+.ambient { display: none; }
+
+/* ---------- Results ---------- */
+.panel { padding: 18px; border-radius: var(--r-card); background: var(--layer-1); box-shadow: var(--lift); }
+.share-row { display: flex; gap: 8px; margin-top: 8px; }
+.chosen { position: relative; margin-block: 20px; overflow: hidden; border-radius: 32px; background: var(--layer-1); box-shadow: var(--float); }
+.chosen img { width: 100%; height: 270px; object-fit: cover; -webkit-mask: var(--fade-up); mask: var(--fade-up); }
+.chosen > div { position: relative; padding: 0 22px 22px; }
+.chosen h2 { font-size: 1rem; letter-spacing: 0; color: var(--accent-text); }
+.chosen .title { margin: 4px 0; font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 850; line-height: 1; letter-spacing: -.035em; }
+.chosen .button { margin-top: 16px; }
+.only { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; margin-block: 12px 28px; padding: 0 18px; border-radius: 20px; background: var(--layer-1); box-shadow: var(--lift); font-weight: 650; cursor: pointer; }
+.only input { appearance: none; position: relative; flex: none; width: 52px; height: 32px; margin: 0; border-radius: 16px; background: var(--field-line); cursor: pointer; transition: background .15s; }
+.only input::before { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.only input:checked { background: var(--accent-text); }
+.only input:checked::before { transform: translateX(20px); background: var(--layer-2); }
+.people { display: grid; gap: 32px; }
+.people section > p { margin: 2px 0 12px; }
+.rows { display: grid; gap: 8px; }
+.rows li { display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: center; padding: 8px; border-radius: 20px; background: var(--layer-1); box-shadow: var(--lift); }
+.rows img { width: 104px; height: 104px; border-radius: 14px; object-fit: cover; background: var(--press); }
+.rows a { color: var(--ink); font-weight: 700; line-height: 1.25; text-decoration: none; }
+.rows a:hover { text-decoration: underline; }
+.rows .button { margin-top: 6px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--accent-text); font-size: .875rem; font-weight: 700; }
+.badge svg { width: 1.1em; height: 1.1em; fill: currentcolor; }
+body:has(#only-one:checked) .people li:not(.one) { display: none; }
+
+/* ---------- Recipes, log in, error ---------- */
+.search { display: flex; gap: 8px; max-width: 34rem; margin: 18px 0 14px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 14px; margin-top: 14px; }
+.tile { position: relative; overflow: hidden; border-radius: var(--r-card); background: var(--layer-1); box-shadow: var(--lift); }
+.tile img { width: 100%; height: 200px; object-fit: cover; -webkit-mask: var(--fade-up); mask: var(--fade-up); }
+.tile div { padding: 0 16px 16px; }
+.tile a { color: var(--ink); font-size: 1.125rem; font-weight: 750; line-height: 1.2; text-decoration: none; }
+.tile a::before { content: ""; position: absolute; inset: 0; }
+.narrow { max-width: 26rem; }
+.narrow form { display: grid; gap: 16px; margin: 24px 0; padding: 20px; border-radius: var(--r-card); background: var(--layer-1); box-shadow: var(--lift); }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.check input { width: 22px; height: 22px; accent-color: var(--accent-text); }
+.oops { display: grid; align-content: center; justify-items: start; gap: 14px; min-height: 60dvh; }
+
+.toast { position: fixed; z-index: 9; left: 50%; bottom: calc(var(--tabs) + var(--safe) + 28px); translate: -50% 0; padding: 12px 20px; border-radius: var(--r-pill); color: var(--bg); background: var(--ink); font-weight: 650; box-shadow: var(--float); transition: opacity .2s, transform .2s; }
+.toast:empty { opacity: 0; transform: translateY(8px); padding: 0; }
+body[data-screen=swipe] .dock { display: none; }
+
+/* ---------- Wide ---------- */
+@media (min-width: 56rem) {
+  :root { --tabs: 0px; --head: 68px; }
+  .dock { display: none; }
+  .site-header .page-link { display: inline-flex; padding: 0 14px; border-radius: var(--r-pill); }
+  .site-header .page-link[aria-current] { background: var(--press); }
+  .site-header .brand { margin-right: 20px; font-size: 1.375rem; }
+  .site-header .push { margin-right: auto; }
+  .page { padding-block: 48px 64px; }
+  .landing { justify-content: center; min-height: calc(100dvh - 44px); padding-block: 100px 40px; }
+  .landing::before { position: absolute; inset: 0 0 0 38%; margin: 0; -webkit-mask: var(--fade-left); mask: var(--fade-left); }
+  .landing .text { max-width: 33rem; }
+  .landing p { font-size: 1.1875rem; }
+  .pick form { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 56px; align-items: start; }
+  .side { position: relative; margin-top: -120px; overflow: hidden; padding: 250px 24px 24px; border-radius: 32px; box-shadow: var(--float); background: linear-gradient(to top, var(--layer-1) 52%, transparent 78%), url("https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=900&q=75&fit=crop") 50% 0 / auto 340px no-repeat var(--layer-1); }
+  .start { position: static; margin-top: 22px; padding: 0; border: 0; box-shadow: none; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body[data-screen=pick] .page { padding-bottom: 64px; }
+  .chip { min-height: 52px; font-size: 1.0625rem; }
+  .swipe { height: max(38rem, calc(100dvh - var(--head) - 45px)); padding-block: 20px 28px; }
+  #position { color: var(--ink); }
+  .ambient { display: block; position: absolute; z-index: -1; inset: var(--head) 0 0; overflow: hidden; }
+  .ambient img { width: 100%; height: 100%; object-fit: cover; filter: blur(70px) saturate(1.3); opacity: .3; transform: scale(1.5); }
+  .key { display: block; position: absolute; top: 44%; width: 11rem; color: var(--ink); font-size: 2rem; font-weight: 850; letter-spacing: -.03em; }
+  .key kbd { display: block; font: inherit; font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+  .key.l { right: calc(100% + 40px); text-align: right; } .key.r { left: calc(100% + 40px); }
+  .chosen { display: flex; min-height: 420px; align-items: center; }
+  .chosen img { position: absolute; inset: 0 0 0 auto; width: 62%; height: 100%; -webkit-mask: var(--fade-left); mask: var(--fade-left); }
+  .chosen > div { max-width: 30rem; padding: 40px; }
+  .result-tools { display: grid; grid-template-columns: 1fr 24rem; gap: 16px; margin-bottom: 36px; }
+  .result-tools .only { margin: 0; border-radius: var(--r-card); }
+  .people { grid-template-columns: 1fr 1fr; gap: 28px; }
+  .toast { bottom: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+/* Browsers before 2024 have no light-dark(): they get the light set. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root { --bg: #e6e8eb; --layer-1: #f2f3f5; --layer-2: #fff; --press: #d9dce0; --ink: #0e1012; --muted: #4f565e; --line: rgb(14 16 18 / 10%); --field-line: #7a828b; --accent: #1fdd66; --accent-press: #14c457; --accent-text: #08692d; --no: #c4261a; --on-no: #fff; --glass: rgb(255 255 255 / 80%); --lift: none; --float: 0 12px 32px rgb(14 16 18 / 16%); }
+}
+</style>
+</head>
+<body data-screen="landing">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.4A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9.500 1.800C21.500 12 19 15.500 12 20.500z"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M8 4L4 8l4 4M4 8h10a6 6 0 0 1 0 12h-4"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M19 5l-1.400 1.400M6.400 17.600L5 19"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="cards" viewBox="0 0 24 24"><rect x="8" y="4" width="12" height="16" rx="3"/><path d="M4 7v10"/></symbol>
+</svg>
+
+<nav class="strip" aria-label="Mockup screens">
+  <a href="#landing">Landing</a><a href="#pick">Pick start</a><a href="#swipe">Swipe</a><a href="#results">Results</a><a href="#recipes">Recipes</a><a href="#login">Log in</a><a href="#error">Error</a>
+</nav>
+
+<header class="site-header glass">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="#landing">DinnerPicker</a>
+    <a class="page-link" href="#recipes">Recipes</a>
+    <a class="page-link push" href="#pick">Pick dinner</a>
+    <button class="theme" id="theme" type="button"><svg class="i moon"><use href="#moon"/></svg><svg class="i sun"><use href="#sun"/></svg></button>
+    <a href="#login">Log in</a>
+    <a href="#login">Sign up</a>
+  </nav>
+</header>
+
+<main>
+  <section id="s-landing" class="landing">
+    <div class="wrap"><div class="text">
+      <h1>What’s for dinner?</h1>
+      <p>DinnerPicker gathers dinner recipes from HelloFresh and Valdemarsro in one place. Search them all at once, and open the one you like on the site it comes from.</p>
+      <div class="acts"><a class="button" href="#recipes">Browse recipes</a><span><a href="#login">Sign up</a> or <a href="#login">Log in</a></span></div>
+    </div></div>
+  </section>
+
+  <section id="s-pick" class="pick wrap page" hidden>
+    <h1>Pick dinner</h1>
+    <p class="intro">Swipe through 20 to 25 random dinners and keep the ones you like. Share the link, and others swipe through the same ones.</p>
+    <form id="pick-form">
+      <div>
+        <h2 id="feel">What do you feel like?</h2>
+        <p class="muted">Tap once for yes, twice for no, and once more to clear it. With more than one yes, a dinner needs just one of them.</p>
+        <div class="chips" id="chips" role="group" aria-labelledby="feel"></div>
+      </div>
+      <div class="side">
+        <div class="field"><label for="name">Your name</label><input class="input" id="name" value="Jonas" maxlength="40" autocomplete="nickname" required><small class="muted">Everyone with the link sees it.</small></div>
+        <div class="start glass"><p role="status" id="count"></p><button class="button">Start picking</button></div>
+      </div>
+    </form>
+  </section>
+
+  <section id="s-swipe" hidden>
+    <div class="ambient" aria-hidden="true"><img id="ambient" alt=""></div>
+    <div class="swipe">
+      <div class="progress" id="progress"><h1>Swipe</h1><div class="bar" aria-hidden="true"><i></i></div><p class="muted" id="position"></p></div>
+      <div class="deck" id="deck"></div>
+      <div class="acts-bar" id="acts-bar">
+        <button class="round pass" id="pass" type="button" aria-label="Pass" title="Pass (←)"><svg class="i"><use href="#x"/></svg></button>
+        <button class="round undo" id="undo" type="button" aria-label="Undo last swipe" title="Undo last swipe"><svg class="i"><use href="#undo"/></svg></button>
+        <button class="round like" id="like" type="button" aria-label="Like" title="Like (→)"><svg class="i"><use href="#heart"/></svg></button>
+      </div>
+      <p class="key l" aria-hidden="true">Pass<kbd>← key</kbd></p><p class="key r" aria-hidden="true">Like<kbd>→ key</kbd></p>
+      <div class="done" id="done" hidden>
+        <h2 tabindex="-1" id="done-title">Done</h2>
+        <p>You have been through all 24 dinners.</p>
+        <a class="button" href="#results">See the results</a>
+        <div class="panel"><label for="link2">Send this link to anyone who should swipe too</label><div class="share-row"><input class="input" id="link2" readonly value="https://dinnerpicker.example/pick/k7m2x"><button class="button secondary copy" type="button">Copy</button></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-results" class="wrap page" hidden>
+    <h1>Results</h1>
+    <div id="dinner" aria-live="polite"></div>
+    <div class="result-tools">
+      <div class="panel"><label for="link"><strong>Send this to the other person</strong></label><div class="share-row"><input class="input" id="link" readonly value="https://dinnerpicker.example/pick/k7m2x"><button class="button secondary copy" type="button">Copy link</button></div></div>
+      <label class="only">Only one person liked<input type="checkbox" id="only-one"></label>
+    </div>
+    <div class="people" id="people"></div>
+  </section>
+
+  <section id="s-recipes" class="wrap page" hidden>
+    <h1>Recipes</h1>
+    <form class="search" role="search"><input class="input" id="q" type="search" aria-label="Search recipes" placeholder="Dish or ingredient"><button class="button">Search</button></form>
+    <p class="muted" id="found"></p>
+    <ul class="tiles" id="tiles"></ul>
+  </section>
+
+  <section id="s-login" class="wrap page narrow" hidden>
+    <h1>Log in</h1><p style="margin-top:10px">Good to see you again. What's for dinner?</p>
+    <form><div class="field"><label for="mail">Email</label><input class="input" id="mail" type="email" autocomplete="username"></div>
+      <div class="field"><label for="pw">Password</label><input class="input" id="pw" type="password" autocomplete="current-password"></div>
+      <label class="check"><input type="checkbox" id="remember">Remember me</label><button class="button">Log in</button></form>
+    <p>New here? <a href="#login">Sign up</a></p>
+  </section>
+
+  <section id="s-error" class="wrap page oops" hidden>
+    <h1>Something went wrong</h1><p>Sorry, that didn't work. It's our fault, not yours. Try again in a moment.</p>
+    <a class="button" href="#landing">Go to the front page</a><p class="muted small">Request id: sample-request-id</p>
+  </section>
+</main>
+
+<footer class="site-footer wrap">Recipes belong to the sites they come from. Each one links to its original.</footer>
+<nav class="dock glass tabs" aria-label="Main, at the bottom"><a href="#recipes"><svg class="i"><use href="#list"/></svg>Recipes</a><a href="#pick"><svg class="i"><use href="#cards"/></svg>Pick dinner</a></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const photo = (id, w, h) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&q=75&fit=crop`;
+  // Sample dinners. The words are markup-safe because they are written here; the site escapes its own.
+  const D = [
+    ['Hjemmelavede burgere', '45 min · Valdemarsro', 'Hakket oksekød, burgerboller, cheddar, tomat', '1568901346375-23c9450c58cd'],
+    ['Panang karry med kylling', '35 min · Valdemarsro', 'Kylling, kokosmælk, karrypasta, ris', '1585937421612-70a008356fbe'],
+    ['Stegt laks med urtenudler', '25 min · ~610 kcal · HelloFresh', 'Laks, nudler, spinat, lime', '1519708227418-c8fd9a32b7a2'],
+    ['Nem og hurtig Lasagne', '30 min · Valdemarsro', 'Hakket oksekød, lasagneplader, tomat, ost', '1574894709920-11b28e7367e3'],
+    ['Pizza med kylling og rødløg', '40 min · ~780 kcal · HelloFresh', 'Kylling, pizzadej, mozzarella, rødløg', '1565299624946-b28f40a0ae38'],
+    ['Tagliatelle med oksekød', '30 min · ~720 kcal · HelloFresh', 'Oksekød, tagliatelle, spinat, tomat', '1551183053-bf91a1d81141'],
+    ['Helstegt kylling med urter', '90 min · Valdemarsro', 'Kylling, persille, hvidløg, citron', '1598103442097-8b74394b95c6'],
+  ].map(([title, facts, food, img], id) => ({ id, title, facts, food, img, min: facts.split(' · ')[0], from: facts.split(' · ').pop() }));
+  const TOTAL = 24, FIRST = 18;
+
+  /* Light and dark: follow the system until someone chooses; choosing what the system has goes back to following it. */
+  const root = document.documentElement, night = matchMedia('(prefers-color-scheme: dark)');
+  const now = () => root.dataset.theme || (night.matches ? 'dark' : 'light');
+  const paint = () => {
+    root.dataset.now = now();
+    $('theme').setAttribute('aria-label', now() === 'dark' ? 'Use light mode' : 'Use dark mode');
+    $('theme').title = $('theme').getAttribute('aria-label');
+    document.querySelector('meta[name=theme-color]').content = now() === 'dark' ? '#0b0c0e' : '#e6e8eb';
+  };
+  $('theme').onclick = () => {
+    const next = now() === 'dark' ? 'light' : 'dark', same = next === (night.matches ? 'dark' : 'light');
+    if (same) delete root.dataset.theme; else root.dataset.theme = next;
+    try { same ? localStorage.removeItem('theme') : localStorage.setItem('theme', next); } catch {}
+    paint();
+  };
+  night.addEventListener('change', paint);
+  paint();
+
+  /* Screens */
+  const screens = ['landing', 'pick', 'swipe', 'results', 'recipes', 'login', 'error'];
+  const show = () => {
+    const s = screens.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'landing';
+    document.body.dataset.screen = s;
+    for (const x of screens) $('s-' + x).hidden = x !== s;
+    for (const a of document.querySelectorAll('.strip a, .page-link, .tabs a')) a.toggleAttribute('aria-current', a.hash === '#' + s);
+    const strip = document.querySelector('.strip'), here = strip.querySelector('[aria-current]');
+    strip.scrollLeft = here.offsetLeft - 60;
+    scrollTo(0, 0);
+  };
+  addEventListener('hashchange', show);
+
+  /* Pick start */
+  const food = ['Rice', 'Pasta', 'Potatoes', 'Chicken', 'Beef', 'Pork', 'Lamb', 'Fish', 'Shellfish', 'Vegetarian', 'Cheese', 'Eggs', 'Beans and lentils', 'Mushrooms', 'Nuts'];
+  const state = { Chicken: 'yes', Beef: 'yes', Fish: 'yes', Shellfish: 'no' };
+  const START_COUNT = 1775;
+  const count = () => {
+    // The first number is the site's own for this filter; after a tap it is only a stand-in that moves.
+    const v = Object.values(state), yes = v.filter(x => x === 'yes').length, no = v.filter(x => x === 'no').length;
+    const n = yes === 3 && no === 1 && state.Chicken && state.Beef && state.Fish && state.Shellfish === 'no' ? START_COUNT : Math.round((yes ? Math.min(3300, 620 * yes) : 3794) * .94 ** no);
+    $('count').innerHTML = `<strong>${n}</strong> recipes match`;
+  };
+  $('chips').innerHTML = food.map(f => `<button type="button" class="chip" data-food="${f}"><b>${f}</b> <span></span></button>`).join('');
+  const chip = c => { const s = state[c.dataset.food] || 'any'; c.dataset.state = s; c.lastElementChild.textContent = s; };
+  for (const c of $('chips').children) {
+    chip(c);
+    c.onclick = () => { const f = c.dataset.food; state[f] = { any: 'yes', yes: 'no', no: 'any' }[state[f] || 'any']; if (state[f] === 'any') delete state[f]; chip(c); count(); };
+  }
+  count();
+  $('pick-form').onsubmit = e => { e.preventDefault(); at = 0; deal(); location.hash = 'swipe'; };
+
+  /* Swipe */
+  let at = 0, drag = null;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const face = d => `<img src="${photo(d.img, 900, 1100)}" alt="" draggable="false"><span class="hint like" aria-hidden="true">Like</span><span class="hint pass" aria-hidden="true">Pass</span><div class="words"><h2 lang="da">${d.title}</h2><p class="facts">${d.facts}</p><p class="muted" lang="da">${d.food}</p></div>`;
+  const deal = () => {
+    const d = D[at], over = !d;
+    for (const id of ['progress', 'deck', 'acts-bar']) $(id).hidden = over;
+    for (const k of document.querySelectorAll('.key')) k.hidden = over;
+    $('done').hidden = !over;
+    if (over) return $('done-title').focus();
+    $('position').textContent = `${FIRST + at} of ${TOTAL}`;
+    document.querySelector('.bar i').style.width = `${(FIRST + at) / TOTAL * 100}%`;
+    $('ambient').src = photo(d.img, 300, 200);
+    $('undo').disabled = at === 0;
+    $('deck').innerHTML = (D[at + 1] ? `<article class="card next" aria-hidden="true">${face(D[at + 1])}</article>` : '') + `<article class="card top">${face(d)}</article>`;
+  };
+  const top = () => document.querySelector('.card.top');
+  const limit = () => Math.min(top().offsetWidth * .3, 120);
+  const move = x => {
+    const c = top(), k = Math.min(Math.abs(x) / limit(), 1);
+    c.style.transform = x ? `translateX(${x}px) rotate(${x / 24}deg)` : '';
+    c.style.setProperty('--like', x > 0 ? k : 0); c.style.setProperty('--pass', x < 0 ? k : 0);
+  };
+  const swipe = liked => {
+    if (!D[at]) return;
+    const c = top(), from = c.style.transform || 'none', dir = liked ? 1 : -1;
+    at++; deal();
+    if (calm.matches || $('deck').hidden) return;
+    c.className = 'card'; c.inert = true; c.style.zIndex = 3; c.style.setProperty(liked ? '--like' : '--pass', 1);
+    $('deck').append(c);
+    c.animate([{ transform: from }, { transform: `translateX(${dir * innerWidth}px) rotate(${dir * 22}deg)`, opacity: 0 }], { duration: 300, easing: 'ease-in' }).finished.finally(() => c.remove());
+  };
+  $('like').onclick = () => swipe(true); $('pass').onclick = () => swipe(false);
+  $('undo').onclick = () => { if (at) { at--; deal(); } };
+  $('deck').onpointerdown = e => { const c = e.target.closest('.top'); if (!c || e.button) return; drag = { id: e.pointerId, x: e.clientX, dx: 0 }; $('deck').setPointerCapture(e.pointerId); c.classList.add('drag'); };
+  $('deck').onpointermove = e => { if (drag?.id === e.pointerId) move(drag.dx = e.clientX - drag.x); };
+  $('deck').onpointerup = e => { if (drag?.id !== e.pointerId) return; const { dx } = drag; drag = null; top().classList.remove('drag'); Math.abs(dx) >= limit() ? swipe(dx > 0) : move(0); };
+  $('deck').onpointercancel = () => { if (drag) { drag = null; top().classList.remove('drag'); move(0); } };
+  addEventListener('keydown', e => {
+    if (document.body.dataset.screen !== 'swipe' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input')) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); swipe(e.key === 'ArrowRight'); }
+  });
+  deal();
+
+  /* Results */
+  const people = [['Jonas (you)', [1, 2, 0, 5]], ['Mette', [1, 2, 6, 3]]];
+  let chosen = 1;
+  const heart = '<svg class="i"><use href="#heart"/></svg>';
+  const results = () => {
+    const d = D[chosen];
+    $('dinner').innerHTML = `<section class="chosen"><img src="${photo(d.img, 1200, 800)}" alt=""><div><h2>Dinner is chosen</h2><p class="title" lang="da">${d.title}</p><p>${d.min}</p><a class="button" href="#results">Open the recipe</a></div></section>`;
+    $('people').innerHTML = people.map(([who, liked], p) => `<section><h2>${who}</h2><p class="muted">Done, liked ${liked.length} of ${TOTAL}</p><ul class="rows">${liked.map(id => {
+      const all = people.every(([, l]) => l.includes(id)), r = D[id];
+      return `<li class="${all ? '' : 'one'}"><img src="${photo(r.img, 240, 240)}" alt=""><div><a href="#results" lang="da">${r.title}</a><p class="muted small">${r.min}</p>${all ? `<p class="badge">${heart}Everyone liked this</p>` : ''}${id === chosen ? '<p><strong>Chosen for dinner</strong></p>' : `<div><button type="button" class="button secondary compact" id="choose-${p}-${id}" data-id="${id}" aria-label="Choose this: ${r.title}">Choose this</button></div>`}</div></li>`;
+    }).join('')}</ul></section>`).join('');
+  };
+  $('people').onclick = e => { const b = e.target.closest('[data-id]'); if (b) { chosen = +b.dataset.id; results(); scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); } };
+  results();
+
+  /* Recipes, log in, copy */
+  const list = () => {
+    const q = $('q').value.trim().toLowerCase(), hits = D.filter(d => (d.title + d.food).toLowerCase().includes(q));
+    $('found').textContent = hits.length ? `${hits.length} ${hits.length === 1 ? 'recipe' : 'recipes'}` : 'No recipes match that.';
+    $('tiles').innerHTML = hits.map(d => `<li class="tile"><img src="${photo(d.img, 600, 450)}" alt="" loading="lazy"><div><a href="#recipes" lang="da">${d.title}</a><p class="muted small">${d.from} · ${d.min}</p></div></li>`).join('');
+  };
+  list();
+  document.querySelector('.search').onsubmit = e => { e.preventDefault(); list(); };
+  document.querySelector('.narrow form').onsubmit = e => e.preventDefault();
+  let gone;
+  for (const b of document.querySelectorAll('.copy')) b.onclick = async () => {
+    const field = b.previousElementSibling; field.select();
+    let ok = true; try { await navigator.clipboard.writeText(field.value); } catch { ok = document.execCommand('copy'); }
+    $('toast').textContent = ok ? 'Copied' : 'Could not copy. The link is selected, so copy it from there.';
+    clearTimeout(gone); gone = setTimeout(() => $('toast').textContent = '', 2500);
+  };
+  show();
+}
+</script>
+</body>
+</html>
