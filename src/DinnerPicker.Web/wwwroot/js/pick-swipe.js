@@ -31,6 +31,7 @@
   const left = JSON.parse(byId('swipe-cards').textContent);
   let saving = 0;
   let lastSaved = null;
+  let pausedUntil = 0;
 
   function putBack(entry) {
     left.push(entry);
@@ -93,7 +94,7 @@
 
   async function swipe(liked) {
     const entry = left[0];
-    if (!entry) return;
+    if (!entry || performance.now() < pausedUntil) return;
 
     flyOut(liked);
     left.shift();
@@ -107,6 +108,8 @@
       console.warn(error);
       entry.failed = liked;
       putBack(entry);
+      // Someone swiping fast may have meant the card that this one just replaced.
+      pausedUntil = performance.now() + 500;
     }
     saving--;
     render();

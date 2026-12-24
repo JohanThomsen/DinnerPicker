@@ -102,7 +102,7 @@ main:has(.swipe) {
 }
 
 .swipe-text {
-  min-height: 9.5rem;
+  min-height: 12.5rem; /* Three lines each of title and ingredients, so that the buttons mostly stay put. */
   padding: 1rem 1rem 0;
 }
 
@@ -184,6 +184,7 @@ main:has(.swipe) {
 .swipe-done h2 {
   margin: 0;
   font-size: 1.5rem;
+  outline: none; /* The script moves the focus here for screen readers; there is nothing to press. */
 }
 
 .swipe-share {
