@@ -49,7 +49,9 @@
         }
         applyTheme(storedTheme());
     </script>
-    <link rel="preload" href="~/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    @* The "!" keeps the tag helper from adding a fingerprint: site.css asks for the plain name, and with two names the
+       font is downloaded twice. *@
+    <!link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
     @if (isAccountPage)
     {
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
