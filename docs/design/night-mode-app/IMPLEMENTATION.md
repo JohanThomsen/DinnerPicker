@@ -155,3 +155,5 @@ what it does to ours before using one there.
 - The light/dark button is named "Dark mode" and is pressed or not, for screen readers. "Use light mode" or "Use dark mode"
   is its tooltip: a name that changes together with a pressed state would say it twice, the second time wrong.
 - `--no-press`, the hover of a danger button, is new.
+- The recipe list has two columns on a phone, not one, and three to four when wide: `.recipe-tiles` on top of `.tiles`. The
+  task asked for that.

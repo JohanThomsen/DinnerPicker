@@ -17,11 +17,18 @@ public record RecipeListItem(
         _ => Source,
     };
 
-    /// <summary>HelloFresh resizes by URL: this asks for 40 kB instead of 170 kB. Other images stay as they are.</summary>
-    public string? Thumbnail => ThumbnailOf(Image);
+    /// <summary>Wide enough for a tile on a sharp screen.</summary>
+    public string? Thumbnail => ThumbnailOf(Image, 600);
 
-    public static string? ThumbnailOf(string? image) =>
-        image?.Replace("/f_auto,fl_lossy,h_640,q_auto,w_1200/", "/f_auto,fl_lossy,h_320,q_auto,w_480/");
+    /// <summary>
+    /// HelloFresh resizes by URL: 600 px wide is 45 kB instead of 160 kB. Without a height it keeps the picture's own
+    /// proportions. Other images stay as they are. Null without a picture, which HelloFresh also says with an address that
+    /// has no file name.
+    /// </summary>
+    public static string? ThumbnailOf(string? image, int width = 480) =>
+        image is null || image.EndsWith('/')
+            ? null
+            : image.Replace("/f_auto,fl_lossy,h_640,q_auto,w_1200/", $"/f_auto,fl_lossy,q_auto,w_{width}/");
 }
 
 public class IndexModel(DinnerPickerDbContext db, PickSessionService sessions) : PageModel

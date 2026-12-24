@@ -23,21 +23,21 @@ else
 {
     <p class="muted">@Model.Total @(Model.Total == 1 ? "recipe" : "recipes")</p>
 
-    <ul class="recipes">
+    <ul class="tiles recipe-tiles">
         @foreach (var recipe in Model.Recipes)
         {
-            <li>
+            <li class="tile">
                 @if (recipe.Thumbnail is null)
                 {
-                    <span class="thumbnail"></span>
+                    <span class="picture no-picture"></span>
                 }
                 else
                 {
-                    <img class="thumbnail" src="@recipe.Thumbnail" alt="" width="120" height="80" loading="lazy" />
+                    <img class="picture" src="@recipe.Thumbnail" alt="" width="600" height="400" loading="lazy" />
                 }
-                <div>
+                <div class="tile-text">
                     <a href="@recipe.Url" lang="@recipe.Lang">@recipe.Title</a>
-                    <p class="muted">
+                    <p class="muted small">
                         @recipe.SourceName
                         @if (recipe.TotalTimeMinutes is { } minutes)
                         {
@@ -55,12 +55,12 @@ else
         <nav class="pager" aria-label="Pages">
             @if (Model.PageNumber > 1)
             {
-                <a rel="prev" asp-page="/Recipes/Index" asp-route-q="@Model.Search" asp-route-p="@(Model.PageNumber - 1)">← Previous</a>
+                <a class="button secondary" rel="prev" asp-page="/Recipes/Index" asp-route-q="@Model.Search" asp-route-p="@(Model.PageNumber - 1)">← Previous</a>
             }
             <span>Page @Model.PageNumber of @Model.PageCount</span>
             @if (Model.PageNumber < Model.PageCount)
             {
-                <a rel="next" asp-page="/Recipes/Index" asp-route-q="@Model.Search" asp-route-p="@(Model.PageNumber + 1)">Next →</a>
+                <a class="button secondary" rel="next" asp-page="/Recipes/Index" asp-route-q="@Model.Search" asp-route-p="@(Model.PageNumber + 1)">Next →</a>
             }
         </nav>
     }
