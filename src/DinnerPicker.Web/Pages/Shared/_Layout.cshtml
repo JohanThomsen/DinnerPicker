@@ -37,11 +37,11 @@
         }
         function applyTheme(choice) {
             const root = document.documentElement;
-            if (choice) root.dataset.theme = choice; else delete root.dataset.theme;
             // Without light-dark() a browser only gets the light colours, see site.css.
-            const canBeDark = CSS.supports('color', 'light-dark(#000, #fff)');
-            const showing = choice ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            root.dataset.bsTheme = canBeDark ? showing : 'light';
+            if (!CSS.supports('color', 'light-dark(#000, #fff)')) choice = 'light';
+
+            if (choice) root.dataset.theme = choice; else delete root.dataset.theme;
+            root.dataset.bsTheme = choice ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
             for (const meta of document.querySelectorAll('[data-theme-color]')) {
                 const mode = meta.dataset.themeColor;
                 meta.media = !choice ? `(prefers-color-scheme: ${mode})` : mode === choice ? 'all' : 'not all';

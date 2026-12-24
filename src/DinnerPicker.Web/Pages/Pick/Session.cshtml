@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Swipe";
     var total = Model.Session.Cards.Count;
+    // On a short phone the bar at the bottom would lie on top of the pass and like buttons.
+    ViewData["NoTabs"] = Model.Me is not null;
 }
 
 @section Styles {

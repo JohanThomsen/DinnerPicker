@@ -763,8 +763,8 @@ body:has(
     font-size: 1.375rem;
   }
 
-  .site-header .theme-toggle {
-    margin-left: auto;
+  .site-header .page-link:last-of-type {
+    margin-right: auto;
   }
 }
 
@@ -836,7 +836,8 @@ body:has(
 
   .landing::before {
     position: absolute;
-    inset: 0 0 0 38%;
+    /* From where the text column is about to end, so that the photo is still faint behind its last words. */
+    inset: 0 0 0 calc(max(0px, (100% - 72rem) / 2) + 31rem);
     margin: 0;
     -webkit-mask: var(--fade-left);
     mask: var(--fade-left);

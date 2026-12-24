@@ -52,7 +52,7 @@ Set these at the top of a page:
 
 | | |
 | --- | --- |
-| `ViewData["NoTabs"] = true` | No bottom tab bar, for a page with its own buttons there (swipe) |
+| `ViewData["NoTabs"] = true` | No bottom tab bar, for a page with its own buttons there. The swipe page has it, once someone has joined |
 | `ViewData["MainClass"] = "landing"` | Replaces `wrap` on `<main>`, for a page that uses the full width. Put a `.wrap` inside it |
 
 Something that sticks to the bottom starts above the tab bar with `bottom: var(--bottom-bar)`. The tab bar hides itself
