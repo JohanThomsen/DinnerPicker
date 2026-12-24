@@ -1,6 +1,6 @@
 # Database schema
 
-PostgreSQL, defined by the entities in `src/DinnerPicker.Data` and one EF Core migration. Names are snake_case.
+PostgreSQL, defined by the entities in `src/DinnerPicker.Data` and the EF Core migrations. Names are snake_case.
 
 ## Tables
 
@@ -12,9 +12,13 @@ PostgreSQL, defined by the entities in `src/DinnerPicker.Data` and one EF Core m
 | `recipe_variants` | `(recipe_id, position)` | `source_id`, `title`, `url`, `lang`, `reason` |
 | `favourites` | `(user_id, recipe_id)` | `created_at` |
 | `ratings` | `(user_id, recipe_id)` | `stars` (checked 1 to 5), `created_at`, `updated_at` |
+| `pick_sessions` | `id`; unique `code` | One round of picking dinner: `created_at`, `created_by_user_id` (null for a guest), `included_types`, `excluded_types`, `chosen_recipe_id` (null until the final selection) |
+| `pick_session_recipes` | `(session_id, position)`; unique `(session_id, recipe_id)` | The recipes drawn for it, in order |
+| `pick_participants` | `id`; unique `(session_id, user_id)` and `(session_id, guest_token)` | `display_name`, `user_id` or `guest_token` (checked: exactly one), `is_creator`, `joined_at` |
+| `pick_swipes` | `(participant_id, recipe_id)` | `liked`, `swiped_at` (of the latest answer) |
 | `users`, `roles`, `user_roles`, `user_claims`, `user_logins`, `user_tokens`, `role_claims` | Identity's own | ASP.NET Core Identity; `user_logins` is where Google sign-ins land |
 
-Positions are 0-based and follow the record's list order. Ingredient positions run across groups.
+Positions are 0-based. Those of a recipe's parts follow the record's list order. Ingredient positions run across groups.
 
 ## Record field to column
 
@@ -41,7 +45,13 @@ file, becomes midnight UTC. Npgsql only accepts UTC values, so convert before sa
 - **Surrogate key plus `(source, source_id)`.** Favourites and ratings point at `recipes.id`, so a new import must
   update the existing row it finds by `(source, source_id)`, never delete and insert.
 - **Recipes that people saved cannot be deleted.** The foreign keys from `favourites` and `ratings` to `recipes`
-  restrict. Deleting a user does remove their favourites and ratings.
+  restrict, and so do those from the pick tables. Deleting a user does remove their favourites and ratings.
+- **A pick session outlives the account that started it.** Deleting a user removes them as a participant, with their
+  swipes, and empties `created_by_user_id`. The others keep the session, but nobody can choose any more: the creator is
+  the participant with `is_creator`, which guests can be too.
+- **`guest_token` is a secret.** It is the guest's cookie, and whoever has it is that guest.
+- **Food types are ids in `text[]`, not a table.** The list and its word lists are code, `FoodTypes` in
+  `src/DinnerPicker.Data/Picking`. An id that is stored must keep its meaning.
 - **Keywords, categories and cuisine are `text[]`, not tag tables.** They are plain labels owned by the source: at most
   a dozen per recipe, replaced as a whole on import, with nothing else to say about a tag. A GIN index answers "has
   this keyword", and `unnest` lists them all. Tag tables would add three joins for no gain.

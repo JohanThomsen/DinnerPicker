@@ -4,6 +4,7 @@ A website for picking dinner. It gathers about 3800 dinner recipes from HelloFre
 one place. Search them by dish or ingredient, and open the one you like on the site it comes from.
 
 - Search that knows Danish word endings and looks through the ingredients too
+- Pick dinner by swiping, alone or with others through a link (the groundwork is in, the pages are being built)
 - Accounts with email and password, two-factor login, and Google sign-in when you configure it
 - The database is ready for favourites and ratings; the pages for them are not built yet
 - Runs as two containers behind nginx
@@ -130,6 +131,35 @@ page and the ones that resend the confirmation or change the email answer 404. T
    page to anyone.
 2. Set `options.SignIn.RequireConfirmedAccount = true` in `AddDefaultIdentity`. Accounts made before that are
    unconfirmed, and must confirm before they can log in again.
+
+## Picking dinner
+
+Someone chooses food types to include or exclude and starts a **pick session**: 20 to 25 random dinners that pass, or
+all of them when there are fewer. Everyone who opens its link, `/pick/{code}`, swipes through the same recipes in the
+same order, logged in or as a guest. `/pick/{code}/results` shows what each person liked, and the one who started it
+makes the final selection.
+
+- `src/DinnerPicker.Data/Picking`: `PickSessionService` does everything the pages need, and says in its comments when
+  it returns null. It lives beside the data because it needs nothing of the web. `FoodTypes` has the food types and
+  the Danish words that mark them. "Include" wants the food itself; "exclude" and "vegetarian" also mind the stocks and
+  sauces in the word lists, so a dish with fish sauce does not count as fish but is left out when fish is excluded. It
+  goes by the ingredients the source lists, so it is not an allergy check.
+- `src/DinnerPicker.Web/Picking`: `PickIdentity.Current(HttpContext)` says who the visitor is, by account or by a guest
+  cookie. A guest who logs in halfway is someone new in the session, and no longer its creator.
+- `POST /pick/{code}/swipes` with `{ "recipeId": 1, "liked": true }` answers 204 when saved, 400 for a recipe that is
+  not in the session, 403 for someone who has not joined and 404 for an unknown session.
+- Ask people for a display name. A user name is their email, which the others in the session should not see.
+
+The pages are stubs. Who builds what, at the same time:
+
+| Task | Owns |
+| --- | --- |
+| DP-9 | `Pages/Pick/Index.*`: the filter and the start |
+| DP-10 | `Pages/Pick/Session.*` and `wwwroot/js/pick-swipe.js`: the swipe cards |
+| DP-11 | `Pages/Pick/Results.*` and the share and join flow |
+
+All three may add to `wwwroot/css/pick.css`, each in a section marked with its name. None changes the signatures in
+`PickSessionService` without saying so.
 
 ## Layout
 

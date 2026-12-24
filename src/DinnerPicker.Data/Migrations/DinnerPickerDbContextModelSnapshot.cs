@@ -129,6 +129,172 @@ namespace DinnerPicker.Data.Migrations
                     b.ToTable("favourites", (string)null);
                 });
 
+            modelBuilder.Entity("DinnerPicker.Data.Entities.PickParticipant", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("display_name");
+
+                    b.Property<string>("GuestToken")
+                        .HasColumnType("text")
+                        .HasColumnName("guest_token");
+
+                    b.Property<bool>("IsCreator")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_creator");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("joined_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<long>("SessionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("session_id");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pick_participants");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_pick_participants_user_id");
+
+                    b.HasIndex("SessionId", "GuestToken")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pick_participants_session_id_guest_token");
+
+                    b.HasIndex("SessionId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pick_participants_session_id_user_id");
+
+                    b.ToTable("pick_participants", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pick_participants_user_or_guest", "num_nonnulls(user_id, guest_token) = 1");
+                        });
+                });
+
+            modelBuilder.Entity("DinnerPicker.Data.Entities.PickSession", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("ChosenRecipeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("chosen_recipe_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("CreatedByUserId")
+                        .HasColumnType("text")
+                        .HasColumnName("created_by_user_id");
+
+                    b.PrimitiveCollection<string[]>("ExcludedTypes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("excluded_types");
+
+                    b.PrimitiveCollection<string[]>("IncludedTypes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("included_types");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pick_sessions");
+
+                    b.HasIndex("ChosenRecipeId")
+                        .HasDatabaseName("ix_pick_sessions_chosen_recipe_id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pick_sessions_code");
+
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_pick_sessions_created_by_user_id");
+
+                    b.ToTable("pick_sessions", (string)null);
+                });
+
+            modelBuilder.Entity("DinnerPicker.Data.Entities.PickSessionRecipe", b =>
+                {
+                    b.Property<long>("SessionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("session_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<long>("RecipeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("recipe_id");
+
+                    b.HasKey("SessionId", "Position")
+                        .HasName("pk_pick_session_recipes");
+
+                    b.HasIndex("RecipeId")
+                        .HasDatabaseName("ix_pick_session_recipes_recipe_id");
+
+                    b.HasIndex("SessionId", "RecipeId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pick_session_recipes_session_id_recipe_id");
+
+                    b.ToTable("pick_session_recipes", (string)null);
+                });
+
+            modelBuilder.Entity("DinnerPicker.Data.Entities.PickSwipe", b =>
+                {
+                    b.Property<long>("ParticipantId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("participant_id");
+
+                    b.Property<long>("RecipeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("recipe_id");
+
+                    b.Property<bool>("Liked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("liked");
+
+                    b.Property<DateTimeOffset>("SwipedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("swiped_at");
+
+                    b.HasKey("ParticipantId", "RecipeId")
+                        .HasName("pk_pick_swipes");
+
+                    b.HasIndex("RecipeId")
+                        .HasDatabaseName("ix_pick_swipes_recipe_id");
+
+                    b.ToTable("pick_swipes", (string)null);
+                });
+
             modelBuilder.Entity("DinnerPicker.Data.Entities.Rating", b =>
                 {
                     b.Property<string>("UserId")
@@ -621,6 +787,87 @@ namespace DinnerPicker.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("DinnerPicker.Data.Entities.PickParticipant", b =>
+                {
+                    b.HasOne("DinnerPicker.Data.Entities.PickSession", "Session")
+                        .WithMany("Participants")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pick_participants_pick_sessions_session_id");
+
+                    b.HasOne("DinnerPicker.Data.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_pick_participants_users_user_id");
+
+                    b.Navigation("Session");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DinnerPicker.Data.Entities.PickSession", b =>
+                {
+                    b.HasOne("DinnerPicker.Data.Entities.Recipe", "ChosenRecipe")
+                        .WithMany()
+                        .HasForeignKey("ChosenRecipeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_pick_sessions_recipes_chosen_recipe_id");
+
+                    b.HasOne("DinnerPicker.Data.Entities.ApplicationUser", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_pick_sessions_users_created_by_user_id");
+
+                    b.Navigation("ChosenRecipe");
+
+                    b.Navigation("CreatedByUser");
+                });
+
+            modelBuilder.Entity("DinnerPicker.Data.Entities.PickSessionRecipe", b =>
+                {
+                    b.HasOne("DinnerPicker.Data.Entities.Recipe", "Recipe")
+                        .WithMany()
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pick_session_recipes_recipes_recipe_id");
+
+                    b.HasOne("DinnerPicker.Data.Entities.PickSession", "Session")
+                        .WithMany("Recipes")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pick_session_recipes_pick_sessions_session_id");
+
+                    b.Navigation("Recipe");
+
+                    b.Navigation("Session");
+                });
+
+            modelBuilder.Entity("DinnerPicker.Data.Entities.PickSwipe", b =>
+                {
+                    b.HasOne("DinnerPicker.Data.Entities.PickParticipant", "Participant")
+                        .WithMany("Swipes")
+                        .HasForeignKey("ParticipantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pick_swipes_pick_participants_participant_id");
+
+                    b.HasOne("DinnerPicker.Data.Entities.Recipe", "Recipe")
+                        .WithMany()
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pick_swipes_recipes_recipe_id");
+
+                    b.Navigation("Participant");
+
+                    b.Navigation("Recipe");
+                });
+
             modelBuilder.Entity("DinnerPicker.Data.Entities.Rating", b =>
                 {
                     b.HasOne("DinnerPicker.Data.Entities.Recipe", "Recipe")
@@ -740,6 +987,18 @@ namespace DinnerPicker.Data.Migrations
                     b.Navigation("Favourites");
 
                     b.Navigation("Ratings");
+                });
+
+            modelBuilder.Entity("DinnerPicker.Data.Entities.PickParticipant", b =>
+                {
+                    b.Navigation("Swipes");
+                });
+
+            modelBuilder.Entity("DinnerPicker.Data.Entities.PickSession", b =>
+                {
+                    b.Navigation("Participants");
+
+                    b.Navigation("Recipes");
                 });
 
             modelBuilder.Entity("DinnerPicker.Data.Entities.Recipe", b =>

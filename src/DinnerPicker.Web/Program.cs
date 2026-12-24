@@ -1,6 +1,8 @@
 using DinnerPicker.Data;
 using DinnerPicker.Data.Entities;
+using DinnerPicker.Data.Picking;
 using DinnerPicker.Web.Areas.Identity;
+using DinnerPicker.Web.Picking;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +18,7 @@ var connectionString = configuration.GetConnectionString("Default")
 builder.Services.AddDbContext<DinnerPickerDbContext>(options => options.UseDinnerPickerDatabase(connectionString));
 builder.Services.AddHealthChecks().AddDbContextCheck<DinnerPickerDbContext>();
 builder.Services.AddRazorPages();
+builder.Services.AddScoped<PickSessionService>();
 
 // Identity with its default UI (/Identity/Account/Login, Register, Manage) and cookie sign-in.
 // Accounts need no confirmation, since nothing sends email yet.
@@ -79,5 +82,6 @@ app.UseAuthorization();
 app.MapHealthChecks("/healthz");
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
+app.MapSwipes();
 
 app.Run();
