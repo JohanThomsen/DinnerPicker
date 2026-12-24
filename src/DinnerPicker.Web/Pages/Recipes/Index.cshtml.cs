@@ -29,6 +29,12 @@ public record RecipeListItem(
         image is null || image.EndsWith('/')
             ? null
             : image.Replace("/f_auto,fl_lossy,h_640,q_auto,w_1200/", $"/f_auto,fl_lossy,q_auto,w_{width}/");
+
+    /// <summary>The picture in several widths, for srcset. Null when its source has only the one.</summary>
+    public static string? SourceSetOf(string? image) =>
+        ThumbnailOf(image) is { } thumbnail && thumbnail != image
+            ? string.Join(", ", new[] { 800, 1200, 1600, 2000 }.Select(width => $"{ThumbnailOf(image, width)} {width}w"))
+            : null;
 }
 
 public class IndexModel(DinnerPickerDbContext db, PickSessionService sessions) : PageModel

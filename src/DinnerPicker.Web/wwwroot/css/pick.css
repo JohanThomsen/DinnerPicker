@@ -445,9 +445,24 @@ html:has(.swipe-play) {
   transition: none;
 }
 
+/* At least 3:2, as nearly every photo is, so that nothing moves when it loads. The whole photo shows, at the top, and a
+   blurred copy of it fills what is left and fades into the card. */
 .swipe-picture {
   position: relative;
-  flex: 1 0 10rem;
+  flex: 1 0 auto;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+}
+
+.swipe-picture:not(.no-picture)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--photo, none) 50% 50% / cover;
+  filter: blur(24px) brightness(0.8);
+  transform: scale(1.2); /* the blur is see-through at its edges */
+  -webkit-mask: linear-gradient(to top, transparent 9%, #000 60%);
+  mask: linear-gradient(to top, transparent 9%, #000 60%);
 }
 
 .swipe-picture img {
@@ -455,9 +470,8 @@ html:has(.swipe-play) {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  -webkit-mask: var(--fade-up);
-  mask: var(--fade-up);
+  object-fit: contain;
+  object-position: top;
 }
 
 /* The plate fades into the card as a photo does. */
@@ -558,13 +572,13 @@ html:has(.swipe-play) {
   transform: scale(0.97);
 }
 
-.swipe-buttons .pass {
+.swipe-buttons button.pass {
   border-color: currentcolor;
   color: var(--no);
   background: var(--layer-2);
 }
 
-.swipe-buttons .like {
+.swipe-buttons button.like {
   color: var(--on-accent);
   background: var(--accent);
 }
@@ -584,11 +598,11 @@ html:has(.swipe-play) {
 
 /* A finger leaves the hover behind on the button it pressed. */
 @media (hover: hover) {
-  .swipe-buttons .like:hover {
+  .swipe-buttons button.like:hover {
     background: var(--accent-press);
   }
 
-  .swipe-buttons .pass:hover {
+  .swipe-buttons button.pass:hover {
     background: var(--press);
   }
 
@@ -631,12 +645,59 @@ html:has(.swipe-play) {
 }
 
 @media (min-width: 56rem) {
+  /* As wide as the photo can be, with the words beside it, while the card and the buttons still fit the screen: 11.5rem is
+     what is above and below the card. SwipeCard.ImageSizes says the same of the photo alone. */
   .swipe {
-    min-height: max(38rem, calc(100dvh - var(--header) - 1px));
+    --height: max(38rem, calc(100dvh - var(--header) - 1px));
+    --words: 20rem;
+    width: min(100% - 48px, 84rem, (var(--height) - 11.5rem) * 1.5 + var(--words));
+    min-height: var(--height);
     padding-block: var(--space-5) var(--space-3);
   }
 
+  .swipe-play {
+    justify-content: center;
+  }
+
+  .swipe-deck {
+    flex: none;
+  }
+
+  .swipe-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--words);
+    align-items: center;
+  }
+
+  .swipe-picture {
+    align-self: stretch;
+  }
+
+  .swipe-picture:not(.no-picture)::before {
+    -webkit-mask: none;
+    mask: none;
+  }
+
+  .swipe-picture img {
+    object-position: center;
+  }
+
+  .swipe-picture.no-picture {
+    background: var(--press);
+  }
+
+  .swipe-text {
+    padding: var(--space-6);
+  }
+
+  .swipe-done {
+    width: min(100%, 27rem);
+    margin-inline: auto;
+  }
+
   .swipe-buttons {
+    width: 27rem;
+    margin-inline: auto;
     position: relative; /* without a background it must not lie on the card */
     background: none; /* the glow is behind it */
   }
@@ -667,21 +728,22 @@ html:has(.swipe-play) {
 
   .swipe-key {
     position: absolute;
-    top: 44%;
+    bottom: 14px;
     display: block;
     margin: 0;
     font-size: 2rem;
     font-weight: 850;
+    line-height: 64px;
     letter-spacing: -0.03em;
     white-space: nowrap;
   }
 
   .swipe-key.pass {
-    right: calc(100% + 40px);
+    right: calc(100% + 28px);
   }
 
   .swipe-key.like {
-    left: calc(100% + 40px);
+    left: calc(100% + 28px);
   }
 }
 

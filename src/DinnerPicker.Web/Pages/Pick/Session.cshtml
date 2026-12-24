@@ -30,10 +30,10 @@
 }
 else
 {
-    // The page has the full width, for the glow of the photo behind the card. The card keeps to a phone's width.
+    // The page has the full width, for the glow of the photo behind the card.
     ViewData["MainClass"] = "swipe-page";
     var card = Model.Remaining.FirstOrDefault();
-    <div class="swipe" id="swipe" data-url="@Url.Content($"~/pick/{Model.Session.Code}/swipes")" data-total="@total">
+    <div class="swipe" id="swipe" data-url="@Url.Content($"~/pick/{Model.Session.Code}/swipes")" data-total="@total" data-sizes="@SwipeCard.ImageSizes">
         @if (card is not null)
         {
             <div class="swipe-play" id="swipe-play">
@@ -49,7 +49,7 @@ else
                         <div class="swipe-picture @(card.Image is null ? "no-picture" : null)">
                             @if (card.Image is not null)
                             {
-                                <img src="@card.Image" alt="" draggable="false" />
+                                <img sizes="@SwipeCard.ImageSizes" srcset="@card.ImageSet" src="@card.Image" alt="" draggable="false" />
                             }
                             <span class="swipe-hint like" aria-hidden="true">Like</span>
                             <span class="swipe-hint pass" aria-hidden="true">Pass</span>
@@ -60,11 +60,11 @@ else
                             <p class="muted" data-field="ingredients" lang="da">@card.Ingredients</p>
                         </div>
                     </article>
-                    <p class="swipe-key pass" aria-hidden="true">Pass ←</p>
-                    <p class="swipe-key like" aria-hidden="true">Like →</p>
                 </div>
                 <noscript><p class="error">Swiping needs JavaScript.</p></noscript>
                 <div class="swipe-buttons">
+                    <p class="swipe-key pass" aria-hidden="true">Pass ←</p>
+                    <p class="swipe-key like" aria-hidden="true">Like →</p>
                     <p class="swipe-failed" id="swipe-failed" role="alert" hidden>
                         <span class="error">That was not saved.</span>
                         <button class="button secondary compact" type="button" id="swipe-retry">Try again</button>
