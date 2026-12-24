@@ -86,7 +86,7 @@ public sealed partial class PickResultsTests(DatabaseFixture database) : IDispos
 
         // Anna's only like. The other session's recipes are not on her page.
         Assert.Single(Regex.Matches(page, "Liked "));
-        Assert.Contains("Liked 2 of 3 swipes", page);
+        Assert.Contains("Liked 2 of 3 swipes overall<", page);
     }
 
     [Fact]

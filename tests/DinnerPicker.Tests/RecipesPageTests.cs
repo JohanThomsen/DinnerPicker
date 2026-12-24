@@ -65,8 +65,8 @@ public sealed class RecipesPageTests(DatabaseFixture database) : IDisposable
 
         var page = await GetAsync("/recipes");
         Assert.Equal(2, Regex.Count(page, "Liked"));
-        Assert.Matches("(?s)Græsk gryde</a>((?!<li>).)*Liked 2 of 3 swipes<", page);
-        Assert.Matches("(?s)Suppe</a>((?!<li>).)*Liked 0 of 1 swipe<", page);
+        Assert.Matches("(?s)Græsk gryde</a>((?!<li>).)*Liked 2 of 3 swipes overall<", page);
+        Assert.Matches("(?s)Suppe</a>((?!<li>).)*Liked 0 of 1 swipe overall<", page);
 
         static SwipeEvent NewSwipe(Recipe recipe, bool liked) =>
             new() { RecipeId = recipe.Id, Liked = liked, SwipedAt = DateTimeOffset.UtcNow };

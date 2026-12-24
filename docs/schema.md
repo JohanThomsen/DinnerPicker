@@ -56,7 +56,7 @@ file, becomes midnight UTC. Npgsql only accepts UTC values, so convert before sa
 - **`pick_swipes` is the answer, `swipe_events` the history.** The first has one row per participant and recipe, which a
   new swipe replaces. The second gets a row for every swipe the server receives, in the same statement. "Undo" on the
   swipe page only brings the card back, so it adds nothing itself: the swipe that follows does, and the undone one
-  stays. The migration copied in the answers that were there before it, one per participant and recipe.
+  stays. A save that the page retries after a timeout can count twice. The migration copied in the answers that were there before it, one per participant and recipe.
 - **Swipe events outlive the session and its people.** Deleting those empties `session_id` or `participant_id` and
   leaves the row.
 - **`recipe_swipe_stats` is a view, not counters on `recipes`.** It cannot drift from the events, a swipe does not

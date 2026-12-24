@@ -151,7 +151,7 @@ makes the final selection.
 - `POST /pick/{code}/swipes` with `{ "recipeId": 1, "liked": true }` answers 204 when saved, 400 for a recipe that is
   not in the session, 403 for someone who has not joined and 404 for an unknown session.
 - Every swipe is also kept in `swipe_events`, and `PickSessionService.SwipeStatsAsync` sums them up per recipe. The
-  recipe list and the results show it as "Liked 12 of 20 swipes", over all sessions, once a recipe has been swiped.
+  recipe list and the results show it as "Liked 12 of 20 swipes overall", over all sessions, once a recipe has been swiped.
 - `GET /pick/{code}/results.json` says who has swiped how far and liked what, for participants only (403 for others).
   The results page asks every 10 seconds, until everyone is done and dinner is chosen, and redraws when it changed.
 - A new visitor joins by giving a name. The results page has its own form for those whose first page it is.
