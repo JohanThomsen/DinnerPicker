@@ -13,6 +13,8 @@ public class DinnerPickerDbContext(DbContextOptions<DinnerPickerDbContext> optio
     public DbSet<Recipe> Recipes => Set<Recipe>();
     public DbSet<Favourite> Favourites => Set<Favourite>();
     public DbSet<Rating> Ratings => Set<Rating>();
+    public DbSet<PickSession> PickSessions => Set<PickSession>();
+    public DbSet<PickParticipant> PickParticipants => Set<PickParticipant>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
