@@ -702,6 +702,16 @@ html:has(.swipe-play) {
     background: none; /* the glow is behind it */
   }
 
+  /* Over the foot of the card: the card leaves no room for one more row on the screen. */
+  .swipe-failed {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    box-shadow: var(--float);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
   /* The photo of the card, so blurred that only its colours are left. Text on it is always --ink. */
   .swipe-glow {
     position: absolute;
