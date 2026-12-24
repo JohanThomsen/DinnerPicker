@@ -700,7 +700,7 @@ span.thumbnail::before {
   text-overflow: ellipsis;
 }
 
-@media (max-width: 22.5rem) {
+@media (max-width: 24rem) {
   .site-header .brand {
     font-size: 1rem;
   }
