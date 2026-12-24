@@ -8,3 +8,5 @@ Read README.md first: SDK path, development database, migrations, import, tests.
 - In a fresh worktree run `dotnet restore` before `dotnet ef`, which otherwise fails with NETSDK1004.
 - The design mockups in `docs/design/*/mockup.html` are static pages: open them as file:// URLs; they fetch fonts and photos from the internet, and lazy-loaded photos stay blank in full-page screenshots unless scrolled into view first.
 - Every recipe in the development data has an image address, but 124 HelloFresh ones end in / and give no picture: `RecipeListItem.ThumbnailOf` returns null for those. To see the stand-in often, set some images to null in your own copy of the database.
+- Run `dotnet test` in the normal output folder: with `--artifacts-path` the five ImporterProgramTests fail, because they find the importer by its bin path.
+- To check touch-only styles (`pointer: coarse`), herdr-browser's `set device` is not enough: turn on touch and focus emulation over its CDP address (`get cdp-url`), e.g. from a bun script.
