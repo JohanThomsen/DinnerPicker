@@ -5,7 +5,7 @@
 <ul class="account-links">
     @if (SignInManager.IsSignedIn(User))
     {
-        <li class="hello">Hi <a asp-area="Identity" asp-page="/Account/Manage/ChangePassword" title="Your account">@User.Identity?.Name</a></li>
+        <li class="hello">Hi <a asp-area="" asp-page="/Profile/Picked" title="Your profile">@User.Identity?.Name</a></li>
         <li>
             <form asp-area="Identity" asp-page="/Account/Logout" method="post">
                 <button type="submit">Log out</button>

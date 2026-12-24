@@ -974,6 +974,75 @@ body:has(
   }
 }
 
+/* ---------- Profile (DP-29): the tabs, and Picked recipes on top of .recipe-tiles ---------- */
+
+.profile-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-6);
+}
+
+.profile-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.profile-menu a:hover,
+.profile-menu [aria-current] {
+  background: var(--press);
+}
+
+.profile-menu .to-account {
+  margin-left: auto;
+}
+
+.picked-month {
+  margin-top: var(--space-8);
+}
+
+/* A choice that was changed. Only the photo fades: faded words would be hard to read. */
+.picked-tiles .replaced .picture {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.picked-tiles .replaced a:not(.results-link) {
+  color: var(--muted);
+}
+
+/* The second link of a tile, above the one that covers it all. */
+.picked-tiles .results-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: calc(-1 * var(--space-2));
+  color: var(--accent-text);
+  font-size: var(--text-small);
+  text-decoration: underline;
+}
+
+.picked-tiles .results-link::before {
+  content: none;
+}
+
+.picked-tiles .results-link:focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 0;
+}
+
+.picked-tiles .tile:has(.results-link:focus-visible) {
+  outline: 0;
+}
+
 /* ---------- The old list, on the recipe page and the results. Goes when both use .tiles or .rows. ---------- */
 
 .recipes {

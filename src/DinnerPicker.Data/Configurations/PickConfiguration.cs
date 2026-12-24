@@ -10,6 +10,7 @@ internal class PickConfiguration :
     IEntityTypeConfiguration<PickSessionRecipe>,
     IEntityTypeConfiguration<PickParticipant>,
     IEntityTypeConfiguration<PickSwipe>,
+    IEntityTypeConfiguration<PickedRecipe>,
     IEntityTypeConfiguration<SwipeEvent>,
     IEntityTypeConfiguration<RecipeSwipeStats>
 {
@@ -54,6 +55,17 @@ internal class PickConfiguration :
         builder.HasKey(s => new { s.ParticipantId, s.RecipeId });
         builder.HasOne(s => s.Participant).WithMany(p => p.Swipes).HasForeignKey(s => s.ParticipantId);
         builder.HasOne(s => s.Recipe).WithMany().HasForeignKey(s => s.RecipeId).OnDelete(DeleteBehavior.Restrict);
+    }
+
+    public void Configure(EntityTypeBuilder<PickedRecipe> builder)
+    {
+        builder.ToTable("picked_recipes");
+        // Starts with the user, so it is also the index for one user's list.
+        builder.HasKey(p => new { p.UserId, p.SessionId, p.RecipeId });
+        builder.HasOne(p => p.User).WithMany().HasForeignKey(p => p.UserId);
+        // Restrict: removing a session must not silently empty people's history.
+        builder.HasOne(p => p.Session).WithMany().HasForeignKey(p => p.SessionId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(p => p.Recipe).WithMany().HasForeignKey(p => p.RecipeId).OnDelete(DeleteBehavior.Restrict);
     }
 
     public void Configure(EntityTypeBuilder<SwipeEvent> builder)
