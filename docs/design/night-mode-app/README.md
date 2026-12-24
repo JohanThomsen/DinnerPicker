@@ -175,6 +175,12 @@ The pager is two secondary buttons around "Page 2 of 9". *Dark*: photos fade to 
 "Start picking" stay in the glass bar. *Wide*: chips on the left; name, count and button in a card with a photo on the
 right. With too few recipes, the existing sentence shows in `--no` under the count.
 
+"How many recipes?" comes after the chips, on the left when wide. It is one long chip: a fully round bar on `--layer-2`
+with a `--field-line` edge, as high as the chips, with the seven numbers side by side in equal parts. The chosen one is a
+green pill inside it, in bold near-black, with a thin `--accent-text` edge so that it also stands out from the white in
+light mode. It is seven radio buttons, so the arrow keys move between them. On the narrowest phones the bar reaches into
+the page's margins to keep each number 44 px wide.
+
 **Swipe ◆.** *Phone*: the card fills the screen between the progress line and the buttons. "Swipe", a bar and "18 of 24"
 are on top. The next dinner peeks out behind. Dragging tilts the card and brings up the hint: a green "Like" on the left
 or a red "Pass" on the right, stronger the further you drag, full when letting go counts. Below: ✕ outlined, undo small

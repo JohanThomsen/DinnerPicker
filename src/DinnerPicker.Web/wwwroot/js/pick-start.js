@@ -11,7 +11,7 @@ function show() {
     const chosen = Number(form.querySelector(".recipe-counts input:checked").value);
     needed.textContent = chosen;
     // Better no number than the one of an earlier filter. Starting still checks.
-    matchCount.textContent = matches === null ? "" : `${matches} ${matches === 1 ? "recipe matches" : "recipes match"}`;
+    matchCount.innerHTML = matches === null ? "" : `<strong>${matches}</strong> ${matches === 1 ? "recipe matches" : "recipes match"}`;
     tooFew.hidden = matches === null || matches >= chosen;
 }
 
