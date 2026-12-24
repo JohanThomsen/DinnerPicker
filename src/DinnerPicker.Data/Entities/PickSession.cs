@@ -4,6 +4,7 @@ namespace DinnerPicker.Data.Entities;
 public class PickSession
 {
     public const int CodeLength = 8;
+    public const int DefaultRecipeCount = 25;
 
     public long Id { get; set; }
 
@@ -19,6 +20,9 @@ public class PickSession
     /// <summary>Ids of <see cref="Picking.FoodTypes"/>, as they were chosen.</summary>
     public string[] IncludedTypes { get; set; } = [];
     public string[] ExcludedTypes { get; set; } = [];
+
+    /// <summary>How many recipes were asked for. <see cref="Recipes"/> has fewer when not that many passed.</summary>
+    public int RecipeCount { get; set; } = DefaultRecipeCount;
 
     /// <summary>The final selection, null until the creator makes it.</summary>
     public long? ChosenRecipeId { get; set; }

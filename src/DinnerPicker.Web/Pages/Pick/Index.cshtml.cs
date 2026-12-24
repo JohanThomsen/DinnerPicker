@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using DinnerPicker.Data.Entities;
 using DinnerPicker.Data.Picking;
 using DinnerPicker.Web.Picking;
 using Microsoft.AspNetCore.Mvc;
@@ -21,10 +22,14 @@ public class IndexModel(PickSessionService sessions) : PageModel
     [Required(ErrorMessage = "Write your name, so the others can see who liked what.")]
     public string? DisplayName { get; set; }
 
+    /// <summary>How many recipes to swipe through, one of <see cref="PickSessionService.RecipeCounts"/>.</summary>
+    [BindProperty]
+    public int RecipeCount { get; set; } = PickSession.DefaultRecipeCount;
+
     /// <summary>How many recipes match the filter as the page shows it.</summary>
     public int Count { get; private set; }
 
-    public bool TooFew => Count < PickSessionService.MinCards;
+    public bool TooFew => Count < RecipeCount;
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
@@ -34,6 +39,11 @@ public class IndexModel(PickSessionService sessions) : PageModel
 
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
+        if (!PickSessionService.RecipeCounts.Contains(RecipeCount))
+        {
+            return BadRequest();
+        }
+
         var filter = Filter();
         Count = await sessions.CountAsync(filter, cancellationToken);
         if (TooFew || !ModelState.IsValid)
@@ -42,7 +52,7 @@ public class IndexModel(PickSessionService sessions) : PageModel
         }
 
         var code = await sessions.CreateAsync(
-            filter, PickIdentity.Current(HttpContext), DisplayName!, cancellationToken);
+            filter, RecipeCount, PickIdentity.Current(HttpContext), DisplayName!, cancellationToken);
         return code is null ? Page() : RedirectToPage("/Pick/Session", new { code });
     }
 

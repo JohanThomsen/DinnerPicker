@@ -17,6 +17,7 @@ internal class PickConfiguration :
         builder.Property(s => s.Code).HasMaxLength(PickSession.CodeLength);
         builder.HasIndex(s => s.Code).IsUnique();
         builder.Property(s => s.CreatedAt).HasDefaultValueSql("now()");
+        builder.Property(s => s.RecipeCount).HasDefaultValue(PickSession.DefaultRecipeCount);
         // The others keep their session when the account of the one who started it is deleted.
         builder.HasOne(s => s.CreatedByUser).WithMany().HasForeignKey(s => s.CreatedByUserId)
             .OnDelete(DeleteBehavior.SetNull);

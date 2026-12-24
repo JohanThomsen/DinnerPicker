@@ -17,8 +17,7 @@
 <h1>Pick dinner</h1>
 
 <p>
-    Swipe through @PickSessionService.MinCards to @PickSessionService.MaxCards random dinners and keep the ones you
-    like. Share the link, and others swipe through the same ones.
+    Swipe through random dinners and keep the ones you like. Share the link, and others swipe through the same ones.
 </p>
 
 <form class="pick-start" method="post">
@@ -48,6 +47,17 @@
         }
     </div>
 
+    <h2 id="recipe-count">How many recipes?</h2>
+    <div class="recipe-counts" role="radiogroup" aria-labelledby="recipe-count">
+        @foreach (var count in PickSessionService.RecipeCounts)
+        {
+            <label>
+                <input type="radio" name="@nameof(Model.RecipeCount)" value="@count" checked="@(count == Model.RecipeCount)" />
+                <span>@count</span>
+            </label>
+        }
+    </div>
+
     <div class="field">
         <label asp-for="DisplayName">Your name</label>
         <input asp-for="DisplayName" maxlength="@PickParticipant.DisplayNameMaxLength" autocomplete="nickname"
@@ -59,8 +69,9 @@
     <div class="start-bar">
         <div>
             <p role="status" id="match-count">@Model.Count @(Model.Count == 1 ? "recipe matches" : "recipes match")</p>
-            <p class="error" role="alert" id="too-few" data-min="@PickSessionService.MinCards" hidden="@(!Model.TooFew)">
-                You need at least @PickSessionService.MinCards to start. Clear a no, or add another yes.
+            <p class="error" role="alert" id="too-few" hidden="@(!Model.TooFew)">
+                You need at least <span id="needed">@Model.RecipeCount</span> to start. Clear a no, or add another yes.
+                <span class="choose-fewer">Or choose fewer recipes.</span>
             </p>
         </div>
         <button class="button" type="submit">Start picking</button>

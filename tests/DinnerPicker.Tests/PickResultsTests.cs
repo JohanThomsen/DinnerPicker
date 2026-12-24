@@ -163,7 +163,7 @@ public sealed partial class PickResultsTests(DatabaseFixture database) : IDispos
         await _site.SeedAsync(PickRecipes.Many(3, "Ret", "1 porre"));
         return await SessionsAsync(async sessions =>
         {
-            var code = (await sessions.CreateAsync(new PickFilter([], []), PickerKey.Guest(Anna), "Anna"))!;
+            var code = (await sessions.CreateAsync(new PickFilter([], []), 25, PickerKey.Guest(Anna), "Anna"))!;
             if (joinBo)
             {
                 await sessions.JoinAsync(code, PickerKey.Guest(Bo), "Bo");
