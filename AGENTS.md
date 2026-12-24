@@ -13,3 +13,4 @@ Read README.md first: SDK path, development database, migrations, import, tests.
 - With `--no-launch-profile` also set `ASPNETCORE_ENVIRONMENT=Development`, or the environment is Production, static web assets are off, and every stylesheet and script comes back empty (Content-Length 0).
 - HelloFresh's stored image address (`h_640,w_1200`) squeezes a 3:2 photo: go through `RecipeListItem.ThumbnailOf`, which asks by width only.
 - There is no ffmpeg or ImageMagick on this machine, so herdr-browser's record fails; Python has Pillow for stills.
+- To make a save slow for a screenshot, lock the table in your own database (`begin; lock table pick_swipes in access exclusive mode; select pg_sleep(5); commit`); to make it fail, use `herdr-browser set offline on`.
