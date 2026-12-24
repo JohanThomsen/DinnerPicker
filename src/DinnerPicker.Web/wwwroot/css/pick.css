@@ -428,6 +428,7 @@ main:has(.swipe) {
   font-weight: 850;
   line-height: 1;
   letter-spacing: -0.035em;
+  hyphens: auto;
   overflow-wrap: anywhere;
 }
 
@@ -439,6 +440,7 @@ main:has(.swipe) {
 
 .result-tools {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* the field for the link would make it wider than a phone */
   gap: var(--space-3);
   margin-block: var(--space-5) 28px;
 }
@@ -591,7 +593,7 @@ body:has(#only-one:checked) .likes .none-alone {
   .chosen .picture {
     position: absolute;
     inset: 0 0 0 auto;
-    width: 62%;
+    width: calc(100% - 27rem); /* from where the words end */
     height: 100%;
     -webkit-mask: var(--fade-left);
     mask: var(--fade-left);
@@ -602,8 +604,13 @@ body:has(#only-one:checked) .likes .none-alone {
     padding: 40px;
   }
 
+  /* Small enough for the long Danish words to fit the column. */
+  .chosen .chosen-title {
+    font-size: 2.75rem;
+  }
+
   .result-tools {
-    grid-template-columns: 1fr 24rem;
+    grid-template-columns: minmax(0, 1fr) 24rem;
     gap: var(--space-4);
     margin-bottom: 36px;
   }
