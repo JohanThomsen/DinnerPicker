@@ -60,7 +60,7 @@
         <div>
             <p role="status" id="match-count">@Model.Count @(Model.Count == 1 ? "recipe matches" : "recipes match")</p>
             <p class="error" role="alert" id="too-few" data-min="@PickSessionService.MinCards" hidden="@(!Model.TooFew)">
-                You need at least @PickSessionService.MinCards to start. Try fewer yes or no.
+                You need at least @PickSessionService.MinCards to start. Clear a no, or add another yes.
             </p>
         </div>
         <button class="button" type="submit">Start picking</button>
