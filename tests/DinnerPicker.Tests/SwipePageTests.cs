@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using DinnerPicker.Data.Entities;
 using DinnerPicker.Data.Picking;
 using DinnerPicker.Web.Pages.Pick;
+using DinnerPicker.Web.Picking;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +15,8 @@ namespace DinnerPicker.Tests;
 [Collection(DatabaseCollection.Name)]
 public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposable
 {
+    private const string Anna = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
     private readonly WebApplicationFactory<Program> _site = PickRecipes.CreateSite(database);
 
     [Fact]
@@ -140,7 +143,7 @@ public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposab
     }
 
     [Fact]
-    public async Task Swiping_every_card_ends_at_done()
+    public async Task Swiping_every_card_ends_at_the_results()
     {
         var code = await StartAsync(PickRecipes.Many(4, "Ret", "1 porre"));
         var expected = (await SessionAsync(code)).Cards.Select(card => card.RecipeId).ToList();
@@ -155,7 +158,9 @@ public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposab
             Assert.Equal(expected[swiped], card.RecipeId);
             Assert.Contains($">{swiped + 1} of 4</p>", page);
             Assert.Contains($"{card.Title}</h2>", page);
-            Assert.Matches("id=\"swipe-done\"[^>]* hidden", page);
+            // Where pick-swipe.js goes once the last swipe is saved. Until then it shows "Saving…".
+            Assert.Contains($"data-results=\"/pick/{code}/results\"", page);
+            Assert.Matches("id=\"swipe-saving\"[^>]* hidden", page);
 
             var response = await browser.PostAsJsonAsync(
                 $"/pick/{code}/swipes", new { recipeId = card.RecipeId, liked = swiped % 2 == 0 });
@@ -164,11 +169,34 @@ public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposab
         }
 
         Assert.DoesNotContain("id=\"swipe-card\"", page);
-        Assert.DoesNotMatch("id=\"swipe-done\"[^>]* hidden", page);
-        Assert.Contains($"href=\"/pick/{code}/results\"", page);
+        Assert.Contains("<h1>Results</h1>", page);
+        Assert.Contains("Done, liked 2 of 4", page);
         Assert.Contains($"value=\"http://localhost/pick/{code}\"", page);
         var bo = (await SessionAsync(code)).Participants[1];
         Assert.Equal([true, false, true, false], expected.Select(id => bo.Swipes[id]));
+    }
+
+    [Fact]
+    public async Task Only_someone_with_nothing_left_to_swipe_is_redirected_to_the_results()
+    {
+        var code = await StartAsync(PickRecipes.Many(1, "Ret", "1 porre"));
+        var anna = _site.CreateClient(new() { AllowAutoRedirect = false });
+        anna.DefaultRequestHeaders.Add("Cookie", $"{PickIdentity.CookieName}={Anna}");
+        var card = Assert.Single(Cards(await anna.GetStringAsync($"/pick/{code}")));
+
+        // The last swipe is refused, so its card is still there to try again.
+        var refused = await anna.PostAsJsonAsync($"/pick/{code}/swipes", new { recipeId = 0, liked = true });
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Equal(card.RecipeId, Assert.Single(Cards(await anna.GetStringAsync($"/pick/{code}"))).RecipeId);
+
+        var saved = await anna.PostAsJsonAsync($"/pick/{code}/swipes", new { recipeId = card.RecipeId, liked = true });
+        Assert.Equal(HttpStatusCode.NoContent, saved.StatusCode);
+        var done = await anna.GetAsync($"/pick/{code}");
+        Assert.Equal(HttpStatusCode.Redirect, done.StatusCode);
+        Assert.Equal($"/pick/{code}/results", done.Headers.Location!.OriginalString);
+
+        // Someone new still gets the name form.
+        Assert.Contains("name=\"DisplayName\"", await _site.CreateClient().GetStringAsync($"/pick/{code}"));
     }
 
     [Fact]
@@ -191,7 +219,7 @@ public sealed partial class SwipePageTests(DatabaseFixture database) : IDisposab
         await _site.SeedAsync(recipes);
         using var scope = _site.Services.CreateScope();
         var code = await scope.ServiceProvider.GetRequiredService<PickSessionService>()
-            .CreateAsync(new PickFilter([], []), 25, PickerKey.Guest(new string('a', 32)), "Anna");
+            .CreateAsync(new PickFilter([], []), 25, PickerKey.Guest(Anna), "Anna");
         return code!;
     }
 

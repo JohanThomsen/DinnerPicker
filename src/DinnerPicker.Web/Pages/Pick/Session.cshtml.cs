@@ -60,7 +60,7 @@ public class SessionModel(PickSessionService sessions) : PageModel
     /// <summary>The visitor in this session, with their swipes so far. Null until they join.</summary>
     public PickPerson? Me { get; private set; }
 
-    /// <summary>What the visitor has yet to swipe, in the session's order. Empty when they are done.</summary>
+    /// <summary>What the visitor has yet to swipe, in the session's order. The page is only shown to them with some left.</summary>
     public IReadOnlyList<SwipeCard> Remaining { get; private set; } = [];
 
     /// <summary>What the others see. Asked of accounts too, because their user name is their email.</summary>
@@ -68,8 +68,18 @@ public class SessionModel(PickSessionService sessions) : PageModel
     [Required(ErrorMessage = "Enter a name.")]
     public string DisplayName { get; set; } = "";
 
-    public async Task<IActionResult> OnGetAsync(string code, CancellationToken cancellationToken) =>
-        await LoadAsync(code, cancellationToken) ? Page() : NotFound();
+    /// <summary>The next card, or the name form for someone new. With nothing left to swipe, on to the results.</summary>
+    public async Task<IActionResult> OnGetAsync(string code, CancellationToken cancellationToken)
+    {
+        if (!await LoadAsync(code, cancellationToken))
+        {
+            return NotFound();
+        }
+
+        return Me is not null && Remaining.Count == 0
+            ? RedirectToPage("/Pick/Results", new { code = Session.Code })
+            : Page();
+    }
 
     /// <summary>Joins the session under the name from the form.</summary>
     public async Task<IActionResult> OnPostAsync(string code, CancellationToken cancellationToken)
