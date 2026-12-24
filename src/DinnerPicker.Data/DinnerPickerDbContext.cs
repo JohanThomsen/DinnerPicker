@@ -15,6 +15,7 @@ public class DinnerPickerDbContext(DbContextOptions<DinnerPickerDbContext> optio
     public DbSet<Rating> Ratings => Set<Rating>();
     public DbSet<PickSession> PickSessions => Set<PickSession>();
     public DbSet<PickParticipant> PickParticipants => Set<PickParticipant>();
+    public DbSet<PickedRecipe> PickedRecipes => Set<PickedRecipe>();
     public DbSet<SwipeEvent> SwipeEvents => Set<SwipeEvent>();
     public DbSet<RecipeSwipeStats> RecipeSwipeStats => Set<RecipeSwipeStats>();
 

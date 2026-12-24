@@ -5,6 +5,7 @@ one place. Search them by dish or ingredient, and open the one you like on the s
 
 - Search that knows Danish word endings and looks through the ingredients too
 - Pick dinner by swiping, alone or with others through a link (the groundwork is in, the pages are being built)
+- A profile with your picked recipes: every dinner chosen in a pick you took part in while logged in
 - Accounts with email and password, two-factor login, and Google sign-in when you configure it
 - The database is ready for favourites and ratings; the pages for them are not built yet
 - Runs as two containers behind nginx
@@ -121,7 +122,7 @@ neither: with only the client ID, pages fail with "ClientSecret is missing".
    ```
 
 Google sign-in never attaches itself to an existing password account with the same email. The owner logs in with the
-password and adds Google by clicking their email at the top.
+password and adds Google by clicking their email at the top, then Account.
 
 **Email confirmation** is off, since nothing sends email yet, and so there is no "Forgot your password?" either: its
 page and the ones that resend the confirmation or change the email answer 404. To turn all of it on, in `Program.cs`:
@@ -156,6 +157,10 @@ liked, and the one who started it makes the final selection.
   been swiped.
 - `GET /pick/{code}/results.json` says who has swiped how far and liked what, for participants only (403 for others).
   The results page asks every 10 seconds, until everyone is done and dinner is chosen, and redraws when it changed.
+- `ChooseAsync` also keeps the dinner in `picked_recipes` for every logged-in participant, not only the one who chose.
+  They find it on `/profile/picked`, "Picked recipes" (`Pages/Profile`). A changed choice stays there, dimmed, with the
+  dinner that stands now. Guests have no profile, so nothing is kept for them, and neither is it for someone who joins, or
+  logs in and joins again, after dinner was chosen.
 - A new visitor joins by giving a name. The results page has its own form for those whose first page it is.
 - Ask people for a display name. A user name is their email, which the others in the session should not see.
   `PickSessionService.LastNameAsync` has the one they used last, to fill it in for them.

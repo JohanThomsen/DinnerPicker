@@ -1,0 +1,15 @@
+@* The tabs of the profile pages. *@
+@{
+    var page = (string?)ViewContext.RouteData.Values["page"];
+    // Null as long as there is no such page.
+    var favourites = Url.Page("/Profile/Favourites", new { area = "" });
+}
+
+<nav class="profile-menu" aria-label="Your profile">
+    <a asp-area="" asp-page="/Profile/Picked" aria-current="@(page == "/Profile/Picked" ? "page" : null)">Picked recipes</a>
+    @if (favourites is not null)
+    {
+        <a href="@favourites" aria-current="@(page == "/Profile/Favourites" ? "page" : null)">Favourites</a>
+    }
+    <a class="to-account" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">Account</a>
+</nav>

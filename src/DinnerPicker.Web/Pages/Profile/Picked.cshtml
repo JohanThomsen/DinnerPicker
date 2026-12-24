@@ -1,0 +1,57 @@
+@page "/profile/picked"
+@model DinnerPicker.Web.Pages.Profile.PickedModel
+@{
+    ViewData["Title"] = "Picked recipes";
+}
+
+<partial name="_ProfileNav" />
+
+<h1>Picked recipes</h1>
+
+@if (Model.Months.Count == 0)
+{
+    <p class="empty">Nothing picked yet. When dinner is chosen in a pick you take part in, you find it here. <a asp-page="/Pick/Index">Start picking</a></p>
+}
+else
+{
+    <p class="muted">The dinners chosen in the picks you took part in, newest first.</p>
+
+    @foreach (var month in Model.Months)
+    {
+        <section class="picked-month">
+            <h2>@month.Key</h2>
+            <ul class="tiles recipe-tiles picked-tiles">
+                @foreach (var pick in month)
+                {
+                    <li class="tile @(pick.ChangedTo is null ? null : "replaced")">
+                        @if (pick.Recipe.Thumbnail is { } thumbnail)
+                        {
+                            <img class="picture" src="@thumbnail" alt="" width="600" height="400" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="picture no-picture"></span>
+                        }
+                        <div class="tile-text">
+                            <a href="@pick.Recipe.Url" lang="@pick.Recipe.Lang">@pick.Recipe.Title</a>
+                            @if (pick.ChangedTo is not null)
+                            {
+                                <p>Changed to <span lang="@pick.ChangedToLang">@pick.ChangedTo</span></p>
+                            }
+                            <p class="muted small">
+                                @pick.Recipe.SourceName
+                                @if (pick.Recipe.TotalTimeMinutes is { } minutes)
+                                {
+                                    <text>· @minutes min</text>
+                                }
+                            </p>
+                            <p class="muted small">Picked <time datetime="@pick.Date.ToString("yyyy-MM-dd")">@pick.DateText</time>, @pick.Company</p>
+                            <a class="results-link" asp-page="/Pick/Results" asp-route-code="@pick.SessionCode"
+                               aria-label="See the results: @pick.Recipe.Title, @pick.DateText">See the results</a>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+}

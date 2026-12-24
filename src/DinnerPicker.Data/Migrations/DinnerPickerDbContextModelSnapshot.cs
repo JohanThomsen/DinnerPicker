@@ -301,6 +301,40 @@ namespace DinnerPicker.Data.Migrations
                     b.ToTable("pick_swipes", (string)null);
                 });
 
+            modelBuilder.Entity("DinnerPicker.Data.Entities.PickedRecipe", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text")
+                        .HasColumnName("user_id");
+
+                    b.Property<long>("SessionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("session_id");
+
+                    b.Property<long>("RecipeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("recipe_id");
+
+                    b.Property<DateTimeOffset>("PickedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("picked_at");
+
+                    b.Property<DateTimeOffset?>("ReplacedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("replaced_at");
+
+                    b.HasKey("UserId", "SessionId", "RecipeId")
+                        .HasName("pk_picked_recipes");
+
+                    b.HasIndex("RecipeId")
+                        .HasDatabaseName("ix_picked_recipes_recipe_id");
+
+                    b.HasIndex("SessionId")
+                        .HasDatabaseName("ix_picked_recipes_session_id");
+
+                    b.ToTable("picked_recipes", (string)null);
+                });
+
             modelBuilder.Entity("DinnerPicker.Data.Entities.Rating", b =>
                 {
                     b.Property<string>("UserId")
@@ -945,6 +979,36 @@ namespace DinnerPicker.Data.Migrations
                     b.Navigation("Participant");
 
                     b.Navigation("Recipe");
+                });
+
+            modelBuilder.Entity("DinnerPicker.Data.Entities.PickedRecipe", b =>
+                {
+                    b.HasOne("DinnerPicker.Data.Entities.Recipe", "Recipe")
+                        .WithMany()
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_picked_recipes_recipes_recipe_id");
+
+                    b.HasOne("DinnerPicker.Data.Entities.PickSession", "Session")
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_picked_recipes_pick_sessions_session_id");
+
+                    b.HasOne("DinnerPicker.Data.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_picked_recipes_users_user_id");
+
+                    b.Navigation("Recipe");
+
+                    b.Navigation("Session");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("DinnerPicker.Data.Entities.Rating", b =>

@@ -16,6 +16,7 @@ PostgreSQL, defined by the entities in `src/DinnerPicker.Data` and the EF Core m
 | `pick_session_recipes` | `(session_id, position)`; unique `(session_id, recipe_id)` | The recipes drawn for it, in order |
 | `pick_participants` | `id`; unique `(session_id, user_id)` and `(session_id, guest_token)` | `display_name`, `user_id` or `guest_token` (checked: exactly one), `is_creator`, `joined_at` |
 | `pick_swipes` | `(participant_id, recipe_id)` | `liked`, `swiped_at` (of the latest answer) |
+| `picked_recipes` | `(user_id, session_id, recipe_id)` | The dinners chosen in the sessions a user took part in: `picked_at`, `replaced_at` (null for the choice that stands) |
 | `swipe_events` | `id`; index on `recipe_id` | Every swipe a recipe ever got: `recipe_id`, `session_id`, `participant_id`, `liked`, `swiped_at`. Rows are only added |
 | `users`, `roles`, `user_roles`, `user_claims`, `user_logins`, `user_tokens`, `role_claims` | Identity's own | ASP.NET Core Identity; `user_logins` is where Google sign-ins land |
 
@@ -58,6 +59,12 @@ file, becomes midnight UTC. Npgsql only accepts UTC values, so convert before sa
   swipe page only brings the card back, so it adds nothing itself: the swipe that follows does, and the undone one
   stays. A swipe that timed out but was saved counts twice when the person swipes it again. The migration copied in
   the answers that were there before it, one per participant and recipe.
+- **`picked_recipes` is the history of `chosen_recipe_id`, per person.** Every logged-in participant gets a row when
+  dinner is chosen, guests do not. Another choice sets `replaced_at` on the old rows and adds new ones, so each user has
+  one row per session with `replaced_at` null. Choosing an earlier recipe again clears its `replaced_at` and moves
+  `picked_at`. The key starts with `user_id`, so it is also the index for one user's list. Deleting a user removes their
+  rows; a session or recipe that someone has picked cannot be deleted. The migration copied in the dinners chosen before
+  it, dated by the session's `created_at`, because the time of the choice was not kept.
 - **Swipe events outlive the session and its people.** Deleting those empties `session_id` or `participant_id` and
   leaves the row.
 - **`recipe_swipe_stats` is a view, not counters on `recipes`.** It cannot drift from the events, a swipe does not

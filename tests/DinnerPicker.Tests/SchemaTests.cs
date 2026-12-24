@@ -51,6 +51,37 @@ public class SchemaTests(DatabaseFixture database)
     }
 
     [Fact]
+    public async Task Dinners_chosen_before_the_history_are_copied_to_the_logged_in_participants()
+    {
+        var options = new DbContextOptionsBuilder<DinnerPickerDbContext>();
+        options.UseDinnerPickerDatabase(new NpgsqlConnectionStringBuilder(database.ConnectionString)
+        {
+            Database = $"schema_{Guid.NewGuid():N}",
+        }.ConnectionString);
+        await using var db = new DinnerPickerDbContext(options.Options);
+        await db.Database.MigrateAsync("AddSwipeEvents");
+        // Session 2 has a dinner, session 3 does not.
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            INSERT INTO recipes (id, source, source_id, slug, url, title, intro, categories, keywords, cuisine, lang, kind, ingredients_text, search_text)
+            VALUES (1, 'test', '1', 'test', 'https://example.com/test', 'Test', '{{}}', '{{}}', '{{}}', '{{}}', 'da', 'dinner', '', '');
+            INSERT INTO users (id, email_confirmed, phone_number_confirmed, two_factor_enabled, lockout_enabled, access_failed_count)
+            VALUES ('anna', false, false, false, false, 0), ('bo', false, false, false, false, 0);
+            INSERT INTO pick_sessions (id, code, included_types, excluded_types, created_at, chosen_recipe_id)
+            VALUES (2, 'abcdefgh', '{{}}', '{{}}', '1970-01-01 00:00:00+00', 1), (3, 'hgfedcba', '{{}}', '{{}}', now(), NULL);
+            INSERT INTO pick_participants (session_id, display_name, user_id, guest_token, is_creator)
+            VALUES (2, 'Anna', 'anna', NULL, true), (2, 'Bo', 'bo', NULL, false), (2, 'Carl', NULL, 'carl', false), (3, 'Anna', 'anna', NULL, true);
+            """);
+
+        await db.Database.MigrateAsync();
+
+        var copied = await db.PickedRecipes.AsNoTracking().OrderBy(p => p.UserId).ToListAsync();
+        Assert.Equal(["anna", "bo"], copied.Select(p => p.UserId));
+        Assert.All(copied, p => Assert.Equal(
+            (2L, 1L, DateTimeOffset.UnixEpoch, null), (p.SessionId, p.RecipeId, p.PickedAt, p.ReplacedAt)));
+    }
+
+    [Fact]
     public async Task Recipe_round_trips_and_is_found_by_an_inflected_word()
     {
         var recipe = NewRecipe();
