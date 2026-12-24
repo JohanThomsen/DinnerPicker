@@ -7,3 +7,4 @@ Read README.md first: SDK path, development database, migrations, import, tests.
 - The launch profile pins port 5020, which another agent's site may hold: run beside it with `dotnet run --no-launch-profile --project src/DinnerPicker.Web -- --urls http://127.0.0.1:<free port>`.
 - In a fresh worktree run `dotnet restore` before `dotnet ef`, which otherwise fails with NETSDK1004.
 - The design mockups in `docs/design/*/mockup.html` are static pages: open them as file:// URLs; they fetch fonts and photos from the internet, and lazy-loaded photos stay blank in full-page screenshots unless scrolled into view first.
+- Every recipe in the development data has an image address, but 124 HelloFresh ones end in / and give no picture: `RecipeListItem.ThumbnailOf` returns null for those. To see the stand-in often, set some images to null in your own copy of the database.
