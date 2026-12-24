@@ -7,6 +7,8 @@
   const copy = byId('swipe-copy');
   if (!copy) return; // Not joined yet: the page asks for a name.
 
+  let toastGone;
+
   copy.addEventListener('click', async () => {
     link.select();
     let copied;
@@ -17,7 +19,13 @@
       // Browsers only offer the clipboard over https.
       copied = document.execCommand('copy');
     }
-    copy.textContent = copied ? 'Copied' : 'Press Ctrl+C';
+    if (!copied) {
+      copy.textContent = 'Press Ctrl+C';
+      return;
+    }
+    byId('toast').textContent = 'Copied';
+    clearTimeout(toastGone);
+    toastGone = setTimeout(() => { byId('toast').textContent = ''; }, 2500);
   });
 
   const card = byId('swipe-card');
@@ -39,47 +47,86 @@
     left.sort((a, b) => a.position - b.position);
   }
 
-  function showCard({ title, facts, ingredients, image }) {
-    for (const [field, text] of Object.entries({ title, facts, ingredients })) {
-      card.querySelector(`[data-field=${field}]`).textContent = text;
-    }
-    // A new element, so that the previous picture does not linger while this one loads.
-    card.querySelector('img')?.remove();
-    if (image) {
+  /** The recipe's picture. One element that moves from card to card, so that it does not load or flicker again. */
+  function pictureOf(entry) {
+    if (!entry.picture) {
       const picture = new Image();
       picture.alt = '';
       picture.draggable = false;
-      picture.addEventListener('error', () => picture.remove());
-      picture.src = image;
-      card.querySelector('.swipe-no-picture').after(picture);
+      picture.addEventListener('error', () => {
+        picture.parentElement?.classList.add('no-picture');
+        picture.remove();
+        delete entry.picture; // Tries again the next time it is shown.
+      });
+      picture.src = entry.image;
+      entry.picture = picture;
     }
-    if (left[1]?.image) new Image().src = left[1].image;
+    return entry.picture;
   }
 
+  function fill(face, entry) {
+    for (const field of ['title', 'facts', 'ingredients']) {
+      face.querySelector(`[data-field=${field}]`).textContent = entry[field];
+    }
+    const frame = face.querySelector('.swipe-picture');
+    frame.querySelector('img')?.remove();
+    frame.classList.toggle('no-picture', !entry.image);
+    if (entry.image) frame.prepend(pictureOf(entry));
+  }
+
+  /** A copy of the card to look at only: out of reach for the finger, the keyboard and screen readers. */
+  function copyCard(className) {
+    const copy = card.cloneNode(true);
+    copy.inert = true;
+    copy.classList.add(className);
+    copy.removeAttribute('id');
+    copy.querySelector('[aria-live]').removeAttribute('aria-live');
+    return copy;
+  }
+
+  // The next dinner, behind the card.
+  const next = copyCard('next');
+  card.before(next);
+
   let shown = null;
+  let shownNext = null;
 
   function render() {
-    const [current] = left;
+    const [current, following] = left;
     if (current && current !== shown) {
       // At its place at once: only a card that is let go of too early slides back.
       card.style.transition = 'none';
       endDrag();
-      showCard(current);
+      fill(card, current);
       card.getBoundingClientRect();
       card.style.transition = '';
+      byId('swipe-glow').style.setProperty('--photo', current.picture ? `url("${current.picture.src}")` : 'none');
     }
     shown = current;
 
-    if (current) byId('swipe-progress').textContent = `${current.position} of ${total}`;
-    byId('swipe-failed').hidden = current?.failed === undefined;
-    byId('swipe-undo').hidden = !lastSaved || saving > 0 || current?.failed !== undefined;
+    next.hidden = !following;
+    if (following && following !== shownNext) fill(next, following);
+    shownNext = following;
 
-    const wasDone = byId('swipe-deck').hidden;
-    byId('swipe-deck').hidden = !current;
+    if (current) {
+      byId('swipe-progress').textContent = `${current.position} of ${total}`;
+      byId('swipe-bar').style.setProperty('--at', current.position);
+    }
+    byId('swipe-failed').hidden = current?.failed === undefined;
+    // Not "disabled": that would drop the focus when it is pressed, and with it the arrow keys in some browsers.
+    byId('swipe-undo').setAttribute('aria-disabled', !canUndo());
+    byId('swipe-undo-done').hidden = !canUndo();
+
+    const wasDone = byId('swipe-play').hidden;
+    byId('swipe-play').hidden = !current;
     byId('swipe-done').hidden = Boolean(current);
     // The results should have the last swipe in them, and its card comes back when it could not be saved.
     byId('swipe-results').style.visibility = saving > 0 ? 'hidden' : '';
     if (!current && !wasDone) byId('swipe-done-title').focus();
+  }
+
+  function canUndo() {
+    return Boolean(lastSaved) && saving === 0 && left[0]?.failed === undefined;
   }
 
   async function save(recipeId, liked) {
@@ -125,10 +172,17 @@
   byId('swipe-retry').addEventListener('click', () => swipe(left[0].failed));
 
   // The earlier answer stands until the card is swiped again, which replaces it.
-  byId('swipe-undo').addEventListener('click', () => {
+  function undo() {
+    if (!canUndo()) return;
     putBack(lastSaved);
     lastSaved = null;
     render();
+  }
+
+  byId('swipe-undo').addEventListener('click', undo);
+  byId('swipe-undo-done').addEventListener('click', () => {
+    undo();
+    byId('swipe-undo').focus(); // The button that was pressed is gone with the rest of "Done".
   });
 
   document.addEventListener('keydown', event => {
@@ -146,7 +200,7 @@
   let drag = null;
 
   function moveCard(x) {
-    card.style.transform = x ? `translateX(${x}px) rotate(${x / 20}deg)` : '';
+    card.style.transform = x ? `translateX(${x}px) rotate(${x / 24}deg)` : '';
     const strength = Math.min(Math.abs(x) / threshold(), 1);
     card.style.setProperty('--like', x > 0 ? strength : 0);
     card.style.setProperty('--pass', x < 0 ? strength : 0);
@@ -165,25 +219,22 @@
   /** Sends a copy of the card off the screen. The card itself is already showing the next recipe. */
   function flyOut(liked) {
     if (calm.matches) return;
-    const copy = card.cloneNode(true);
-    copy.inert = true;
-    copy.classList.add('leaving');
-    copy.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
-    copy.removeAttribute('id');
+    const copy = copyCard('leaving');
     copy.style.setProperty(liked ? '--like' : '--pass', 1);
     copy.style.top = `${card.offsetTop}px`;
     copy.style.left = `${card.offsetLeft}px`;
     copy.style.width = `${card.offsetWidth}px`;
+    copy.style.height = `${card.offsetHeight}px`;
     card.after(copy);
     const direction = liked ? 1 : -1;
     copy.animate(
-      { transform: `translateX(${direction * innerWidth}px) rotate(${direction * 25}deg)`, opacity: 0 },
+      { transform: `translateX(${direction * innerWidth}px) rotate(${direction * 22}deg)`, opacity: 0 },
       { duration: 300, easing: 'ease-in' },
     ).finished.finally(() => copy.remove());
   }
 
   card.addEventListener('pointerdown', event => {
-    if (drag || !event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
+    if (drag || !event.isPrimary || event.button !== 0) return;
     drag = { pointer: event.pointerId, from: event.clientX, x: 0 };
     card.setPointerCapture(event.pointerId);
     card.classList.add('dragging');
