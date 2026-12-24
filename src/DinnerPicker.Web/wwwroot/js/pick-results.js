@@ -54,6 +54,7 @@
       document.getElementById('result-tools').append(fresh.getElementById('only-one').closest('label'));
     }
 
+    window.keepFavourites(fresh);
     const focused = document.activeElement?.id;
     for (const id of ['dinner', 'likes']) {
       const current = document.getElementById(id);

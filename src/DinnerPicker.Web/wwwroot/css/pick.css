@@ -780,7 +780,10 @@ html:has(.swipe-play) {
   overflow-wrap: anywhere;
 }
 
-.chosen .button {
+.chosen-actions {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
   margin-top: var(--space-4);
 }
 
@@ -903,10 +906,11 @@ html:has(.swipe-play) {
 
 .likes li {
   position: relative;
+  grid-template-columns: 104px minmax(0, 1fr) auto; /* the heart is last */
 }
 
 /* The picture opens the recipe too, which makes a one-line title easy to hit. */
-.likes li a::before {
+.likes li a:not(.favourite)::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;

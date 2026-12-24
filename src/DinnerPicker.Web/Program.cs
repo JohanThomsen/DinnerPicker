@@ -2,6 +2,7 @@ using DinnerPicker.Data;
 using DinnerPicker.Data.Entities;
 using DinnerPicker.Data.Picking;
 using DinnerPicker.Web.Areas.Identity;
+using DinnerPicker.Web.Favourites;
 using DinnerPicker.Web.Picking;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -85,5 +86,6 @@ app.MapRazorPages().WithStaticAssets();
 app.MapPickCount();
 app.MapSwipes();
 app.MapResults();
+app.MapFavourites();
 
 app.Run();

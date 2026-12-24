@@ -1,6 +1,7 @@
 using DinnerPicker.Data;
 using DinnerPicker.Data.Entities;
 using DinnerPicker.Data.Picking;
+using DinnerPicker.Web.Favourites;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +38,9 @@ public record RecipeListItem(
             : null;
 }
 
+/// <summary>A recipe with what _RecipeTile shows around it.</summary>
+public record RecipeTile(RecipeListItem Recipe, bool IsFavourite, RecipeSwipeStats? SwipeStats);
+
 public class IndexModel(DinnerPickerDbContext db, PickSessionService sessions) : PageModel
 {
     public const int PageSize = 30;
@@ -56,6 +60,9 @@ public class IndexModel(DinnerPickerDbContext db, PickSessionService sessions) :
     /// <summary>By recipe id, for the recipes on this page that were ever swiped.</summary>
     public IReadOnlyDictionary<long, RecipeSwipeStats> SwipeStats { get; private set; } =
         new Dictionary<long, RecipeSwipeStats>();
+
+    /// <summary>Ids of the recipes on this page that are the visitor's favourites.</summary>
+    public IReadOnlySet<long> Favourites { get; private set; } = new HashSet<long>();
 
     public int Total { get; private set; }
     public int PageCount => Math.Max(1, (Total + PageSize - 1) / PageSize);
@@ -98,6 +105,7 @@ public class IndexModel(DinnerPickerDbContext db, PickSessionService sessions) :
             .Select(r => new RecipeListItem(r.Id, r.Title, r.Source, r.Url, r.Image, r.TotalTimeMinutes, r.Lang))
             .ToListAsync(cancellationToken);
         SwipeStats = await sessions.SwipeStatsAsync(Recipes.Select(r => r.Id), cancellationToken);
+        Favourites = await db.FavouritesAmongAsync(User, Recipes.Select(r => r.Id), cancellationToken);
     }
 
     private static string EscapeLike(string text) =>

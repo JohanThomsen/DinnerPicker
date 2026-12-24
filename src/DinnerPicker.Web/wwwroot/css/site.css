@@ -456,7 +456,7 @@ input:-webkit-autofill {
   padding-top: var(--space-3);
 }
 
-.tile a {
+.tile-text a {
   color: var(--ink);
   font-size: 1.125rem;
   font-weight: 750;
@@ -466,23 +466,23 @@ input:-webkit-autofill {
 }
 
 /* The whole tile is the link. */
-.tile a::before {
+.tile-text a::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
 }
 
-.tile:has(a:focus-visible) {
+.tile:has(.tile-text a:focus-visible) {
   outline: 3px solid var(--accent-text);
   outline-offset: 3px;
 }
 
-.tile a:focus-visible {
+.tile-text a:focus-visible {
   outline: 0;
 }
 
-.tile a:hover,
+.tile-text a:hover,
 .rows a:hover {
   text-decoration: underline;
 }
@@ -511,7 +511,7 @@ input:-webkit-autofill {
   border-radius: var(--radius-field);
 }
 
-.rows a:not(.button) {
+.rows a:not(.button, .favourite) {
   color: var(--ink);
   font-weight: 700;
   line-height: 1.25;
@@ -907,7 +907,7 @@ body:has(
   padding-inline: var(--space-3);
 }
 
-.recipe-tiles a {
+.recipe-tiles .tile-text a {
   display: block; /* or the lines of a long title are as far apart as running text */
   font-size: 1rem;
   hyphens: auto; /* long Danish words in a narrow column */
@@ -927,7 +927,7 @@ body:has(
     padding-inline: var(--space-4);
   }
 
-  .recipe-tiles a {
+  .recipe-tiles .tile-text a {
     font-size: 1.125rem;
   }
 }
@@ -972,6 +972,86 @@ body:has(
   .pager .button {
     padding-inline: var(--space-3);
   }
+}
+
+/* ---------- Profile (DP-29) ---------- */
+
+.profile-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-6);
+}
+
+.profile-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.profile-nav a:hover,
+.profile-nav [aria-current] {
+  background: var(--press);
+}
+
+.profile-nav .profile-account {
+  margin-left: auto;
+}
+
+/* ---------- Favourites: the heart on a recipe, and the list in the profile (DP-30) ---------- */
+
+.favourite {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--field-line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--layer-2);
+  touch-action: manipulation;
+  transition: background var(--time-press), transform var(--time-press);
+}
+
+.favourite:hover {
+  background: var(--press);
+}
+
+.favourite:active {
+  transform: scale(0.97);
+}
+
+.favourite .icon {
+  width: 1.375em;
+  height: 1.375em;
+}
+
+.favourite[aria-pressed="true"] {
+  border-color: var(--accent-text); /* the green alone is too close to the light page */
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.favourite[aria-pressed="true"]:hover {
+  background: var(--accent-press);
+}
+
+.favourite[aria-pressed="true"] .icon {
+  fill: currentcolor;
+}
+
+/* On the photo, and above the link that covers the whole tile. */
+.tile .favourite {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
 }
 
 /* ---------- The old list, on the recipe page and the results. Goes when both use .tiles or .rows. ---------- */

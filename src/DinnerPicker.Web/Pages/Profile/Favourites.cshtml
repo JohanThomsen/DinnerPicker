@@ -1,0 +1,30 @@
+@page "/profile/favourites"
+@using DinnerPicker.Web.Pages.Recipes
+@model DinnerPicker.Web.Pages.Profile.FavouritesModel
+@{
+    ViewData["Title"] = "Favourites";
+}
+
+<partial name="_ProfileNav" />
+
+<h1>Favourites</h1>
+
+@if (Model.Recipes.Count == 0)
+{
+    <p class="empty">No favourites yet. Press the heart on a recipe to keep it here. <a asp-page="/Recipes/Index">Browse recipes</a></p>
+}
+else
+{
+    <ul class="tiles recipe-tiles favourite-tiles">
+        @foreach (var recipe in Model.Recipes)
+        {
+            <partial name="_RecipeTile" model="new RecipeTile(recipe, true, Model.SwipeStats.GetValueOrDefault(recipe.Id))" />
+        }
+    </ul>
+}
+
+<div class="toast" id="toast" role="status"></div>
+
+@section Scripts {
+    <script src="~/js/favourites.js" asp-append-version="true"></script>
+}

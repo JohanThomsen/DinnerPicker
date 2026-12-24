@@ -1,0 +1,11 @@
+@* The tabs of the profile pages, and the way to the account's own settings. *@
+@{
+    var page = (string?)ViewContext.RouteData.Values["page"];
+    string? Current(string name) => page == $"/Profile/{name}" ? "page" : null;
+}
+
+<nav class="profile-nav" aria-label="Your profile">
+    <a href="~/profile/picked" aria-current="@Current("Picked")">Picked recipes</a>
+    <a href="~/profile/favourites" aria-current="@Current("Favourites")">Favourites</a>
+    <a class="profile-account" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">Account</a>
+</nav>
