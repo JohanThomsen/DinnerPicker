@@ -15,3 +15,4 @@ Read README.md first: SDK path, development database, migrations, import, tests.
 - There is no ffmpeg or ImageMagick on this machine, so herdr-browser's record fails; Python has Pillow for stills.
 - To make a save slow for a screenshot, lock the table in your own database (`begin; lock table pick_swipes in access exclusive mode; select pg_sleep(5); commit`); to make it fail, use `herdr-browser set offline on`.
 - To check pages with real recipes, copy the development database into your own container: `docker exec dinnerpicker-db-1 pg_dump -U dinnerpicker dinnerpicker | docker exec -i <yours> psql -q -U dinnerpicker dinnerpicker`.
+- For a picture of a real browser tab without a window: run headless Firefox with `--marionette --remote-allow-system-access`, switch to the chrome context and take a screenshot; its profile must be under `~/snap/firefox/common`.
