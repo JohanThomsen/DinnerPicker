@@ -12,6 +12,8 @@ Everything here is in `src/DinnerPicker.Web/wwwroot/css/site.css` unless it says
 | DP-23 | `Pages/Pick/Index.*`, `js/pick-start.js` and the "start" section of `pick.css` |
 | DP-24 | `Pages/Pick/Session.*`, `js/pick-swipe.js` and the "swipe" section of `pick.css` |
 | DP-25 | `Pages/Pick/Results.*`, `js/pick-results.js`, `_SwipeStats.cshtml` and the "results" section of `pick.css` |
+| DP-29 | `Pages/Profile/_ProfileNav.cshtml`, `Pages/Profile/Picked.*` and the "Profile" section of `site.css` |
+| DP-30 | `Pages/Profile/Favourites.*`, `_Favourite.cshtml`, `js/favourites.js` and the "Favourites" section of `site.css`. Also the hearts in DP-25's rows and chosen dinner, and `_RecipeTile.cshtml`, the tile that DP-22's list and the favourites share |
 
 Stay inside your own section. `pick.css` also has a small "shared" section, for the field with a link to copy.
 
@@ -115,6 +117,22 @@ with words beside it. `.picture` is the photo in either, and `.no-picture` the p
 </ul>
 ```
 
+In a `.tile` only the link inside `.tile-text` covers the tile, so something else to press can lie on top of it.
+`_RecipeTile.cshtml` draws the whole tile of a recipe, heart and all.
+
+### Heart
+
+Adds a recipe to the visitor's favourites. `_Favourite.cshtml` draws it as `.favourite`: a round button, green with a filled
+heart when the recipe is a favourite, or a link to log in for a guest. In a `.tile` it sits on the photo, elsewhere where you
+put it. The id must be unique on the page and the same after a refresh.
+
+```html
+<partial name="_Favourite" model='new FavouriteButton(recipe.Id, recipe.Title, isFavourite, $"favourite-{recipe.Id}")' />
+```
+
+The page also needs `js/favourites.js` and a `.toast` with the id `toast`. A script that replaces hearts calls
+`keepFavourites(fresh)` on the new markup first, as `pick-results.js` does.
+
 ### Badge
 
 Good news about a recipe, in green, always with words.
@@ -169,6 +187,8 @@ what it does to ours before using one there.
 - ✕ and ♥ stick to the bottom of a phone's screen when a long title makes the card higher than that.
 - The light/dark button is named "Dark mode" and is pressed or not, for screen readers. "Use light mode" or "Use dark mode"
   is its tooltip: a name that changes together with a pressed state would say it twice, the second time wrong.
+- The heart's name changes ("Add to favourites", "Remove from favourites") together with its pressed state, unlike the
+  light/dark button's. The task asked for both.
 - `--no-press`, the hover of a danger button, is new.
 - The recipe list has two columns on a phone, not one, and three to four when wide: `.recipe-tiles` on top of `.tiles`. The
   task asked for that.

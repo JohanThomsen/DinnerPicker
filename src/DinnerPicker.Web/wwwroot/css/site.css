@@ -1047,6 +1047,10 @@ body:has(
   fill: currentcolor;
 }
 
+.favourite-tiles {
+  margin-top: var(--space-5);
+}
+
 /* On the photo, and above the link that covers the whole tile. */
 .tile .favourite {
   position: absolute;

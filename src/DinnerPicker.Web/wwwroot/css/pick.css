@@ -909,6 +909,14 @@ html:has(.swipe-play) {
   grid-template-columns: 104px minmax(0, 1fr) auto; /* the heart is last */
 }
 
+.likes li .favourite {
+  margin-left: -6px; /* room for the long Danish words, which break when they must */
+}
+
+.likes li a:not(.favourite) {
+  hyphens: auto;
+}
+
 /* The picture opens the recipe too, which makes a one-line title easy to hit. */
 .likes li a:not(.favourite)::before {
   content: "";
