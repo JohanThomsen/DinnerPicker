@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fresh market mock-up</title>
+<meta name="description" content="Static mock-up of DinnerPicker in the Fresh market design, in light and dark mode.">
+<script>
+  // Runs before the first paint, so that a remembered choice does not flash. The site needs the same lines in <head>.
+  try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@800;900&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* ---------- Tokens: the same names and values as in README.md ---------- */
+:root {
+  color-scheme: light;
+  --page: #f7faf1;
+  --surface: #ffffff;
+  --tint: #e6f0d6;
+  --ink: #1c2a18;
+  --muted: #52604a;
+  --line: #d3dec3;
+  --field-line: #75846a;
+  --leaf: #2a6b2c;
+  --leaf-strong: #1d5220;
+  --on-leaf: #ffffff;
+  --tomato: #be2d1a;
+  --on-tomato: #ffffff;
+  --sign: #ffd644;
+  --sign-strong: #ffc81a;
+  --on-sign: #1c2a18;
+  --stall: #1f5a2a;
+  --on-stall: #ffffff;
+  --chosen: #ffe681;
+  --awning: #cfe3b0;
+  --awning-strong: #2a6b2c;
+  --shadow: 0 2px 4px rgb(28 42 24 / 8%), 0 10px 28px rgb(28 42 24 / 12%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #151c11;
+    --surface: #212b1a;
+    --tint: #2e3b24;
+    --ink: #eef4e3;
+    --muted: #b0bda1;
+    --line: #3a492e;
+    --field-line: #7f9070;
+    --leaf: #93d06c;
+    --leaf-strong: #abe085;
+    --on-leaf: #12200d;
+    --tomato: #ff8f78;
+    --on-tomato: #2a0b05;
+    --sign: #f3cb45;
+    --sign-strong: #ffdc66;
+    --on-sign: #1c2a18;
+    --stall: #1f3d1b;
+    --on-stall: #f2f8e8;
+    --chosen: #3d3c16;
+    --awning: #5f7a47;
+    --awning-strong: #2f5c29;
+    --shadow: 0 2px 4px rgb(0 0 0 / 30%), 0 10px 28px rgb(0 0 0 / 35%);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #151c11;
+  --surface: #212b1a;
+  --tint: #2e3b24;
+  --ink: #eef4e3;
+  --muted: #b0bda1;
+  --line: #3a492e;
+  --field-line: #7f9070;
+  --leaf: #93d06c;
+  --leaf-strong: #abe085;
+  --on-leaf: #12200d;
+  --tomato: #ff8f78;
+  --on-tomato: #2a0b05;
+  --sign: #f3cb45;
+  --sign-strong: #ffdc66;
+  --on-sign: #1c2a18;
+  --stall: #1f3d1b;
+  --on-stall: #f2f8e8;
+  --chosen: #3d3c16;
+  --awning: #5f7a47;
+  --awning-strong: #2f5c29;
+  --shadow: 0 2px 4px rgb(0 0 0 / 30%), 0 10px 28px rgb(0 0 0 / 35%);
+}
+:root {
+  --radius: 12px;
+  --display: "Alegreya Sans", "Gill Sans", "Trebuchet MS", system-ui, sans-serif;
+  --text: "Source Sans 3", system-ui, "Segoe UI", sans-serif;
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 4rem; -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; color: var(--ink); background: var(--page); font: 1.0625rem/1.5 var(--text); font-variant-numeric: lining-nums; }
+img { display: block; max-width: 100%; object-fit: cover; background: var(--tint); }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 900; line-height: 1.08; text-wrap: balance; overflow-wrap: break-word; }
+h1 { font-size: clamp(2.25rem, 1.8rem + 2vw, 3rem); }
+h2 { font-size: 1.625rem; }
+h3 { font-size: 1.25rem; font-weight: 800; line-height: 1.15; }
+p { margin: 0; }
+a { color: var(--leaf); text-underline-offset: .18em; }
+a:hover { color: var(--leaf-strong); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--leaf); outline-offset: 3px; }
+.wrap { width: min(100% - 2rem, 70rem); margin-inline: auto; }
+.muted { color: var(--muted); }
+.icon { width: 1.25em; height: 1.25em; fill: none; stroke: currentcolor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.icon.solid { fill: currentcolor; }
+
+/* ---------- Buttons ---------- */
+.button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .5rem 1.375rem; border: 2px solid transparent; border-radius: var(--radius); color: var(--on-leaf); background: var(--leaf); font-weight: 700; text-decoration: none; transition: transform .12s, background-color .12s; }
+.button:hover { color: var(--on-leaf); background: var(--leaf-strong); }
+.button:active { transform: translateY(2px); }
+.button.secondary { border-color: var(--field-line); color: var(--ink); background: var(--surface); }
+.button.secondary:hover { border-color: var(--leaf); background: var(--tint); }
+.button.sign { color: var(--on-sign); background: var(--sign); }
+.button.sign:hover { background: var(--sign-strong); }
+.button.small { min-height: 2.75rem; padding: .25rem 1rem; }
+
+/* ---------- Header with the awning, footer ---------- */
+.site-header { position: relative; z-index: 2; background: var(--surface); }
+.site-header nav { display: flex; align-items: center; gap: 0 1.75rem; min-height: 4.25rem; }
+.site-header nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); font-weight: 600; text-decoration: none; }
+.site-header nav a:hover, .site-header nav [aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .4em; text-decoration-color: var(--leaf); }
+.site-header nav .brand { color: var(--leaf); font: 900 1.75rem/1 var(--display); font-variant-numeric: lining-nums; text-decoration: none; }
+.site-header .account { display: flex; gap: 0 1.5rem; margin-left: auto; }
+.theme { display: inline-grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 2px solid var(--field-line); border-radius: var(--radius); background: var(--surface); }
+.theme:hover { border-color: var(--leaf); }
+.awning { position: absolute; inset: 100% 0 auto; height: 28px; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 0, var(--awning-strong) 13.5px, transparent 14px) 0 14px / 56px 14px repeat-x,
+    radial-gradient(circle at 50% 0, var(--awning) 13.5px, transparent 14px) 28px 14px / 56px 14px repeat-x,
+    repeating-linear-gradient(90deg, var(--awning-strong) 0 28px, var(--awning) 28px 56px) 14px 0 / 100% 14px no-repeat,
+    linear-gradient(var(--awning) 0 0) 0 0 / 14px 14px no-repeat; }
+.site-footer { padding-block: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem; }
+main { padding-block: 4.25rem 3.5rem; }
+@media (max-width: 40rem) { main { padding-top: 2.875rem; } }
+@media (max-width: 40rem) {
+  .site-header nav { flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding-block: .5rem .25rem; }
+  .site-header .theme { order: 1; }
+  .site-header .links { display: contents; }
+  .site-header .brand { flex: 1 0 70%; }
+  .site-header nav a:not(.brand) { order: 2; }
+  .site-header .account { display: contents; }
+}
+@media (min-width: 40.01rem) { .site-header .links { display: flex; gap: 1.75rem; } }
+
+/* ---------- Price tags: the food-type chips and the ingredients on a card ---------- */
+.tag { --fill: var(--surface); --edge: var(--field-line); --tag: 2.75rem; position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .5rem; height: var(--tag); margin-left: calc(var(--tag) * .46); padding: 0 .75rem 0 .125rem; border: 1.5px solid var(--edge); border-left: 0; border-radius: 0 var(--radius) var(--radius) 0; background: var(--fill); white-space: nowrap; }
+.tag::before { content: ""; position: absolute; z-index: -1; top: 50%; left: 0; width: calc(var(--tag) * .7071); height: calc(var(--tag) * .7071); border: solid var(--edge); border-width: 0 0 1.5px 1.5px; border-radius: 0 0 0 5px; background: var(--fill); transform: translate(-50%, -50%) rotate(45deg); }
+.tag .hole { display: grid; place-items: center; flex: none; width: 1.25rem; height: 1.25rem; margin-left: -.625rem; border: 1.5px solid var(--edge); border-radius: 50%; background: var(--page); }
+.tag .hole svg { width: .875rem; height: .875rem; stroke-width: 3.5; }
+.tag.mini { --tag: 1.875rem; --edge: var(--line); --fill: var(--tint); gap: .25rem; padding-right: .5rem; border-radius: 0 8px 8px 0; font-size: .9375rem; }
+.tag.mini .hole { width: .5rem; height: .5rem; margin-left: -.375rem; background: var(--surface); }
+.food-types { display: flex; flex-wrap: wrap; gap: .75rem .5rem; margin-top: 1.25rem; }
+.food-type { position: relative; }
+.food-type input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.food-type .tag { display: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; font-weight: 600; }
+.food-type .any:checked ~ .tag.any, .food-type .yes:checked ~ .tag.yes, .food-type .no:checked ~ .tag.no { display: inline-flex; }
+.food-type .state { width: 1.75rem; font-size: .9375rem; font-weight: 400; text-align: right; }
+.food-type .any .state { color: var(--muted); }
+.food-type .tag.any:hover { --edge: var(--leaf); --fill: var(--tint); }
+.food-type .yes.tag { --fill: var(--leaf); --edge: var(--leaf); color: var(--on-leaf); }
+.food-type .no.tag { --fill: var(--tomato); --edge: var(--tomato); color: var(--on-tomato); }
+.food-type .no .name { text-decoration: line-through; text-decoration-thickness: 2px; }
+.food-type .yes .state, .food-type .no .state { font-weight: 700; }
+.food-type .yes .hole { color: var(--leaf); }
+.food-type .no .hole { color: var(--tomato); }
+.food-type input:focus-visible ~ .tag { outline: 3px solid var(--leaf); outline-offset: 4px; }
+
+/* ---------- Stickers: time and calories ---------- */
+.sticker { --size: 4rem; position: relative; isolation: isolate; display: inline-grid; place-content: center; flex: none; width: var(--size); height: var(--size); color: var(--on-sign); font: 900 1.375rem/.95 var(--display); font-variant-numeric: lining-nums; text-align: center; transform: rotate(-8deg); }
+.sticker::before, .sticker::after, .sticker i { content: ""; position: absolute; z-index: -1; inset: 12%; border-radius: 5px; background: var(--sign); }
+.sticker::before { transform: rotate(30deg); }
+.sticker::after { transform: rotate(60deg); }
+.sticker small { display: block; font: 700 .8125rem/1 var(--text); }
+.sticker.kcal { --sign: #ffffff; --on-sign: #1c2a18; transform: rotate(7deg); }
+.sticker.mid { --size: 3.5rem; font-size: 1.1875rem; }
+
+/* ---------- Forms ---------- */
+.field { display: grid; gap: .375rem; }
+.field label, .label { font-weight: 700; }
+.input { width: 100%; min-height: 3rem; padding: .5rem .875rem; border: 1.5px solid var(--field-line); border-radius: var(--radius); background: var(--surface); }
+.input::placeholder { color: var(--muted); opacity: 1; }
+.input:focus { border-color: var(--leaf); outline: 3px solid var(--leaf); outline-offset: 1px; }
+.input[aria-invalid] { border-color: var(--tomato); border-width: 2px; }
+.error { display: flex; gap: .375rem; align-items: center; color: var(--tomato); font-weight: 600; }
+.row { display: flex; gap: .5rem; }
+.row .input { flex: 1; }
+.row .button { flex: none; }
+.check { display: inline-flex; align-items: center; gap: .625rem; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
+.check input { width: 1.375rem; height: 1.375rem; margin: 0; accent-color: var(--leaf); }
+.form-page { display: grid; gap: 1.25rem; max-width: 25rem; margin-inline: auto; }
+.form-page form { display: grid; gap: 1.125rem; }
+
+/* ---------- Landing ---------- */
+.hero { display: grid; background: var(--stall); color: var(--on-stall); }
+.hero img { width: 100%; height: 100%; min-height: 21rem; max-height: 24rem; }
+.hero div { align-self: center; display: grid; justify-items: start; gap: 1.25rem; padding: 2.25rem 1rem 2.75rem; }
+.hero h1 { font-size: clamp(3.25rem, 2.2rem + 4.6vw, 5.5rem); line-height: .95; }
+.hero p { max-width: 34rem; font-size: 1.1875rem; }
+.hero a:not(.button) { color: inherit; font-weight: 600; }
+.hero :focus-visible { outline-color: var(--sign); }
+@media (min-width: 50rem) {
+  .hero { grid-template-columns: 1fr 1fr; min-height: 36rem; }
+  .hero div { order: -1; padding: 5rem 3rem 4rem max(1rem, (100vw - 70rem) / 2); }
+  .hero img { max-height: none; position: relative; }
+  .hero figure { position: relative; }
+  .hero figure img { position: absolute; inset: 0; }
+}
+.hero figure { margin: 0; }
+
+/* ---------- Pick start ---------- */
+.start { display: grid; gap: 0 3rem; }
+.start form { display: grid; gap: 1.75rem; margin-top: 1.75rem; }
+.start .field { max-width: 25rem; }
+.start > img { display: none; }
+.lead { max-width: 42rem; margin-top: .75rem; font-size: 1.1875rem; }
+.start-bar { position: sticky; bottom: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding-block: .875rem; border-top: 2px solid var(--leaf); background: var(--page); }
+.start-bar p { font: 900 1.5rem/1.1 var(--display); font-variant-numeric: lining-nums; }
+@media (min-width: 60rem) {
+  .start { grid-template-columns: minmax(0, 1fr) 21rem; }
+  .start > img { display: block; width: 100%; height: 100%; border-radius: var(--radius); }
+}
+
+/* ---------- Swipe ---------- */
+.clip { overflow-x: clip; }
+.swipe { position: relative; width: min(100%, 24rem); margin-inline: auto; }
+.swipe-head { display: flex; align-items: baseline; justify-content: space-between; }
+.swipe-head h1 { font-size: 2rem; }
+.progress { height: .5rem; margin: .5rem 0 1rem; overflow: hidden; border-radius: 4px; background: var(--line); }
+.progress i { display: block; height: 100%; border-radius: 4px; background: var(--leaf); transition: width .2s; }
+.swipe-card { --like: 0; --pass: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.swipe-card.dragging { cursor: grabbing; }
+.swipe-card.leaving { position: absolute; z-index: 1; }
+.swipe-card.still { cursor: default; }
+.picture { position: relative; aspect-ratio: 4 / 3; background: var(--tint); }
+.picture > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stickers { position: absolute; right: .625rem; bottom: .625rem; display: flex; gap: .125rem; }
+.hint { position: absolute; z-index: 1; top: 1rem; display: flex; align-items: center; gap: .375rem; padding: .375rem .875rem; border-radius: var(--radius); font: 900 1.625rem/1.1 var(--display); font-variant-numeric: lining-nums; }
+.hint.like { left: 1rem; color: var(--on-leaf); background: var(--leaf); opacity: var(--like); transform: rotate(-6deg); }
+.hint.pass { right: 1rem; color: var(--on-tomato); background: var(--tomato); opacity: var(--pass); transform: rotate(6deg); }
+.swipe-text { display: grid; align-content: start; gap: .5rem; min-height: 9.25rem; padding: 1rem 1rem 0; }
+.swipe-text h2 { font-size: 1.5rem; }
+.ingredients { display: flex; flex-wrap: wrap; gap: .5rem .375rem; margin: .125rem 0 0; padding: 0; list-style: none; }
+.swipe-buttons { display: flex; gap: 2.5rem; justify-content: center; padding: .875rem 1rem 1.125rem; }
+.swipe-buttons button, .swipe-buttons span { display: grid; place-items: center; width: 4.25rem; height: 4.25rem; padding: 0; border: 0; border-radius: 50%; font-size: 1.625rem; transition: transform .12s; }
+.swipe-buttons .pass { border: 3px solid var(--tomato); color: var(--tomato); background: var(--surface); }
+.swipe-buttons .like { color: var(--on-leaf); background: var(--leaf); }
+.swipe-buttons button:hover { transform: scale(1.06); }
+.swipe-buttons button:active { transform: scale(.95); }
+.undo { display: block; min-height: 2.75rem; margin: .5rem auto 0; padding: 0 1rem; border: 0; color: var(--leaf); background: none; font-weight: 600; text-decoration: underline; }
+.done { display: grid; gap: 1rem; justify-items: center; padding: 1.75rem 1.25rem; border-radius: var(--radius); background: var(--tint); text-align: center; }
+.done h2 { font-size: 2.5rem; outline: none; }
+.done .field { width: 100%; margin-top: .5rem; text-align: left; }
+.states { display: grid; gap: 2.5rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+.states > div { width: min(100%, 24rem); margin-inline: auto; }
+.states > div > p { margin-bottom: .75rem; font-weight: 700; }
+@media (min-width: 60rem) { .states { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .swipe-card:not(.dragging, .leaving, .still) { transition: transform .2s; }
+  .slap .sticker { animation: slap .22s cubic-bezier(.2, 1.4, .5, 1) backwards; }
+  .slap .sticker + .sticker { animation-delay: .06s; }
+  @keyframes slap { from { opacity: 0; scale: 1.5; } }
+}
+
+@media (max-width: 40rem) {
+  main:has(#deck) { padding-top: 2.5rem; }
+  .swipe-head h1 { font-size: 1.625rem; }
+  .progress { margin-bottom: .625rem; }
+  .swipe-card .picture { aspect-ratio: 3 / 2; }
+  .swipe-buttons button, .swipe-buttons span { width: 4rem; height: 4rem; }
+}
+
+/* ---------- Results ---------- */
+.share { max-width: 36rem; margin-top: 1.25rem; }
+.chosen { display: grid; margin-block: 2rem 1.25rem; overflow: hidden; border-radius: var(--radius); background: var(--chosen); }
+.chosen .picture { aspect-ratio: 16 / 10; }
+.chosen > div:last-child { display: grid; align-content: center; justify-items: start; gap: .875rem; padding: 1.5rem 1.25rem 1.75rem; }
+.chosen h2 { font-size: 1.375rem; }
+.chosen-title { font: 900 clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem)/1.05 var(--display); font-variant-numeric: lining-nums; text-wrap: balance; }
+@media (min-width: 50rem) {
+  .chosen { grid-template-columns: 1.1fr 1fr; }
+  .chosen .picture { aspect-ratio: auto; min-height: 22rem; }
+  .chosen > div:last-child { padding: 2.5rem; }
+}
+.likes { display: grid; gap: 2.5rem 3rem; margin-top: 1.25rem; }
+@media (min-width: 50rem) { .likes { grid-template-columns: 1fr 1fr; } }
+.liked { margin: 1rem 0 0; padding: 0; list-style: none; }
+.liked li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; align-items: start; padding-block: 1rem; border-top: 1px solid var(--line); }
+.liked .picture { aspect-ratio: 1; border-radius: var(--radius); overflow: visible; }
+.liked .picture > img { border-radius: inherit; }
+.liked .sticker { position: absolute; right: -.5rem; bottom: -.5rem; }
+.liked li > div:last-child { display: grid; justify-items: start; gap: .5rem; }
+.liked h3 a { color: var(--ink); text-decoration-color: var(--field-line); text-decoration-thickness: 1px; }
+.liked h3 a:hover { text-decoration-color: var(--leaf); }
+.badge { display: inline-flex; align-items: center; gap: .375rem; padding: .125rem .625rem; border-radius: 8px; color: var(--on-leaf); background: var(--leaf); font-size: .9375rem; font-weight: 700; }
+.badge.chosen-badge { color: var(--on-sign); background: var(--sign); }
+.none-alone { display: none; }
+#results:has(#only-one:checked) .liked li:not(.one-liker) { display: none; }
+
+/* ---------- Recipe list ---------- */
+.search { max-width: 36rem; margin: 1.25rem 0 .75rem; }
+.recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); gap: 1.75rem 1rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+@media (min-width: 50rem) { .recipes { grid-template-columns: repeat(4, 1fr); gap: 2.25rem 1.5rem; } }
+.recipes a { display: grid; gap: .625rem; color: inherit; text-decoration: none; }
+.recipes .picture { border-radius: var(--radius); }
+.recipes .picture > img { border-radius: inherit; }
+.recipes .sticker { position: absolute; right: -.375rem; bottom: -.625rem; }
+.recipes a:hover h3 { text-decoration: underline; text-decoration-color: var(--leaf); text-decoration-thickness: 2px; }
+.recipes h3 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; padding-right: .5rem; }
+.recipes li p { margin-top: .125rem; font-size: .9375rem; }
+.pager { display: flex; justify-content: center; align-items: center; gap: 1.5rem; margin-top: 2.5rem; }
+.empty { display: grid; justify-items: center; gap: .75rem; margin-top: 2.5rem; padding: 2.25rem 1rem; border-radius: var(--radius); background: var(--tint); text-align: center; }
+.pair { display: grid; gap: 3.5rem 4rem; }
+@media (min-width: 50rem) { .pair { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Toast ---------- */
+#toast { position: fixed; z-index: 10; left: 50%; bottom: 1.5rem; display: flex; align-items: center; gap: .5rem; padding: .75rem 1.25rem; border-radius: var(--radius); color: var(--page); background: var(--ink); font-weight: 700; box-shadow: var(--shadow); transform: translate(-50%, 6rem); visibility: hidden; transition: transform .2s ease-out, visibility .2s; }
+#toast.show { transform: translate(-50%, 0); visibility: visible; }
+
+/* ---------- Only in the mock-up ---------- */
+.mock { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: var(--tint); font-size: .9375rem; }
+.mock .wrap { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-block: .375rem; }
+.mock nav { display: flex; gap: 0 1rem; overflow-x: auto; }
+.mock nav a { flex: none; display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); font-weight: 600; }
+.mock .button { flex: none; }
+.screen-name { padding-block: 1.75rem .625rem; background: var(--tint); }
+.screen-name p { font-weight: 700; }
+.screen-name span { color: var(--muted); font-weight: 400; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.7-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.3 12 20 12 20z"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentcolor"/></symbol>
+</svg>
+
+<div class="mock">
+  <div class="wrap">
+    <nav aria-label="Screens in this mock-up">
+      <a href="#landing">Landing</a><a href="#pick">Pick start</a><a href="#swipe">Swipe</a><a href="#results">Results</a><a href="#recipes">Recipes</a><a href="#login">Log in</a><a href="#error">Error</a>
+    </nav>
+    <button class="button secondary small theme-toggle" type="button"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg><span class="theme-word">Dark</span></button>
+  </div>
+</div>
+
+<!-- Landing -->
+<section id="landing">
+  <header class="site-header" data-current=""></header>
+  <div class="hero">
+    <figure><img src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=1400&amp;q=75&amp;auto=format&amp;fit=crop" alt=""></figure>
+    <div>
+      <h1>What’s for dinner?</h1>
+      <p>DinnerPicker gathers dinner recipes from HelloFresh and Valdemarsro in one place. Search them all at once, and open the one you like on the site it comes from.</p>
+      <a class="button sign" href="#recipes">Browse recipes</a>
+      <p><a href="#login">Sign up</a> or <a href="#login">Log in</a></p>
+    </div>
+  </div>
+  <footer class="site-footer"><div class="wrap">Recipes belong to the sites they come from. Each one links to its original.</div></footer>
+</section>
+
+<!-- Pick start -->
+<section id="pick">
+  <div class="screen-name"><p class="wrap">Pick start <span>/pick</span></p></div>
+  <header class="site-header" data-current="pick"></header>
+  <main class="wrap start">
+    <div>
+      <h1>Pick dinner</h1>
+      <p class="lead">Swipe through 20 to 25 random dinners and keep the ones you like. Share the link, and others swipe through the same ones.</p>
+      <form>
+        <div>
+          <h2 id="food-title">What do you feel like?</h2>
+          <p class="muted" id="food-help">Tap once for yes, twice for no, and once more to clear it. With more than one yes, a dinner needs just one of them.</p>
+          <div class="food-types" id="food-types" role="group" aria-labelledby="food-title" aria-describedby="food-help"></div>
+        </div>
+        <div class="field">
+          <label for="name">Your name</label>
+          <input class="input" id="name" value="Mette" autocomplete="off" aria-describedby="name-help">
+          <small class="muted" id="name-help">Everyone with the link sees it.</small>
+        </div>
+        <div class="start-bar">
+          <p>1000 recipes match</p>
+          <a class="button" href="#swipe">Start picking</a>
+        </div>
+      </form>
+    </div>
+    <img src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=700&amp;h=1100&amp;q=75&amp;auto=format&amp;fit=crop" alt="" loading="lazy">
+  </main>
+</section>
+
+<!-- Swipe -->
+<section id="swipe">
+  <div class="screen-name"><p class="wrap">Swipe <span>/pick/{code}</span></p></div>
+  <header class="site-header" data-current="pick"></header>
+  <main class="clip">
+    <div class="wrap">
+      <div class="swipe" id="deck">
+        <div class="swipe-head"><h1>Swipe</h1><p class="muted" id="position"></p></div>
+        <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+        <article class="swipe-card" id="card">
+          <div id="card-face" aria-live="polite"></div>
+          <div class="swipe-buttons">
+            <button class="pass" id="pass" type="button" aria-label="Pass" title="Pass (←)"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button>
+            <button class="like" id="like" type="button" aria-label="Like" title="Like (→)"><svg class="icon solid" aria-hidden="true"><use href="#i-heart"/></svg></button>
+          </div>
+        </article>
+        <div class="done" id="done" hidden></div>
+        <button class="undo" id="undo" type="button" hidden>Undo last swipe</button>
+      </div>
+      <div class="states" aria-label="Other states of the swipe page">
+        <div><p>While dragging right</p><article class="swipe-card still" id="state-like" style="--like:1;transform:translateX(.75rem) rotate(4deg)"></article></div>
+        <div><p>While dragging left</p><article class="swipe-card still" id="state-pass" style="--pass:1;transform:translateX(-.75rem) rotate(-4deg)"></article></div>
+        <div><p>After the last card</p><div class="done" id="state-done"></div></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- Results -->
+<section id="results">
+  <div class="screen-name"><p class="wrap">Results <span>/pick/{code}/results</span></p></div>
+  <header class="site-header" data-current="pick"></header>
+  <main class="wrap">
+    <h1>Results</h1>
+    <div class="field share">
+      <label for="share-link">Send this to the other person</label>
+      <div class="row"><input class="input" id="share-link" readonly value="https://dinner.example/pick/k7m2xq"><button class="button copy" type="button">Copy link</button></div>
+    </div>
+    <div id="chosen" aria-live="polite"></div>
+    <label class="check"><input type="checkbox" id="only-one" autocomplete="off"> Only one person liked</label>
+    <div class="likes" id="likes"></div>
+  </main>
+</section>
+
+<!-- Recipe list -->
+<section id="recipes">
+  <div class="screen-name"><p class="wrap">Recipe list <span>/recipes</span></p></div>
+  <header class="site-header" data-current="recipes"></header>
+  <main class="wrap">
+    <h1>Recipes</h1>
+    <form class="row search" role="search"><input class="input" type="search" id="q" aria-label="Search recipes" placeholder="Dish or ingredient"><button class="button" type="submit">Search</button></form>
+    <p class="muted">3799 recipes</p>
+    <ul class="recipes" id="recipe-list"></ul>
+    <nav class="pager" aria-label="Pages"><span>Page 1 of 127</span><a class="button secondary small" href="#recipes">Next →</a></nav>
+    <div class="empty"><p>No recipes match “rabarbergratin med laks”.</p><a href="#recipes">Show all recipes</a></div>
+  </main>
+</section>
+
+<!-- Log in and error -->
+<section id="login">
+  <div class="screen-name"><p class="wrap">Log in <span>/Identity/Account/Login</span></p></div>
+  <header class="site-header" data-current="login"></header>
+  <main class="wrap">
+    <div class="form-page">
+      <div><h1>Log in</h1><p class="lead">Good to see you again. What's for dinner?</p></div>
+      <form>
+        <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" value="mette@example.com" autocomplete="off"></div>
+        <div class="field"><label for="password">Password</label><input class="input" id="password" type="password" autocomplete="off" aria-invalid="true" aria-describedby="password-error"><span class="error" id="password-error"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg>The Password field is required.</span></div>
+        <label class="check"><input type="checkbox" id="remember"> Remember me</label>
+        <button class="button" type="submit">Log in</button>
+      </form>
+      <p>New here? <a href="#login">Sign up</a></p>
+    </div>
+  </main>
+</section>
+<section id="error">
+  <div class="screen-name"><p class="wrap">Error <span>/Error</span></p></div>
+  <header class="site-header" data-current=""></header>
+  <main class="wrap">
+    <div class="form-page" style="max-width:36rem;justify-items:start">
+      <h1>Something went wrong</h1>
+      <p>Sorry, that didn't work. It's our fault, not yours. Try again in a moment.</p>
+      <a class="button" href="#landing">Go to the front page</a>
+      <small class="muted">Request id: 00-4bf92f35-01</small>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="wrap">Recipes belong to the sites they come from. Each one links to its original.</div></footer>
+</section>
+<div id="toast" role="status"></div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const icon = (name, extra = '') => `<svg class="icon ${extra}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const photo = (id, w, h) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&q=75&auto=format&fit=crop`;
+
+  // Example dishes: the photos are stand-ins from Unsplash, the numbers are made up.
+  const dishes = [
+    { photo: '1598103442097-8b74394b95c6', title: 'Grydestegt kylling med kartofler og agurkesalat', min: 75, from: 'Valdemarsro', food: ['Kylling', 'Kartofler', 'Agurk'] },
+    { photo: '1519708227418-c8fd9a32b7a2', title: 'Ovnbagt laks med nudler, spinat og lime', min: 25, kcal: 610, from: 'HelloFresh', food: ['Laks', 'Nudler', 'Spinat', 'Lime'] },
+    { photo: '1551183053-bf91a1d81141', title: 'Tagliatelle med bacon, tomat og parmesan', min: 30, kcal: 790, from: 'HelloFresh', food: ['Tagliatelle', 'Bacon', 'Tomat', 'Parmesan'] },
+    { photo: '1588166524941-3bf61a9c41db', title: 'Kylling i mild karry med ris og agurk', min: 35, kcal: 680, from: 'HelloFresh', food: ['Kylling', 'Ris', 'Karry', 'Agurk'] },
+    { photo: '1574071318508-1cdbab80d002', title: 'Pizza margherita med frisk basilikum', min: 90, from: 'Valdemarsro', food: ['Mozzarella', 'Tomat', 'Basilikum'] },
+    { photo: '1529042410759-befb1204b468', title: 'Kødboller med spinatsalat', min: 40, from: 'Valdemarsro', food: ['Oksekød', 'Spinat', 'Løg'] },
+    { photo: '1473093295043-cdd812d0e601', title: 'Pastasalat med pesto og cherrytomater', min: 20, kcal: 560, from: 'HelloFresh', food: ['Farfalle', 'Pesto', 'Cherrytomat'] },
+    { photo: '1512621776951-a57141f2eefd', title: 'Grøn bowl med avocado, kikærter og bagte søde kartofler', min: 30, kcal: 540, from: 'HelloFresh', food: ['Avocado', 'Kikærter', 'Søde kartofler'] },
+  ];
+  const time = (d, size = '') => `<span class="sticker ${size}"><i></i>${d.min} <small>min</small></span>`;
+  const kcal = d => d.kcal ? `<span class="sticker kcal"><i></i>${d.kcal} <small>kcal</small></span>` : '';
+
+  // Header, the same on every screen
+  for (const header of document.querySelectorAll('.site-header')) {
+    const link = (href, key, text) => `<a href="${href}"${header.dataset.current === key ? ' aria-current="page"' : ''}>${text}</a>`;
+    header.innerHTML = `<nav class="wrap" aria-label="Main"><a class="brand" href="#landing">DinnerPicker</a>
+      <div class="links">${link('#recipes', 'recipes', 'Recipes')}${link('#pick', 'pick', 'Pick dinner')}</div>
+      <div class="account">${link('#login', 'login', 'Log in')}${link('#login', 'signup', 'Sign up')}</div>
+      <button class="theme theme-toggle" type="button">${icon('theme')}</button></nav><div class="awning"></div>`;
+  }
+
+  // Theme: the system decides until someone presses the button. Choosing what the system says forgets the choice.
+  const root = document.documentElement;
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => (root.dataset.theme ?? (system.matches ? 'dark' : 'light')) === 'dark';
+  function showTheme() {
+    for (const word of document.querySelectorAll('.theme-word')) word.textContent = isDark() ? 'Light' : 'Dark';
+    for (const button of document.querySelectorAll('.theme-toggle')) {
+      button.setAttribute('aria-label', isDark() ? 'Light mode' : 'Dark mode');
+      button.title = isDark() ? 'Light mode' : 'Dark mode';
+    }
+  }
+  for (const button of document.querySelectorAll('.theme-toggle')) {
+    button.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      const same = next === (system.matches ? 'dark' : 'light');
+      if (same) delete root.dataset.theme; else root.dataset.theme = next;
+      try { same ? localStorage.removeItem('theme') : localStorage.setItem('theme', next); } catch {}
+      showTheme();
+    });
+  }
+  system.addEventListener('change', showTheme);
+  showTheme();
+
+  // Food types: three radio buttons a chip, as on the site
+  const chosenFood = { Pasta: 'yes', Chicken: 'yes', Shellfish: 'no', Mushrooms: 'no' };
+  $('food-types').innerHTML = ['Rice', 'Pasta', 'Potatoes', 'Chicken', 'Beef', 'Pork', 'Lamb', 'Fish', 'Shellfish', 'Vegetarian', 'Cheese', 'Eggs', 'Beans and lentils', 'Mushrooms', 'Nuts'].map((name, n) => {
+    const now = chosenFood[name] ?? 'any';
+    const states = [['any', 'yes', ''], ['yes', 'no', icon('check')], ['no', 'any', icon('cross')]];
+    return `<div class="food-type" role="radiogroup" aria-label="${name}">
+      ${states.map(([s]) => `<input type="radio" class="${s}" id="f${n}-${s}" name="f${n}" aria-label="${name}: ${s}"${s === now ? ' checked' : ''}>`).join('')}
+      ${states.map(([s, next, mark]) => `<label class="tag ${s}" for="f${n}-${next}" aria-hidden="true"><span class="hole">${mark}</span><span class="name">${name}</span><span class="state">${s}</span></label>`).join('')}
+    </div>`;
+  }).join('');
+
+  // Swipe
+  const face = d => `<div class="picture"><img src="${photo(d.photo, 800, 600)}" alt="" draggable="false">
+      <span class="hint like" aria-hidden="true">${icon('heart', 'solid')}Like</span><span class="hint pass" aria-hidden="true">${icon('cross')}Pass</span>
+      <div class="stickers">${time(d)}${kcal(d)}</div></div>
+    <div class="swipe-text"><h2 lang="da">${d.title}</h2><p class="muted">${d.from}</p>
+      <ul class="ingredients" lang="da">${d.food.map(f => `<li class="tag mini"><span class="hole"></span>${f}</li>`).join('')}</ul></div>`;
+  const done = id => `<h2 tabindex="-1">Done</h2><p>You have been through all 25 dinners.</p><a class="button" href="#results">See the results</a>
+    <div class="field"><label for="${id}">Send this link to anyone who should swipe too</label><div class="row"><input class="input" id="${id}" readonly value="https://dinner.example/pick/k7m2xq"><button class="button secondary copy" type="button">Copy</button></div></div>`;
+  const stillButtons = `<div class="swipe-buttons" aria-hidden="true"><span class="pass">${icon('cross')}</span><span class="like">${icon('heart', 'solid')}</span></div>`;
+  $('done').innerHTML = done('done-link');
+  $('state-done').innerHTML = done('state-link');
+  $('state-like').innerHTML = face(dishes[3]) + stillButtons;
+  $('state-pass').innerHTML = face(dishes[2]) + stillButtons;
+
+  const card = $('card');
+  const deck = [dishes[1], dishes[7], dishes[4]];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let at = 0;
+  function render() {
+    const d = deck[at];
+    card.hidden = !d;
+    $('done').hidden = Boolean(d);
+    $('undo').hidden = at === 0;
+    $('position').textContent = `${Math.min(23 + at, 25)} of 25`;
+    $('bar').style.width = `${(22 + at) / 25 * 100}%`;
+    if (d) {
+      $('card-face').innerHTML = face(d);
+      $('card-face').className = 'slap';
+    } else {
+      $('done').querySelector('h2').focus({ preventScroll: true });
+    }
+  }
+  function move(x) {
+    const strength = Math.min(Math.abs(x) / Math.min(card.offsetWidth * .3, 120), 1);
+    card.style.transform = x ? `translateX(${x}px) rotate(${x / 20}deg)` : '';
+    card.style.setProperty('--like', x > 0 ? strength : 0);
+    card.style.setProperty('--pass', x < 0 ? strength : 0);
+    return strength;
+  }
+  function swipe(liked) {
+    if (!deck[at]) return;
+    if (!calm.matches) {
+      const copy = card.cloneNode(true);
+      copy.inert = true;
+      copy.classList.add('leaving');
+      copy.removeAttribute('id');
+      copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+      copy.style.setProperty(liked ? '--like' : '--pass', 1);
+      Object.assign(copy.style, { top: `${card.offsetTop}px`, left: `${card.offsetLeft}px`, width: `${card.offsetWidth}px` });
+      card.after(copy);
+      const way = liked ? 1 : -1;
+      copy.animate({ transform: `translateX(${way * innerWidth}px) rotate(${way * 25}deg)`, opacity: 0 }, { duration: 300, easing: 'ease-in' }).finished.finally(() => copy.remove());
+    }
+    at++;
+    card.style.transition = 'none';
+    move(0);
+    render();
+    card.getBoundingClientRect();
+    card.style.transition = '';
+  }
+  $('like').addEventListener('click', () => swipe(true));
+  $('pass').addEventListener('click', () => swipe(false));
+  $('undo').addEventListener('click', () => { at--; render(); });
+  let drag = null;
+  card.addEventListener('pointerdown', e => {
+    if (drag || !e.isPrimary || e.button !== 0 || e.target.closest('button')) return;
+    drag = { id: e.pointerId, from: e.clientX };
+    card.setPointerCapture(e.pointerId);
+    card.classList.add('dragging');
+  });
+  card.addEventListener('pointermove', e => { if (e.pointerId === drag?.id) move(e.clientX - drag.from); });
+  card.addEventListener('pointerup', e => {
+    if (e.pointerId !== drag?.id) return;
+    const x = e.clientX - drag.from;
+    drag = null;
+    card.classList.remove('dragging');
+    if (move(x) === 1) swipe(x > 0); else move(0);
+  });
+  card.addEventListener('pointercancel', () => { drag = null; card.classList.remove('dragging'); move(0); });
+  render();
+
+  // Results
+  const people = [{ name: 'Mette (you)', short: 'Mette', likes: [0, 3, 1, 7] }, { name: 'Jonas', short: 'Jonas', likes: [0, 3, 2, 5] }];
+  let chosen = 0;
+  function results() {
+    const c = dishes[chosen];
+    $('chosen').innerHTML = `<div class="chosen"><div class="picture"><img src="${photo(c.photo, 1100, 760)}" alt=""><div class="stickers">${time(c)}${kcal(c)}</div></div>
+      <div><h2>Dinner is chosen</h2><p class="chosen-title" lang="da">${c.title}</p><a class="button" href="#results">Open the recipe</a></div></div>`;
+    $('likes').innerHTML = people.map((p, n) => `<section><h2>${p.name}</h2><p class="muted">Done, liked ${p.likes.length} of 25</p><ul class="liked">${p.likes.map(i => {
+      const d = dishes[i], all = people.every(q => q.likes.includes(i));
+      return `<li class="${all ? '' : 'one-liker'}"><div class="picture"><img src="${photo(d.photo, 300, 300)}" alt="" loading="lazy">${time(d, 'mid')}</div>
+        <div><h3 lang="da"><a href="#results">${d.title}</a></h3>${all ? `<span class="badge">${icon('heart', 'solid')}Everyone liked this</span>` : ''}
+        ${i === chosen ? `<span class="badge chosen-badge">${icon('check')}Chosen for dinner</span>` : `<button class="button secondary small" type="button" id="choose-${n}-${i}" data-choose="${i}" aria-label="Choose this: ${d.title}">Choose this</button>`}</div></li>`;
+    }).join('')}</ul></section>`).join('');
+  }
+  $('likes').addEventListener('click', e => {
+    const pick = e.target.closest('[data-choose]')?.dataset.choose;
+    if (pick !== undefined) { chosen = Number(pick); results(); toast('Dinner is chosen'); }
+  });
+  results();
+
+  // Recipe list
+  $('recipe-list').innerHTML = dishes.map(d => `<li><a href="#recipes"><div class="picture"><img src="${photo(d.photo, 480, 360)}" alt="" loading="lazy">${time(d, 'mid')}</div>
+    <div><h3 lang="da">${d.title}</h3><p class="muted">${d.from}</p></div></a></li>`).join('');
+
+  // Toast
+  let timer;
+  function toast(text) {
+    $('toast').innerHTML = icon('check') + text;
+    $('toast').classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => $('toast').classList.remove('show'), 4000);
+  }
+  document.addEventListener('click', async e => {
+    const button = e.target.closest('.copy');
+    if (!button) return;
+    const input = button.parentElement.querySelector('input');
+    try { await navigator.clipboard.writeText(input.value); toast('Copied'); } catch { input.select(); toast('Could not copy. The link is selected, so copy it from there.'); }
+  });
+  for (const form of document.forms) form.addEventListener('submit', e => e.preventDefault());
+}
+</script>
+</body>
+</html>
