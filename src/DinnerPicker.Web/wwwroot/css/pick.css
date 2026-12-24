@@ -649,8 +649,8 @@ html:has(.swipe-play) {
      what is above and below the card. SwipeCard.ImageSizes says the same of the photo alone. */
   .swipe {
     --height: max(38rem, calc(100dvh - var(--header) - 1px));
-    --words: 20rem;
-    width: min(100% - 48px, 84rem, (var(--height) - 11.5rem) * 1.5 + var(--words));
+    --words: 21rem;
+    width: min(100% - 48px, 85rem, (var(--height) - 11.5rem) * 1.5 + var(--words));
     min-height: var(--height);
     padding-block: var(--space-5) var(--space-3);
   }
@@ -687,7 +687,12 @@ html:has(.swipe-play) {
   }
 
   .swipe-text {
-    padding: var(--space-6);
+    padding: var(--space-6) var(--space-5);
+  }
+
+  /* The longest words in the titles just fit, such as "kyllingebrystfiletstrimler". */
+  .swipe-text h2 {
+    font-size: 1.5rem;
   }
 
   .swipe-done {

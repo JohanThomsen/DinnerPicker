@@ -20,7 +20,7 @@ public record SwipeCard(
     /// the "swipe" section of pick.css.
     /// </summary>
     public const string ImageSizes =
-        "(min-width: 56rem) min(64rem, 100vw - 23rem, (max(42.5rem, 100vh) - 16rem) * 1.5), min(27rem, 100vw - 24px)";
+        "(min-width: 56rem) min(64rem, 100vw - 24rem, (max(42.5rem, 100vh) - 16rem) * 1.5), min(27rem, 100vw - 24px)";
 
     public static SwipeCard From(PickCard card, int position) => new(
         card.RecipeId,
