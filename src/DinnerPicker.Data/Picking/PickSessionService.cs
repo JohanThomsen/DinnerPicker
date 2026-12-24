@@ -49,6 +49,18 @@ public class PickSessionService(DinnerPickerDbContext db)
         return session.Code;
     }
 
+    /// <summary>How many recipes pass the filter, so could be drawn. Unknown food types are ignored.</summary>
+    public async Task<int> CountAsync(PickFilter filter, CancellationToken cancellationToken = default) =>
+        (await PassingAsync(KnownTypes(filter.Include), KnownTypes(filter.Exclude), cancellationToken)).Length;
+
+    /// <summary>The name this person used in the latest session they joined, or null when they never did.</summary>
+    public Task<string?> LastNameAsync(PickerKey picker, CancellationToken cancellationToken = default) =>
+        db.PickParticipants
+            .Where(p => picker.UserId != null ? p.UserId == picker.UserId : p.GuestToken == picker.GuestToken)
+            .OrderByDescending(p => p.Id)
+            .Select(p => p.DisplayName)
+            .FirstOrDefaultAsync(cancellationToken);
+
     /// <summary>The session with its cards and participants, or null when there is none with this code.</summary>
     public async Task<PickSessionDetails?> GetAsync(string code, CancellationToken cancellationToken = default)
     {
@@ -175,9 +187,25 @@ public class PickSessionService(DinnerPickerDbContext db)
 
     /// <summary>
     /// Up to <see cref="MaxCards"/> random dinners with an image. Ones without only come in to reach
-    /// <see cref="MinCards"/>. The word lists live in code, so this reads all few thousand recipes and filters here.
+    /// <see cref="MinCards"/>.
     /// </summary>
     private async Task<List<long>> DrawAsync(
+        IReadOnlyCollection<FoodType> included,
+        IReadOnlyCollection<FoodType> excluded,
+        CancellationToken cancellationToken)
+    {
+        var passing = await PassingAsync(included, excluded, cancellationToken);
+        Random.Shared.Shuffle(passing);
+
+        var withImage = passing.Where(r => r.HasImage).Take(MaxCards).ToList();
+        var withoutImage = passing.Where(r => !r.HasImage).Take(Math.Max(0, MinCards - withImage.Count));
+        return [.. withImage.Concat(withoutImage).Select(r => r.Id)];
+    }
+
+    /// <summary>
+    /// The dinners that pass. The word lists live in code, so this reads all few thousand recipes and filters here.
+    /// </summary>
+    private async Task<(long Id, bool HasImage)[]> PassingAsync(
         IReadOnlyCollection<FoodType> included,
         IReadOnlyCollection<FoodType> excluded,
         CancellationToken cancellationToken)
@@ -186,17 +214,12 @@ public class PickSessionService(DinnerPickerDbContext db)
             .Where(r => r.Kind == "dinner")
             .Select(r => new { r.Id, HasImage = r.Image != null, r.IngredientsText, r.Keywords })
             .ToListAsync(cancellationToken);
-        var passing = dinners
+        return [.. dinners
             .Select(r => new { r.Id, r.HasImage, r.Keywords, Ingredients = r.IngredientsText.Split('\n') })
             // A few recipes came without their ingredients, so there is no telling what is in them.
             .Where(r => r.Ingredients.Any(MainIngredients.IsMain))
             .Where(r => FoodTypes.Pass(included, excluded, r.Ingredients, r.Keywords))
-            .ToArray();
-        Random.Shared.Shuffle(passing);
-
-        var withImage = passing.Where(r => r.HasImage).Take(MaxCards).ToList();
-        var withoutImage = passing.Where(r => !r.HasImage).Take(Math.Max(0, MinCards - withImage.Count));
-        return [.. withImage.Concat(withoutImage).Select(r => r.Id)];
+            .Select(r => (r.Id, r.HasImage))];
     }
 
     private Task<PickSession?> FindSessionAsync(string code, CancellationToken cancellationToken)

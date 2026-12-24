@@ -82,6 +82,7 @@ app.UseAuthorization();
 app.MapHealthChecks("/healthz");
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
+app.MapPickCount();
 app.MapSwipes();
 app.MapResults();
 

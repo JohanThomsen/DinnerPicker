@@ -113,3 +113,129 @@ body:has(#only-one:checked) .likes li:not(.one-liker) {
 body:has(#only-one:checked) .none-alone {
   display: block;
 }
+
+/* DP-9: the start page */
+
+.pick-start {
+  --yes: #1f6b3a;
+  --no: var(--error);
+}
+
+.pick-start h2 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.pick-start h2 + p {
+  margin: 0 0 1rem;
+}
+
+.pick-start .field {
+  max-width: 24rem;
+  margin-block: 1.5rem;
+}
+
+.pick-start input {
+  /* Keeps what has focus clear of the bar at the bottom. */
+  scroll-margin-bottom: 8rem;
+}
+
+.food-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.food-type {
+  position: relative;
+}
+
+.food-type input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.food-type label {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--field-line);
+  border-radius: 1.375rem;
+  background: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.food-type .any:checked ~ label.any,
+.food-type .yes:checked ~ label.yes,
+.food-type .no:checked ~ label.no {
+  display: flex;
+}
+
+/* As wide in every state, so that the chips do not move under the finger. */
+.food-type span {
+  width: 1.625rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.food-type label.yes {
+  border-color: var(--yes);
+  color: #fff;
+  background: var(--yes);
+}
+
+.food-type label.no {
+  border-color: var(--no);
+  color: #fff;
+  background: var(--no);
+}
+
+.food-type label:not(.any) span {
+  color: inherit;
+  font-weight: 700;
+}
+
+.food-type input:focus-visible ~ label {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.start-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4.5rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--line);
+  background: var(--background);
+}
+
+.start-bar p {
+  margin: 0;
+}
+
+.start-bar [role="status"] {
+  font-weight: 600;
+}
+
+.start-bar .error {
+  font-size: 0.875rem;
+}
+
+.start-bar .button {
+  flex: none;
+  min-height: 2.75rem;
+}
