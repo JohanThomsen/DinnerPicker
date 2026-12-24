@@ -1,4 +1,6 @@
 @page "/pick"
+@using DinnerPicker.Data.Entities
+@using DinnerPicker.Data.Picking
 @model DinnerPicker.Web.Pages.Pick.IndexModel
 @{
     ViewData["Title"] = "Pick dinner";
@@ -8,6 +10,59 @@
     <link rel="stylesheet" href="~/css/pick.css" asp-append-version="true" />
 }
 
+@section Scripts {
+    <script src="~/js/pick-start.js" asp-append-version="true" defer></script>
+}
+
 <h1>Pick dinner</h1>
 
-<p class="muted">TODO (DP-9): the filter with its @Model.FoodTypes.Count food types, and the button that starts a session.</p>
+<p>
+    Swipe through @PickSessionService.MinCards to @PickSessionService.MaxCards random dinners and keep the ones you
+    like. Share the link, and others swipe through the same ones.
+</p>
+
+<form class="pick-start" method="post">
+    <h2 id="food-types">What do you feel like?</h2>
+    <p class="muted" id="food-types-help">
+        Tap once for yes, twice for no, and once more to clear it. With more than one yes, a dinner needs just one of them.
+    </p>
+
+    <div class="food-types" role="group" aria-labelledby="food-types" aria-describedby="food-types-help">
+        @* Each chip is three radio buttons and shows only the label of the one that comes next, so a tap moves on
+           without any script. *@
+        @foreach (var type in Model.FoodTypes)
+        {
+            var choice = Model.Choice(type);
+            var name = $"Food[{type.Id}]";
+            <div class="food-type" role="radiogroup" aria-label="@type.Name">
+                <input type="radio" class="any" id="@type.Id-any" name="@name" value="" aria-label="@type.Name: any"
+                       checked="@(choice is not (IndexModel.Yes or IndexModel.No))" />
+                <input type="radio" class="yes" id="@type.Id-yes" name="@name" value="@IndexModel.Yes" aria-label="@type.Name: yes"
+                       checked="@(choice == IndexModel.Yes)" />
+                <input type="radio" class="no" id="@type.Id-no" name="@name" value="@IndexModel.No" aria-label="@type.Name: no"
+                       checked="@(choice == IndexModel.No)" />
+                <label class="any" for="@type.Id-yes" aria-hidden="true">@type.Name <span>any</span></label>
+                <label class="yes" for="@type.Id-no" aria-hidden="true">@type.Name <span>yes</span></label>
+                <label class="no" for="@type.Id-any" aria-hidden="true">@type.Name <span>no</span></label>
+            </div>
+        }
+    </div>
+
+    <div class="field">
+        <label asp-for="DisplayName">Your name</label>
+        <input asp-for="DisplayName" maxlength="@PickParticipant.DisplayNameMaxLength" autocomplete="nickname"
+               aria-describedby="name-help name-error" required />
+        <small class="muted" id="name-help">Everyone with the link sees it.</small>
+        <span asp-validation-for="DisplayName" class="error" id="name-error"></span>
+    </div>
+
+    <div class="start-bar">
+        <div>
+            <p role="status" id="match-count">@Model.Count @(Model.Count == 1 ? "recipe matches" : "recipes match")</p>
+            <p class="error" role="alert" id="too-few" data-min="@PickSessionService.MinCards" hidden="@(!Model.TooFew)">
+                You need at least @PickSessionService.MinCards to start. Clear a no, or add another yes.
+            </p>
+        </div>
+        <button class="button" type="submit">Start picking</button>
+    </div>
+</form>

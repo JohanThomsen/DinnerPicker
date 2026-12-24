@@ -1,4 +1,5 @@
 @page "/pick/{code}/results"
+@using DinnerPicker.Web.Pages.Recipes
 @model DinnerPicker.Web.Pages.Pick.ResultsModel
 @{
     ViewData["Title"] = "Results";
@@ -10,4 +11,129 @@
 
 <h1>Results</h1>
 
-<p class="muted">TODO (DP-11): what each of the @Model.Results.People.Count people liked, the final selection and the link to share.</p>
+@if (Model.Me is not null)
+{
+    <div class="share">
+        <label for="share-link">Send this to the other person</label>
+        <div class="share-row">
+            <input id="share-link" value="@Model.ShareLink" readonly />
+            <button id="copy-link" class="button" type="button">Copy link</button>
+        </div>
+        <span id="copy-status" class="muted" role="status"></span>
+    </div>
+}
+
+<div id="dinner" aria-live="polite">
+    @if (Model.Chosen is { } chosen)
+    {
+        <section class="chosen">
+            @if (RecipeListItem.ThumbnailOf(chosen.Image) is { } picture)
+            {
+                <img src="@picture" alt="" width="240" height="160" />
+            }
+            <div>
+                <h2>Dinner is chosen</h2>
+                <p class="chosen-title">@chosen.Title</p>
+                @if (chosen.TotalMinutes is { } minutes)
+                {
+                    <p class="muted">@minutes min</p>
+                }
+                <a class="button" href="@chosen.SourceUrl">Open the recipe</a>
+            </div>
+        </section>
+    }
+</div>
+
+@if (Model.Me is null)
+{
+    <form class="join" method="post" asp-page-handler="Join">
+        <p>You are invited to pick dinner. Swipe through the same recipes as the others, then see what everyone liked.</p>
+        <div class="field">
+            <label for="name">Your name, for the others to see</label>
+            <input id="name" name="name" maxlength="@Model.NameMaxLength" autocomplete="given-name" required />
+        </div>
+        <button class="button" type="submit">Join</button>
+    </form>
+}
+else
+{
+    @if (Model.Results.People.Count > 1)
+    {
+        <label class="checkbox-field">
+            <input id="only-one" type="checkbox" autocomplete="off" />
+            Only one person liked
+        </label>
+    }
+
+    <div id="likes" class="likes" data-settled="@(Model.State.Settled ? "true" : "false")">
+        @foreach (var (person, liked) in Model.Results.People)
+        {
+            <section>
+                <h2>@person.DisplayName@(person.Id == Model.Me.Id ? " (you)" : "")</h2>
+                @if (person.Swipes.Count < Model.Results.CardCount)
+                {
+                    <p class="muted">
+                        Still swiping: @person.Swipes.Count of @Model.Results.CardCount
+                        @if (person.Id == Model.Me.Id)
+                        {
+                            <a asp-page="/Pick/Session" asp-route-code="@RouteData.Values["code"]">Keep swiping</a>
+                        }
+                    </p>
+                }
+                else
+                {
+                    <p class="muted">Done, liked @liked.Count of @Model.Results.CardCount</p>
+                }
+                @if (liked.Count > 0 && !liked.Any(card => Model.State.OnlyOneLiked.Contains(card.RecipeId)))
+                {
+                    <p class="none-alone">Nothing that only @person.DisplayName liked.</p>
+                }
+                <ul class="recipes">
+                    @foreach (var card in liked)
+                    {
+                        <li class="@(Model.State.OnlyOneLiked.Contains(card.RecipeId) ? "one-liker" : null)">
+                            @if (RecipeListItem.ThumbnailOf(card.Image) is { } thumbnail)
+                            {
+                                <img class="thumbnail" src="@thumbnail" alt="" width="120" height="80" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="thumbnail"></span>
+                            }
+                            <div>
+                                <a href="@card.SourceUrl">@card.Title</a>
+                                @if (card.TotalMinutes is { } minutes)
+                                {
+                                    <p class="muted">@minutes min</p>
+                                }
+                                @if (Model.State.EveryoneLiked.Contains(card.RecipeId))
+                                {
+                                    <p><span class="everyone">Everyone liked this</span></p>
+                                }
+                                @if (card.RecipeId == Model.Results.ChosenRecipeId)
+                                {
+                                    <p><strong>Chosen for dinner</strong></p>
+                                }
+                                else if (Model.Me.IsCreator)
+                                {
+                                    <form method="post" asp-page-handler="Choose">
+                                        <input type="hidden" name="recipeId" value="@card.RecipeId" />
+                                        <button id="choose-@person.Id-@card.RecipeId" class="button secondary" type="submit"
+                                                aria-label="Choose this: @card.Title">Choose this</button>
+                                    </form>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+}
+
+@section Scripts {
+    @if (Model.Me is not null)
+    {
+        <script src="~/js/pick-results.js" asp-append-version="true"></script>
+    }
+}
