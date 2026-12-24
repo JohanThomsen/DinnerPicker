@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supper club mockup</title>
+<script>
+  // Before the first paint. Nothing saved: the system decides, through color-scheme in the CSS.
+  try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;1,400&family=Gloock&display=swap">
+<style>
+/* Tokens: light-dark(light value, dark value). README.md lists the same ones. */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f7eedd, #17100c);
+  --card: light-dark(#fffaf0, #241914);
+  --sunk: light-dark(#ecdfc8, #30221a);
+  --ink: light-dark(#2a1b14, #f6ead3);
+  --muted: light-dark(#69533f, #c2ad93);
+  --line: light-dark(#dccbb0, #44332a);
+  --field-line: light-dark(#8c745c, #8f7863);
+  --gold: light-dark(#d9a23a, #e3b04b);
+  --on-gold: light-dark(#2a1b14, #17100c);
+  --gold-text: light-dark(#7a5200, #e3b04b);
+  --claret: light-dark(#7d2433, #a83a4b);
+  --on-claret: light-dark(#fffaf0, #fffaf0);
+  --claret-text: light-dark(#7d2433, #f2a0a8);
+  --button: light-dark(#2a1b14, #f6ead3);
+  --button-hover: light-dark(#4b3325, #e3b04b);
+  --on-button: light-dark(#fffaf0, #17100c);
+  --shadow: light-dark(rgb(74 44 20 / 18%), rgb(0 0 0 / 55%));
+
+  --display: Gloock, "Iowan Old Style", Palatino, Georgia, serif;
+  --sans: "Alegreya Sans", Optima, Candara, "Segoe UI", system-ui, sans-serif;
+  --radius: 2px;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  /* Paper grain: one small still tile, faint enough to leave the contrast alone. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .38 0 0 0 0 .26 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+*, ::before, ::after { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 4rem; }
+body { margin: 0; color: var(--ink); background: var(--paper) var(--grain); font: 1.125rem/1.5 var(--sans); overflow-x: clip; }
+h1, h2, h3, p, figure, ul { margin: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; text-wrap: balance; overflow-wrap: break-word; }
+img { display: block; max-width: 100%; object-fit: cover; background: var(--sunk); }
+a { color: inherit; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+a:hover { color: var(--gold-text); }
+:focus-visible { outline: 3px solid var(--gold-text); outline-offset: 3px; }
+.muted { color: var(--muted); }
+.wrap { width: 100%; max-width: calc(76rem + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+
+/* Buttons */
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .4rem 1.5rem; border: 1px solid var(--button); border-radius: var(--radius); color: var(--on-button); background: var(--button); font: 700 1.125rem/1.2 var(--sans); text-decoration: none; cursor: pointer; transition: background-color .15s; }
+.button:hover { color: var(--on-button); background: var(--button-hover); border-color: var(--button-hover); }
+.button.secondary { min-height: 2.75rem; padding-inline: 1rem; border-color: var(--field-line); color: var(--ink); background: transparent; font-size: 1.0625rem; }
+.button.secondary:hover { border-color: var(--ink); background: var(--sunk); }
+
+/* Fields */
+.field label, .share label { display: block; margin-bottom: .3rem; font-weight: 700; }
+.field small { display: block; margin-top: .3rem; font-size: 1rem; }
+input[type="text"] { width: 100%; min-height: 3rem; padding: .4rem .8rem; border: 1px solid var(--field-line); border-radius: var(--radius); color: var(--ink); background: var(--card); font: 1.125rem var(--sans); }
+
+/* Header and footer */
+.site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; padding-block: .75rem; }
+.site-header { border-bottom: 1px solid var(--line); }
+.site-header a, .theme { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+.site-header a:hover, .site-header [aria-current] { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
+.site-header .brand { font: 1.5rem/1 var(--display); text-decoration: none; }
+.site-header .account { display: flex; align-items: center; gap: 0 1.25rem; margin-left: auto; }
+.theme { justify-content: center; width: 2.75rem; padding: 0; border: 0; border-radius: 50%; color: inherit; background: none; cursor: pointer; }
+.theme:hover { background: var(--sunk); }
+.theme svg { width: 1.375rem; fill: currentcolor; }
+@media (max-width: 45rem) {
+  .site-header .account { order: 1; gap: 0 1rem; }
+  .site-header .break { order: 2; flex: 0 0 100%; }
+  .site-header .page { order: 3; }
+}
+.site-footer { padding-block: 1.5rem 3rem; color: var(--muted); font-size: 1rem; }
+
+/* Landing */
+.hero h1 { padding: clamp(1.25rem, 3vw, 2.25rem) var(--gutter) clamp(1rem, 2.4vw, 2rem); font-size: clamp(4rem, 11.1vw, 11rem); line-height: .95; letter-spacing: -.02em; text-align: center; text-wrap: balance; }
+.hero-spread { display: grid; gap: 1.5rem; }
+.hero img { width: 100%; aspect-ratio: 4 / 3; }
+figcaption { padding-top: .5rem; color: var(--muted); font-size: 1rem; font-style: italic; }
+.hero figcaption { padding-inline: var(--gutter); }
+.hero-text { display: grid; gap: 1.25rem; align-content: end; justify-items: start; padding-inline: var(--gutter); font-size: 1.25rem; }
+.hero .muted { font-size: 1.125rem; }
+@media (max-width: 60rem) { .hero h1 { text-align: left; } }
+@media (min-width: 60rem) {
+  .hero-spread { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0; }
+  .hero img { aspect-ratio: auto; height: clamp(24rem, 40vw, 40rem); }
+  .hero figcaption { padding-inline: var(--gutter) 0; }
+  .hero-text { padding: 0 var(--gutter) 2.25rem clamp(2rem, 3.5vw, 3.5rem); font-size: 1.5rem; line-height: 1.4; }
+}
+
+/* Pick start */
+.page-body { padding-block: clamp(1.75rem, 4vw, 3.5rem); }
+.page-body h1 { font-size: clamp(2.75rem, 5.5vw, 4.5rem); line-height: 1; letter-spacing: -.01em; }
+.pick { display: grid; gap: 2rem clamp(2rem, 5vw, 5rem); }
+.pick-form > p { max-width: 36rem; margin-top: 1rem; }
+.pick h2 { margin-top: 2rem; font-size: 1.75rem; }
+.pick h2 + p { max-width: 36rem; margin: .4rem 0 1.25rem; }
+.pick figure { display: none; }
+.pick .field { max-width: 24rem; margin-block: 2rem; }
+@media (min-width: 60rem) {
+  .pick { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .pick figure { display: block; }
+  .pick figure img { width: 100%; height: 40rem; }
+}
+.food-types { display: flex; flex-wrap: wrap; gap: .5rem; }
+.food-type { position: relative; }
+.food-type input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.food-type label { display: none; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .8rem 0 1rem; border: 1px solid var(--field-line); border-radius: var(--radius); background: var(--card); cursor: pointer; touch-action: manipulation; user-select: none; }
+.food-type .any:checked ~ label.any, .food-type .yes:checked ~ label.yes, .food-type .no:checked ~ label.no { display: flex; }
+.food-type span { width: 1.75rem; color: var(--muted); font-size: 1rem; font-style: italic; text-align: center; }
+.food-type label.any:hover { border-color: var(--ink); }
+.food-type label.yes { border-color: var(--gold-text); color: var(--on-gold); background: var(--gold); }
+.food-type label.no { border-color: var(--claret); color: var(--on-claret); background: var(--claret); }
+.food-type label.no b { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.food-type b { font-weight: 400; }
+.food-type label:not(.any) span { color: inherit; font-weight: 700; font-style: normal; }
+.food-type input:focus-visible ~ label { outline: 3px solid var(--gold-text); outline-offset: 2px; }
+.start-bar { position: sticky; bottom: 0; display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding-block: .75rem; border-top: 3px double var(--field-line); background: var(--paper) var(--grain); }
+.start-bar p { font: 1.25rem/1.2 var(--display); }
+.start-bar .button { flex: none; }
+
+/* Swipe */
+.swipe { max-width: 24rem; margin-inline: auto; }
+.swipe-top { display: flex; align-items: baseline; justify-content: space-between; }
+.swipe-top h1 { font-size: 1.75rem; }
+.progress { height: 3px; margin: .5rem 0 1rem; background: var(--line); }
+.progress i { display: block; height: 100%; background: var(--gold); }
+.swipe-card { --like: 0; --pass: 0; position: relative; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: 0 .75rem 2rem -.5rem var(--shadow); cursor: grab; touch-action: pan-y; user-select: none; }
+.swipe-card.dragging { cursor: grabbing; }
+.swipe-picture { position: relative; }
+.swipe-picture img { width: 100%; aspect-ratio: 5 / 4; max-height: max(10rem, calc(100svh - 29rem)); pointer-events: none; } /* ✕ and ♥ stay on the screen */
+.swipe-hint { position: absolute; top: 1rem; padding: .3rem 1rem .4rem; border-radius: var(--radius); font: 1.75rem/1.1 var(--display); }
+.swipe-hint.like { left: 1rem; color: var(--on-gold); background: var(--gold); opacity: var(--like); }
+.swipe-hint.pass { right: 1rem; color: var(--on-claret); background: var(--claret); opacity: var(--pass); }
+.swipe-text { min-height: 9.5rem; padding: 1rem 1.25rem 0; }
+.swipe-text h2 { font-size: 1.625rem; }
+.swipe-text p { margin-top: .4rem; line-height: 1.35; }
+.swipe-text .muted { font-style: italic; }
+.swipe-buttons { display: flex; gap: 2.5rem; justify-content: center; padding: 1rem; }
+.swipe-buttons button { display: grid; place-items: center; width: 4rem; height: 4rem; padding: 0; border: 2px solid; border-radius: 50%; cursor: pointer; transition: scale .12s; }
+.swipe-buttons button:active { scale: .94; }
+.swipe-buttons svg { width: 1.75rem; height: 1.75rem; }
+.swipe-buttons .pass { border-color: var(--claret-text); color: var(--claret-text); background: transparent; }
+.swipe-buttons .like { border-color: var(--gold-text); color: var(--on-gold); background: var(--gold); }
+.swipe-undo { margin-top: .5rem; text-align: center; }
+.swipe-undo button { min-height: 2.75rem; border: 0; color: var(--ink); background: none; font: inherit; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: .2em; cursor: pointer; }
+@media (min-width: 60rem) {
+  .swipe.live { max-width: 60rem; }
+  .live .swipe-card { display: grid; grid-template: 1fr auto / minmax(0, 11fr) minmax(0, 9fr); }
+  .live .swipe-picture { grid-row: 1 / 3; }
+  .live .swipe-picture img { height: 100%; aspect-ratio: 1; max-height: none; }
+  .live .swipe-text { align-self: center; padding: 2rem 2.5rem 1rem; }
+  .live .swipe-text h2 { font-size: 2.75rem; }
+  .live .swipe-text p { margin-top: .75rem; }
+  .live .swipe-buttons { padding-bottom: 2.5rem; }
+}
+.states { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 24rem)); gap: 3rem 7rem; justify-content: center; overflow: clip; padding-block: 2.5rem 3rem; }
+.states .swipe-card { cursor: default; }
+.states .swipe-card.to-like { --like: 1; transform: translateX(28px) rotate(3deg); }
+.states .swipe-card.to-pass { --pass: 1; transform: translateX(-28px) rotate(-3deg); }
+
+/* Results */
+.share { max-width: 36rem; margin-top: 1.5rem; }
+.share div { display: flex; gap: .5rem; }
+.share .button { flex: none; }
+/* The chosen dinner is the menu card on the table: a double rule around it, everything centred. */
+.chosen { display: grid; margin-block: 2.5rem; padding: .75rem; border: 4px double var(--gold-text); border-radius: var(--radius); background: var(--card); }
+.chosen img { width: 100%; height: 100%; aspect-ratio: 4 / 3; }
+.chosen > div { display: grid; gap: .75rem; place-content: center; justify-items: center; padding: 2rem 1rem 1.5rem; text-align: center; }
+.chosen h2 { color: var(--gold-text); font: italic 1.375rem/1.2 var(--sans); }
+.chosen-title { font: clamp(2rem, 4vw, 3.25rem)/1.08 var(--display); text-wrap: balance; }
+.chosen .button { margin-top: .75rem; }
+@media (min-width: 48rem) { .chosen { grid-template-columns: 11fr 9fr; } .chosen > div { padding: 2rem; } }
+.toggle { display: inline-flex; gap: .75rem; align-items: center; min-height: 2.75rem; cursor: pointer; }
+.toggle input { appearance: none; position: relative; flex: none; width: 3rem; height: 1.75rem; margin: 0; border: 1px solid var(--field-line); border-radius: 1rem; background: var(--card); cursor: pointer; }
+.toggle input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--field-line); transition: translate .15s; }
+.toggle input:checked { border-color: var(--gold-text); background: var(--gold); }
+.toggle input:checked::before { translate: 1.25rem; background: var(--on-gold); }
+.likes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.5rem clamp(2rem, 5vw, 5rem); align-items: start; margin-top: 1.5rem; }
+.likes h2 { font-size: 2rem; }
+.likes ul { margin-top: 1rem; padding: 0; list-style: none; }
+.likes li { display: flex; gap: 1.25rem; align-items: center; padding-block: 1rem; border-top: 1px solid var(--line); }
+.likes li img { flex: none; width: 8rem; height: 8rem; border-radius: var(--radius); }
+.likes li div { display: grid; gap: .4rem; justify-items: start; }
+.likes li a { font: 1.375rem/1.15 var(--display); text-decoration: none; }
+.likes li a:hover { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
+.likes li .muted { font-style: italic; }
+.everyone { padding: .1rem .6rem .15rem; border-radius: var(--radius); color: var(--on-gold); background: var(--gold); font-weight: 700; }
+.likes .button { margin-top: .2rem; }
+body:has(#only-one:checked) .likes li:not(.one-liker) { display: none; }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
+
+/* The mockup's own bar and dividers: not part of the site. */
+.mock { position: sticky; z-index: 5; top: 0; display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: .3rem var(--gutter); color: #f6ead3; background: #3a2419; font-size: 1rem; }
+.mock nav { display: flex; gap: 0 1.1rem; }
+.mock a { display: inline-flex; align-items: center; min-height: 2.5rem; color: inherit; text-decoration: none; }
+.mock a:hover { text-decoration: underline; }
+.mock button { flex: none; min-height: 2.5rem; padding: 0 1rem; border: 1px solid #c2ad93; border-radius: 2px; color: inherit; background: none; font: 700 1rem var(--sans); cursor: pointer; }
+.mock :focus-visible { outline-color: #e3b04b; }
+.mock-note { padding: .5rem var(--gutter); color: #f6ead3; background: #3a2419; font-size: 1rem; }
+</style>
+</head>
+<body>
+
+<div class="mock">
+  <nav aria-label="Mockup screens"><a href="#landing">Landing</a><a href="#pick">Pick</a><a href="#swipe">Swipe</a><a href="#results">Results</a></nav>
+  <button type="button" data-theme-toggle><span class="theme-word">Dark</span></button>
+</div>
+
+<section id="landing">
+  <div class="hdr"></div>
+  <main class="hero">
+    <h1>What’s for dinner?</h1>
+    <div class="hero-spread">
+      <figure>
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1600&h=1100&fit=crop&q=75" alt="">
+        <figcaption>A table set for the evening.</figcaption>
+      </figure>
+      <div class="hero-text">
+        <p>DinnerPicker gathers dinner recipes from HelloFresh and Valdemarsro in one place. Search them all at once, and open the one you like on the site it comes from.</p>
+        <a class="button" href="#pick">Browse recipes</a>
+        <p class="muted"><a href="#landing">Sign up</a> or <a href="#landing">Log in</a></p>
+      </div>
+    </div>
+  </main>
+  <div class="ftr"></div>
+</section>
+
+<p class="mock-note">Mockup: Pick dinner. Tap a chip for any, yes, no. The count is a sample and stays put.</p>
+<section id="pick">
+  <div class="hdr" data-page="pick"></div>
+  <main class="wrap page-body pick">
+    <form class="pick-form">
+      <h1>Pick dinner</h1>
+      <p>Swipe through 20 to 25 random dinners and keep the ones you like. Share the link, and others swipe through the same ones.</p>
+      <h2 id="food-types">What do you feel like?</h2>
+      <p class="muted" id="food-help">Tap once for yes, twice for no, and once more to clear it. With more than one yes, a dinner needs just one of them.</p>
+      <div class="food-types" role="group" aria-labelledby="food-types" aria-describedby="food-help"></div>
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" type="text" value="Jonas" autocomplete="off" aria-describedby="name-help">
+        <small class="muted" id="name-help">Everyone with the link sees it.</small>
+      </div>
+      <div class="start-bar">
+        <p role="status">412 recipes match</p>
+        <a class="button" href="#swipe">Start picking</a>
+      </div>
+    </form>
+    <figure>
+      <img src="https://images.unsplash.com/photo-1481931098730-318b6f776db0?w=900&h=1200&fit=crop&q=75" alt="" loading="lazy">
+      <figcaption>Pasta for the whole table.</figcaption>
+    </figure>
+  </main>
+  <div class="ftr"></div>
+</section>
+
+<p class="mock-note">Mockup: Swipe. Drag the card, or press ✕ and ♥. Recipes here are samples.</p>
+<section id="swipe">
+  <div class="hdr" data-page="pick"></div>
+  <main class="wrap page-body">
+    <div class="swipe live">
+      <div class="swipe-top"><h1>Swipe</h1><p class="muted" id="count">7 of 23</p></div>
+      <div class="progress"><i id="bar"></i></div>
+      <div id="deck"></div>
+      <p class="swipe-undo"><button type="button" id="undo">Undo last swipe</button></p>
+    </div>
+  </main>
+  <p class="mock-note">Mockup: the same card on a phone, dragged right and dragged left.</p>
+  <div class="wrap states" id="states"></div>
+</section>
+
+<p class="mock-note">Mockup: Results, after both are done and dinner is chosen.</p>
+<section id="results">
+  <div class="hdr" data-page="pick"></div>
+  <main class="wrap page-body">
+    <h1>Results</h1>
+    <div class="share">
+      <label for="share-link">Send this to the other person</label>
+      <div><input id="share-link" type="text" value="https://dinnerpicker.example/pick/k7m2xq" readonly><button class="button" type="button">Copy link</button></div>
+    </div>
+    <section class="chosen">
+      <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=1000&h=750&fit=crop&q=75" alt="" loading="lazy">
+      <div>
+        <h2>Dinner is chosen</h2>
+        <p class="chosen-title">Stegt laks med spinat og æblesalsa</p>
+        <p class="muted">30 min</p>
+        <a class="button" href="#results">Open the recipe</a>
+      </div>
+    </section>
+    <label class="toggle"><input id="only-one" type="checkbox" autocomplete="off"> Only one person liked</label>
+    <div class="likes" id="likes"></div>
+  </main>
+  <div class="ftr"></div>
+</section>
+
+<script>
+{
+  const $ = s => document.querySelector(s), all = s => document.querySelectorAll(s);
+  const pic = (id, w, h) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&q=75`;
+
+  // Shared header and footer
+  for (const el of all('.hdr')) {
+    const here = el.dataset.page === 'pick' ? ' aria-current="page"' : '';
+    el.outerHTML = `<header class="site-header"><nav class="wrap" aria-label="Main">
+      <a class="brand" href="#landing">DinnerPicker</a>
+      <a class="page" href="#landing">Recipes</a><a class="page" href="#pick"${here}>Pick dinner</a>
+      <span class="break"></span>
+      <div class="account"><a href="#landing">Log in</a><a href="#landing">Sign up</a>
+        <button class="theme" type="button" data-theme-toggle><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 2v14a7 7 0 0 1 0-14Z"/></svg></button></div>
+    </nav></header>`;
+  }
+  for (const el of all('.ftr')) el.outerHTML = '<footer class="wrap site-footer">Recipes belong to the sites they come from. Each one links to its original.</footer>';
+
+  // Light and dark: picking what the system already says goes back to following the system.
+  const system = matchMedia('(prefers-color-scheme: dark)'), root = document.documentElement;
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : system.matches;
+  const label = () => {
+    const next = isDark() ? 'Light' : 'Dark';
+    for (const b of all('[data-theme-toggle]')) b.setAttribute('aria-label', `${next} mode`);
+    $('.theme-word').textContent = `${next} mode`;
+  };
+  for (const b of all('[data-theme-toggle]')) b.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark', same = (next === 'dark') === system.matches;
+    if (same) delete root.dataset.theme; else root.dataset.theme = next;
+    try { same ? localStorage.removeItem('theme') : localStorage.setItem('theme', next); } catch {}
+    label();
+  });
+  system.addEventListener('change', label);
+  label();
+
+  // Food types: the live page's own markup, three radios and the label of the next state
+  const types = ['Rice','Pasta','Potatoes','Chicken','Beef','Pork','Lamb','Fish','Shellfish','Other meat','Vegetarian','Cheese','Eggs','Beans and lentils','Mushrooms','Nuts'];
+  const chosen = { Pasta: 'yes', Chicken: 'yes', Fish: 'yes', Mushrooms: 'no', Lamb: 'no' };
+  $('.food-types').innerHTML = types.map((t, i) => {
+    const on = s => (chosen[t] ?? 'any') === s ? 'checked' : '';
+    return `<div class="food-type" role="radiogroup" aria-label="${t}">
+      ${['any', 'yes', 'no'].map(s => `<input type="radio" class="${s}" id="t${i}-${s}" name="t${i}" aria-label="${t}: ${s}" autocomplete="off" ${on(s)}>`).join('')}
+      ${[['any', 'yes'], ['yes', 'no'], ['no', 'any']].map(([s, n]) => `<label class="${s}" for="t${i}-${n}" aria-hidden="true"><b>${t}</b> <span>${s}</span></label>`).join('')}</div>`;
+  }).join('');
+
+  // Swipe cards
+  const cross = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+  const heart = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21C5 15.5 2 12.3 2 8.4 2 5.4 4.3 3 7.2 3 9.1 3 10.9 4 12 5.7 13.1 4 14.9 3 16.8 3 19.7 3 22 5.4 22 8.4c0 3.9-3 7.1-10 12.6Z"/></svg>';
+  const cards = [
+    ['Nudler med rejer og cherrytomater', '25 min · Valdemarsro', 'Nudler, rejer, cherrytomater, hvidløg, chili, forårsløg', '1563379926898-05f4575a45d8'],
+    ['Butter chicken med naan', '40 min · ~720 kcal · HelloFresh', 'Kylling, tomat, fløde, garam masala, ingefær, naan', '1565557623262-b51c2513a641'],
+    ['Rejecurry med ris og koriander', '35 min · ~610 kcal · HelloFresh', 'Rejer, ris, kokosmælk, karrypasta, koriander', '1559847844-5315695dadae'],
+  ];
+  const card = ([title, facts, ingredients, img], cls = '', still = false) => `<article class="swipe-card ${cls}" ${still ? 'inert' : ''}>
+    <div class="swipe-picture"><img src="${pic(img, 1000, 1000)}" alt="" draggable="false"><span class="swipe-hint like" aria-hidden="true">Like</span><span class="swipe-hint pass" aria-hidden="true">Pass</span></div>
+    <div class="swipe-text"><h2>${title}</h2><p class="muted">${facts}</p><p>${ingredients}</p></div>
+    <div class="swipe-buttons"><button class="pass" type="button" aria-label="Pass">${cross}</button><button class="like" type="button" aria-label="Like">${heart}</button></div></article>`;
+  $('#states').innerHTML = card(cards[1], 'to-like', true) + card(cards[2], 'to-pass', true);
+
+  let at = 0;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function show() {
+    $('#deck').innerHTML = card(cards[at % cards.length]);
+    const n = 7 + at % 17;
+    $('#count').textContent = `${n} of 23`;
+    $('#bar').style.width = `${n / 23 * 100}%`;
+    const el = $('#deck .swipe-card');
+    let from = null, x = 0;
+    const move = v => { x = v; el.style.transform = v ? `translateX(${v}px) rotate(${v / 20}deg)` : ''; const s = Math.min(Math.abs(v) / 110, 1); el.style.setProperty('--like', v > 0 ? s : 0); el.style.setProperty('--pass', v < 0 ? s : 0); };
+    const go = async d => {
+      move(d * Math.max(110, Math.abs(x)));
+      if (!calm.matches) await el.animate({ transform: `translateX(${d * innerWidth}px) rotate(${d * 25}deg)`, opacity: 0 }, { duration: 300, easing: 'ease-in' }).finished;
+      at++; show();
+    };
+    el.querySelector('.like').onclick = () => go(1);
+    el.querySelector('.pass').onclick = () => go(-1);
+    el.onpointerdown = e => { if (e.target.closest('button')) return; from = e.clientX; el.style.transition = 'none'; el.setPointerCapture(e.pointerId); el.classList.add('dragging'); };
+    el.onpointermove = e => { if (from !== null) move(e.clientX - from); };
+    el.onpointerup = el.onpointercancel = e => { if (from === null) return; from = null; el.classList.remove('dragging'); if (e.type === 'pointerup' && Math.abs(x) >= 110) go(Math.sign(x)); else { el.style.transition = 'transform .2s'; move(0); } };
+  }
+  show();
+  $('#undo').onclick = () => { if (at) { at--; show(); } };
+
+  // Results
+  const salmon = ['Stegt laks med spinat og æblesalsa', 30, '1467003909585-2f8a72700288', true];
+  const people = [
+    ['Mette', [salmon, ['Svinekotelet med æbler og ovnkartofler', 45, '1432139555190-58524dae6a55'], ['Græskarsuppe med feta og græskarkerner', 30, '1476718406336-bb5a9690ee2a'], ['Penne med tomat og parmesan', 25, '1621996346565-e3dbc646d9a9']]],
+    ['Jonas (you)', [salmon, ['Flanksteak med hjemmelavede fritter', 45, '1600891964092-4316c288032e'], ['Kødboller på spinatsalat', 35, '1529042410759-befb1204b468'], ['Helstegt kylling med urter', 75, '1598103442097-8b74394b95c6']]],
+  ];
+  $('#likes').innerHTML = people.map(([name, liked]) => `<section><h2>${name}</h2><p class="muted">Done, liked ${liked.length} of 23</p><ul>${liked.map(([t, m, img, both]) =>
+    `<li class="${both ? '' : 'one-liker'}"><img src="${pic(img, 300, 300)}" alt="" loading="lazy"><div><a href="#results">${t}</a><p class="muted">${m} min</p>${both
+      ? '<span class="everyone">Everyone liked this</span><strong>Chosen for dinner</strong>'
+      : `<button class="button secondary" type="button" aria-label="Choose this: ${t}">Choose this</button>`}</div></li>`).join('')}</ul></section>`).join('');
+}
+</script>
+</body>
+</html>
