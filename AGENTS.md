@@ -10,3 +10,4 @@ Read README.md first: SDK path, development database, migrations, import, tests.
 - Every recipe in the development data has an image address, but 124 HelloFresh ones end in / and give no picture: `RecipeListItem.ThumbnailOf` returns null for those. To see the stand-in often, set some images to null in your own copy of the database.
 - Run `dotnet test` in the normal output folder: with `--artifacts-path` the five ImporterProgramTests fail, because they find the importer by its bin path.
 - To check touch-only styles (`pointer: coarse`), herdr-browser's `set device` is not enough: turn on touch and focus emulation over its CDP address (`get cdp-url`), e.g. from a bun script.
+- With `--no-launch-profile` also set `ASPNETCORE_ENVIRONMENT=Development`, or the environment is Production, static web assets are off, and every stylesheet and script comes back empty (Content-Length 0).
