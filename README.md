@@ -141,12 +141,13 @@ makes the final selection.
 
 - `src/DinnerPicker.Data/Picking`: `PickSessionService` does everything the pages need, and says in its comments when
   it returns null. It lives beside the data because it needs nothing of the web. `FoodTypes` has the food types and
-  the Danish words that mark them. "Include" wants the food itself; "exclude" and "vegetarian" also mind stock and
-  sauces, so a dish with fish sauce does not count as fish but is left out when fish is excluded. It is not an
-  allergy check.
+  the Danish words that mark them. "Include" wants the food itself; "exclude" and "vegetarian" also mind the stocks and
+  sauces in the word lists, so a dish with fish sauce does not count as fish but is left out when fish is excluded. It
+  goes by the ingredients the source lists, so it is not an allergy check.
 - `src/DinnerPicker.Web/Picking`: `PickIdentity.Current(HttpContext)` says who the visitor is, by account or by a guest
-  cookie. `POST /pick/{code}/swipes` with `{ "recipeId": 1, "liked": true }` answers 204 when saved, 400 for a recipe
-  that is not in the session, 403 for someone who has not joined and 404 for an unknown session.
+  cookie. A guest who logs in halfway is someone new in the session, and no longer its creator.
+- `POST /pick/{code}/swipes` with `{ "recipeId": 1, "liked": true }` answers 204 when saved, 400 for a recipe that is
+  not in the session, 403 for someone who has not joined and 404 for an unknown session.
 - Ask people for a display name. A user name is their email, which the others in the session should not see.
 
 The pages are stubs. Who builds what, at the same time:

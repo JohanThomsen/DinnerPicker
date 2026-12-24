@@ -84,7 +84,7 @@ public sealed class PickPagesTests(DatabaseFixture database) : IDisposable
     /// <summary>A session that the guest with <see cref="Token"/> started.</summary>
     private async Task<string> StartAsync()
     {
-        await _site.SeedAsync(PickRecipes.Many(3, "Ret"));
+        await _site.SeedAsync(PickRecipes.Many(3, "Ret", "1 porre"));
         using var scope = _site.Services.CreateScope();
         var code = await scope.ServiceProvider.GetRequiredService<PickSessionService>()
             .CreateAsync(new PickFilter([], []), PickerKey.Guest(Token), "Anna");

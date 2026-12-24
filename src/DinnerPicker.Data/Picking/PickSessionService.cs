@@ -187,7 +187,10 @@ public class PickSessionService(DinnerPickerDbContext db)
             .Select(r => new { r.Id, HasImage = r.Image != null, r.IngredientsText, r.Keywords })
             .ToListAsync(cancellationToken);
         var passing = dinners
-            .Where(r => FoodTypes.Pass(included, excluded, r.IngredientsText.Split('\n'), r.Keywords))
+            .Select(r => new { r.Id, r.HasImage, r.Keywords, Ingredients = r.IngredientsText.Split('\n') })
+            // A few recipes came without their ingredients, so there is no telling what is in them.
+            .Where(r => r.Ingredients.Any(MainIngredients.IsMain))
+            .Where(r => FoodTypes.Pass(included, excluded, r.Ingredients, r.Keywords))
             .ToArray();
         Random.Shared.Shuffle(passing);
 
@@ -265,7 +268,9 @@ public class PickSessionService(DinnerPickerDbContext db)
         var clean = string.Concat(name.Where(c => !char.IsControl(c))).Trim();
         if (clean.Length > PickParticipant.DisplayNameMaxLength)
         {
-            clean = clean[..PickParticipant.DisplayNameMaxLength].Trim();
+            // Not in the middle of an emoji, which is two characters here.
+            var length = PickParticipant.DisplayNameMaxLength;
+            clean = clean[..(char.IsHighSurrogate(clean[length - 1]) ? length - 1 : length)].Trim();
         }
 
         return clean.Length == 0 ? "Guest" : clean;

@@ -54,7 +54,15 @@ public class FoodTypesTests
     [Fact]
     public void Keywords_count_too()
     {
-        Assert.Contains(FoodTypes.Find("fish"), FoodTypes.Matching(["1 citron"], ["Fisk & Skaldyr"]));
+        Assert.Contains(FoodTypes.Find("pasta"), FoodTypes.Matching(["1 citron"], ["Pasta"]));
+    }
+
+    [Fact]
+    public void Keyword_for_fish_or_shellfish_does_not_make_mussels_fish()
+    {
+        var types = FoodTypes.Matching(["1 kg venusmuslinger"], ["Fisk & Skaldyr"]);
+
+        Assert.Equal(["shellfish"], types.Select(type => type.Id));
     }
 
     [Fact]

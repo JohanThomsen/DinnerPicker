@@ -10,10 +10,13 @@ public static partial class MainIngredients
     /// <summary>The first names, without duplicates and without what every kitchen has.</summary>
     public static IReadOnlyList<string> From(IEnumerable<string> lines) =>
         [.. lines
+            .Where(IsMain)
             .Select(Name)
-            .Where(name => name.Length > 0 && !InEveryKitchen().IsMatch(name))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Take(Count)];
+
+    /// <summary>Whether the line says something about the dish, unlike "½ tsk Salt til ris".</summary>
+    internal static bool IsMain(string line) => Name(line) is { Length: > 0 } name && !InEveryKitchen().IsMatch(name);
 
     /// <summary>The ingredient without its amount and preparation notes, or "" when nothing is left.</summary>
     public static string Name(string line)

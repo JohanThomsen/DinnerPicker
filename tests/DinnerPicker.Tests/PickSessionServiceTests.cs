@@ -51,14 +51,37 @@ public sealed class PickSessionServiceTests : IDisposable
     [Fact]
     public async Task Draw_takes_recipes_without_an_image_only_to_reach_the_minimum()
     {
-        var plain = PickRecipes.Many(30, "Uden billede").ToList();
+        var plain = PickRecipes.Many(30, "Uden billede", "1 porre").ToList();
         plain.ForEach(recipe => recipe.Image = null);
-        await _site.SeedAsync([.. plain, .. PickRecipes.Many(12, "Med billede")]);
+        await _site.SeedAsync([.. plain, .. PickRecipes.Many(12, "Med billede", "1 porre")]);
 
         var cards = (await _sessions.GetAsync((await _sessions.CreateAsync(Anything, Anna, "Anna"))!))!.Cards;
 
         Assert.Equal(PickSessionService.MinCards, cards.Count);
         Assert.Equal(12, cards.Count(card => card.Image != null));
+    }
+
+    [Theory]
+    [InlineData("eggs", "50 g Mayonnaise")]
+    [InlineData("shellfish", "50 g Østerssauce")]
+    [InlineData("fish", "30 g Fish sauce")]
+    [InlineData("chicken", "4 g Kyllingebouillon")]
+    [InlineData("cheese", "30 g Grøn pesto")]
+    public async Task Exclude_also_minds_stock_and_sauces(string excluded, string ingredient)
+    {
+        await _site.SeedAsync([PickRecipes.New("Med", "1 porre", ingredient), PickRecipes.New("Uden", "1 porre")]);
+
+        var code = await _sessions.CreateAsync(new PickFilter([], [excluded]), Anna, "Anna");
+
+        Assert.Equal("Uden", Assert.Single((await _sessions.GetAsync(code!))!.Cards).Title);
+    }
+
+    [Fact]
+    public async Task Draw_skips_recipes_that_came_without_their_ingredients()
+    {
+        await _site.SeedAsync([PickRecipes.New("Ramen med flæskesteg"), PickRecipes.New("Carne asada bowl", "3 dl Vand", "½ tsk Salt")]);
+
+        Assert.Null(await _sessions.CreateAsync(new PickFilter(["vegetarian"], []), Anna, "Anna"));
     }
 
     [Fact]
@@ -127,6 +150,8 @@ public sealed class PickSessionServiceTests : IDisposable
         var code = await StartAsync();
 
         Assert.Equal(new string('b', 40), (await _sessions.JoinAsync(code, Bo, new string('b', 200)))!.DisplayName);
+        var emojiAtTheCut = new string('d', 39) + "😀";
+        Assert.Equal(new string('d', 39), (await _sessions.JoinAsync(code, PickerKey.Guest("dan"), emojiAtTheCut))!.DisplayName);
         Assert.Equal("Guest", (await _sessions.JoinAsync(code, PickerKey.Guest("carla"), " "))!.DisplayName);
     }
 
@@ -195,7 +220,7 @@ public sealed class PickSessionServiceTests : IDisposable
     [Fact]
     public async Task Session_outlives_the_account_that_started_it()
     {
-        await _site.SeedAsync(PickRecipes.Many(5, "Ret"));
+        await _site.SeedAsync(PickRecipes.Many(5, "Ret", "1 porre"));
         var user = new ApplicationUser { UserName = "anna@example.com" };
         _db.Users.Add(user);
         await _db.SaveChangesAsync();

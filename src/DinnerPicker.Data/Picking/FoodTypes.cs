@@ -31,7 +31,7 @@ public static partial class FoodTypes
     private static readonly FoodType Shellfish = new("shellfish", "Shellfish",
         "reje rejer* *rejer *musling* *hummer hummerhale* krabbe*",
         butNot: "muslingeskaller",
-        traces: "østers østersauce");
+        traces: "østers østersauce østerssauce");
 
     /// <summary>Meat that is no choice of its own, but keeps a recipe from being vegetarian.</summary>
     private static readonly FoodType OtherMeat = new("other-meat", "Other meat",
@@ -63,8 +63,9 @@ public static partial class FoodTypes
         new("cheese", "Cheese",
             "ost *ost oste* parmesan* parmigiano grana pecorino* mozzarella* feta* cheddar* halloumi* gouda* burrata "
             + "mascarpone ricotta* gruyère emmentaler gorgonzola* brie manchego paneer",
-            butNot: "*frost *frokost *most boost"),
-        new("eggs", "Eggs", "æg *æg ægge*", traces: "ægnudler æggenudler"),
+            butNot: "*frost *frokost *most boost",
+            traces: "*pesto* mornaysauce"),
+        new("eggs", "Eggs", "æg *æg ægge*", traces: "ægnudler æggenudler *mayonnaise *aioli remoulade* bearnaise*"),
         new("beans", "Beans and lentils",
             "bønne* *bønner linse* *linser kikært* edamame* *beans",
             butNot: "bønnespirer",
@@ -76,6 +77,9 @@ public static partial class FoodTypes
             butNot: "kokosnødder",
             traces: "dukkah* satay*"),
     ];
+
+    /// <summary>A keyword that says nothing: it is on dishes with only the one or the other.</summary>
+    private const string FishOrShellfish = "Fisk & Skaldyr";
 
     private static readonly Dictionary<string, FoodType> ById = All.ToDictionary(type => type.Id);
 
@@ -116,7 +120,7 @@ public static partial class FoodTypes
     private static List<string> FoodWords(IEnumerable<string> ingredients, IEnumerable<string> keywords) =>
         [.. ingredients
             .Select(line => NotTheFood().Replace(line, ""))
-            .Concat(keywords)
+            .Concat(keywords.Where(keyword => !keyword.Equals(FishOrShellfish, StringComparison.OrdinalIgnoreCase)))
             .SelectMany(text => Word().Matches(text).Select(word => word.Value))];
 
     [GeneratedRegex(@"\p{L}+")]
