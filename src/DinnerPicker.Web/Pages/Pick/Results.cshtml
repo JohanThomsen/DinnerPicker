@@ -11,34 +11,27 @@
 
 <h1>Results</h1>
 
-@if (Model.Me is not null)
-{
-    <div class="share">
-        <label for="share-link">Send this to the other person</label>
-        <div class="share-row">
-            <input id="share-link" value="@Model.ShareLink" readonly />
-            <button id="copy-link" class="button" type="button">Copy link</button>
-        </div>
-        <span id="copy-status" class="muted" role="status"></span>
-    </div>
-}
-
 <div id="dinner" aria-live="polite">
     @if (Model.Chosen is { } chosen)
     {
         <section class="chosen">
-            @if (RecipeListItem.ThumbnailOf(chosen.Image) is { } picture)
+            @if (chosen.Image is { } picture)
             {
-                <img src="@picture" alt="" width="240" height="160" />
+                @* Not the thumbnail, which is too small for a picture this wide. *@
+                <img class="picture" src="@picture" alt="" />
+            }
+            else
+            {
+                <span class="picture no-picture"></span>
             }
             <div>
                 <h2>Dinner is chosen</h2>
-                <p class="chosen-title">@chosen.Title</p>
+                <p class="chosen-title" lang="da">@chosen.Title</p>
                 @if (chosen.TotalMinutes is { } minutes)
                 {
-                    <p class="muted">@minutes min</p>
+                    <p>@minutes min</p>
                 }
-                <a class="button" href="@chosen.SourceUrl">Open the recipe</a>
+                <a id="open-chosen" class="button" href="@chosen.SourceUrl">Open the recipe</a>
             </div>
         </section>
     }
@@ -46,25 +39,38 @@
 
 @if (Model.Me is null)
 {
-    <form class="join" method="post" asp-page-handler="Join">
+    <div class="form-page">
         <p>You are invited to pick dinner. Swipe through the same recipes as the others, then see what everyone liked.</p>
-        <div class="field">
-            <label for="name">Your name, for the others to see</label>
-            <input id="name" name="name" maxlength="@Model.NameMaxLength" autocomplete="given-name" required />
-        </div>
-        <button class="button" type="submit">Join</button>
-    </form>
+        <form method="post" asp-page-handler="Join">
+            <div class="field">
+                <label for="name">Your name, for the others to see</label>
+                <input id="name" name="name" maxlength="@Model.NameMaxLength" autocomplete="given-name" required />
+            </div>
+            <button class="button" type="submit">Join</button>
+        </form>
+    </div>
 }
 else
 {
-    @if (Model.Results.People.Count > 1)
-    {
-        <label class="checkbox-field">
-            <input id="only-one" type="checkbox" autocomplete="off" />
-            Only one person liked
-        </label>
-    }
+    <div id="result-tools" class="result-tools">
+        <div class="panel share">
+            <label for="share-link">Send this to the other person</label>
+            <div class="share-row">
+                <input id="share-link" value="@Model.ShareLink" readonly />
+                <button id="copy-link" class="button secondary" type="button">Copy link</button>
+            </div>
+            <p id="copy-status" class="muted small" role="status"></p>
+        </div>
+        @if (Model.Results.People.Count > 1)
+        {
+            <label class="switch">
+                <input id="only-one" type="checkbox" autocomplete="off" />
+                Only one person liked
+            </label>
+        }
+    </div>
 
+    @* Whatever can have focus in here has an id: the script puts the focus back by it after a refresh. *@
     <div id="likes" class="likes" data-settled="@(Model.State.Settled ? "true" : "false")">
         @foreach (var (person, liked) in Model.Results.People)
         {
@@ -72,13 +78,12 @@ else
                 <h2>@person.DisplayName@(person.Id == Model.Me.Id ? " (you)" : "")</h2>
                 @if (person.Swipes.Count < Model.Results.CardCount)
                 {
-                    <p class="muted">
-                        Still swiping: @person.Swipes.Count of @Model.Results.CardCount
-                        @if (person.Id == Model.Me.Id)
-                        {
-                            <a asp-page="/Pick/Session" asp-route-code="@RouteData.Values["code"]">Keep swiping</a>
-                        }
-                    </p>
+                    <p class="muted">Still swiping: @person.Swipes.Count of @Model.Results.CardCount</p>
+                    @if (person.Id == Model.Me.Id)
+                    {
+                        <a id="keep-swiping" class="button secondary compact" asp-page="/Pick/Session"
+                           asp-route-code="@RouteData.Values["code"]">Keep swiping</a>
+                    }
                 }
                 else
                 {
@@ -86,30 +91,30 @@ else
                 }
                 @if (liked.Count > 0 && !liked.Any(card => Model.State.OnlyOneLiked.Contains(card.RecipeId)))
                 {
-                    <p class="none-alone">Nothing that only @person.DisplayName liked.</p>
+                    <p class="empty none-alone">Nothing that only @person.DisplayName liked.</p>
                 }
-                <ul class="recipes">
+                <ul class="rows">
                     @foreach (var card in liked)
                     {
                         <li class="@(Model.State.OnlyOneLiked.Contains(card.RecipeId) ? "one-liker" : null)">
                             @if (RecipeListItem.ThumbnailOf(card.Image) is { } thumbnail)
                             {
-                                <img class="thumbnail" src="@thumbnail" alt="" width="120" height="80" loading="lazy" />
+                                <img class="picture" src="@thumbnail" alt="" width="104" height="104" loading="lazy" />
                             }
                             else
                             {
-                                <span class="thumbnail"></span>
+                                <span class="picture no-picture"></span>
                             }
                             <div>
-                                <a href="@card.SourceUrl">@card.Title</a>
+                                <a id="recipe-@person.Id-@card.RecipeId" href="@card.SourceUrl" lang="da">@card.Title</a>
                                 @if (card.TotalMinutes is { } minutes)
                                 {
-                                    <p class="muted">@minutes min</p>
+                                    <p class="muted small">@minutes min</p>
                                 }
                                 <partial name="_SwipeStats" model="Model.SwipeStats.GetValueOrDefault(card.RecipeId)" />
                                 @if (Model.State.EveryoneLiked.Contains(card.RecipeId))
                                 {
-                                    <p><span class="everyone">Everyone liked this</span></p>
+                                    <p class="badge"><svg class="icon filled" aria-hidden="true"><use href="#icon-heart" /></svg>Everyone liked this</p>
                                 }
                                 @if (card.RecipeId == Model.Results.ChosenRecipeId)
                                 {
@@ -119,7 +124,7 @@ else
                                 {
                                     <form method="post" asp-page-handler="Choose">
                                         <input type="hidden" name="recipeId" value="@card.RecipeId" />
-                                        <button id="choose-@person.Id-@card.RecipeId" class="button secondary" type="submit"
+                                        <button id="choose-@person.Id-@card.RecipeId" class="button secondary compact" type="submit"
                                                 aria-label="Choose this: @card.Title">Choose this</button>
                                     </form>
                                 }
@@ -130,6 +135,8 @@ else
             </section>
         }
     </div>
+
+    <div class="toast" id="toast" role="status"></div>
 }
 
 @section Scripts {

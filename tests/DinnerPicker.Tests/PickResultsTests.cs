@@ -58,7 +58,7 @@ public sealed partial class PickResultsTests(DatabaseFixture database) : IDispos
         var page = await Browser(Anna).GetStringAsync($"/pick/{code}/results");
 
         Assert.Contains($"value=\"http://localhost/pick/{code}\"", page);
-        Assert.Contains("id=\"only-one\"", page);
+        Assert.Matches("<label class=\"switch\">\\s*<input id=\"only-one\" type=\"checkbox\"", page);
         var sections = Section().Matches(page).Select(match => match.Value).ToList();
         Assert.Equal(2, sections.Count);
         Assert.Contains("Done, liked 2 of 3", sections[0]);
@@ -67,7 +67,7 @@ public sealed partial class PickResultsTests(DatabaseFixture database) : IDispos
         // Both liked the first recipe, only Anna the second.
         Assert.Equal(2, Regex.Count(sections[0], "<li"));
         Assert.Single(Regex.Matches(sections[0], "one-liker"));
-        Assert.Single(Regex.Matches(sections[0], "Everyone liked this"));
+        Assert.Single(Regex.Matches(sections[0], "#icon-heart\" /></svg>Everyone liked this"));
         Assert.DoesNotContain("one-liker", sections[1]);
         Assert.Single(Regex.Matches(sections[1], "Everyone liked this"));
         Assert.Contains("Nothing that only Bo liked", sections[1]);
@@ -156,7 +156,25 @@ public sealed partial class PickResultsTests(DatabaseFixture database) : IDispos
             var chosen = Assert.Single(Section().Matches(page), match => match.Value.Contains("Dinner is chosen")).Value;
             Assert.Contains(title, chosen);
             Assert.Contains($"href=\"{url}\"", chosen);
+            // Dinner comes first, then the link to share or, for a stranger, the way to join.
+            Assert.True(page.IndexOf("Dinner is chosen") < page.IndexOf(token == Stranger ? "id=\"name\"" : "id=\"share-link\""));
         }
+    }
+
+    [Fact]
+    public async Task What_can_have_focus_in_the_refreshed_parts_has_an_id()
+    {
+        var (code, recipes) = await StartAsync();
+        await SwipeAsync(code, Anna, (recipes[0], true), (recipes[1], true));
+        await SwipeAsync(code, Bo, (recipes[0], true));
+        await ChooseAsync(code, Anna, recipes[0]);
+
+        var page = await Browser(Anna).GetStringAsync($"/pick/{code}/results");
+
+        // pick-results.js puts the focus back by it.
+        var elements = Section().Matches(page).SelectMany(section => Regex.Matches(section.Value, "<(a|button) [^>]*>")).ToList();
+        Assert.Equal(6, elements.Count); // Open the recipe, Keep swiping, three titles and one Choose this.
+        Assert.All(elements, element => Assert.Contains(" id=\"", element.Value));
     }
 
     [Fact]
