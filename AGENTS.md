@@ -14,3 +14,4 @@ Read README.md first: SDK path, development database, migrations, import, tests.
 - HelloFresh's stored image address (`h_640,w_1200`) squeezes a 3:2 photo: go through `RecipeListItem.ThumbnailOf`, which asks by width only.
 - There is no ffmpeg or ImageMagick on this machine, so herdr-browser's record fails; Python has Pillow for stills.
 - To make a save slow for a screenshot, lock the table in your own database (`begin; lock table pick_swipes in access exclusive mode; select pg_sleep(5); commit`); to make it fail, use `herdr-browser set offline on`.
+- To check pages with real recipes, copy the development database into your own container: `docker exec dinnerpicker-db-1 pg_dump -U dinnerpicker dinnerpicker | docker exec -i <yours> psql -q -U dinnerpicker dinnerpicker`.
